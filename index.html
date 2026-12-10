@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b0a">
+  <meta name="description" content="Power Gym El Mahalla: focused strength training, thoughtful coaching and a place to build consistency.">
+  <title>Power Gym | Strength, made yours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #090b0a;
+      --ink-soft: #101412;
+      --panel: #141917;
+      --panel-raised: #1a211d;
+      --line: #2a332d;
+      --line-soft: rgba(226, 235, 220, .13);
+      --paper: #f3f2ea;
+      --muted: #a6ada4;
+      --quiet: #727d73;
+      --lime: #d0f66b;
+      --lime-ink: #18200c;
+      --warm: #e3a16a;
+      --danger: #ef8e82;
+      --content: 1320px;
+      --gutter: clamp(22px, 5.3vw, 84px);
+      --font-body: "Manrope", "Cairo", sans-serif;
+      --font-display: "Barlow Condensed", "Cairo", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--ink); }
+    body { margin: 0; min-width: 320px; background: var(--ink); color: var(--paper); font-family: var(--font-body); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    body:lang(ar) { font-family: "Cairo", var(--font-body); }
+    body.modal-open { overflow: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    ::selection { background: var(--lime); color: var(--lime-ink); }
+    :focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .skip-link { position: fixed; z-index: 1000; inset-block-start: 10px; inset-inline-start: 10px; padding: 10px 14px; transform: translateY(-160%); background: var(--lime); color: var(--lime-ink); font-weight: 800; }
+    .skip-link:focus { transform: translateY(0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .site-header { position: fixed; z-index: 50; inset: 0 0 auto; border-bottom: 1px solid transparent; transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease; }
+    .site-header.is-scrolled, .site-header.menu-open { background: rgba(9, 11, 10, .9); border-color: var(--line-soft); backdrop-filter: blur(16px); }
+    .header-inner { width: min(100% - (var(--gutter) * 1.1), 1540px); min-height: 82px; margin-inline: auto; display: flex; align-items: center; gap: clamp(18px, 2.8vw, 44px); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; direction: ltr; }
+    .brand-symbol { width: 29px; height: 29px; color: var(--lime); }
+    .brand-name { font-family: var(--font-display); font-size: 23px; font-weight: 800; letter-spacing: .045em; line-height: .9; }
+    .brand-name span { color: var(--lime); }
+    .site-nav { display: flex; align-items: center; justify-content: center; gap: clamp(17px, 2.2vw, 34px); margin-inline: auto; }
+    .site-nav a, .member-link, .nav-join { position: relative; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+    .site-nav a { color: rgba(243, 242, 234, .75); padding-block: 10px; transition: color .2s ease; }
+    .site-nav a::after { content: ""; position: absolute; inset: auto 0 3px; height: 1px; background: var(--lime); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+    [dir="rtl"] .site-nav a::after { transform-origin: right; }
+    .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--paper); }
+    .site-nav a:hover::after, .site-nav a[aria-current="page"]::after { transform: scaleX(1); }
+    .header-tools { display: flex; align-items: center; gap: 17px; flex: 0 0 auto; }
+    .member-link { color: var(--paper); }
+    .member-link:hover { color: var(--lime); }
+    .nav-join { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 17px; background: var(--lime); color: var(--lime-ink); transition: background .2s ease, transform .2s ease; }
+    .nav-join:hover { background: #e0ff91; transform: translateY(-2px); }
+    .language-toggle { border: 0; background: transparent; color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .12em; min-width: 34px; padding: 8px 0; }
+    .language-toggle:hover { color: var(--lime); }
+    .mobile-menu { display: none; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--paper); }
+    .mobile-menu svg { width: 19px; height: 19px; }
+    #main { min-height: 60vh; outline: none; }
+    .container { width: min(100% - (var(--gutter) * 2), var(--content)); margin-inline: auto; }
+    .section-pad { padding-block: clamp(76px, 10vw, 150px); }
+    .section-pad-sm { padding-block: clamp(54px, 7vw, 98px); }
+    .section-kicker { display: flex; align-items: center; gap: 11px; margin: 0 0 20px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .18em; line-height: 1.4; text-transform: uppercase; }
+    .section-kicker::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    [dir="rtl"] .section-kicker { letter-spacing: 0; }
+    .section-title { max-width: 850px; margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 6vw, 6.8rem); font-weight: 700; letter-spacing: -.025em; line-height: .91; text-transform: uppercase; }
+    body:lang(ar) .section-title { font-family: "Cairo", sans-serif; font-size: clamp(2.4rem, 5.5vw, 5rem); letter-spacing: 0; line-height: 1.22; text-transform: none; }
+    .section-copy { max-width: 600px; margin: 23px 0 0; color: var(--muted); font-size: clamp(14px, 1.35vw, 17px); line-height: 1.85; }
+    .page-hero { padding: 158px var(--gutter) 80px; border-bottom: 1px solid var(--line-soft); background: radial-gradient(ellipse at 83% 35%, rgba(62, 83, 50, .2), transparent 36%), var(--ink); }
+    .page-hero-inner { width: min(100%, var(--content)); margin-inline: auto; }
+    .page-hero .section-title { max-width: 980px; }
+    .page-hero .section-copy { max-width: 680px; }
+    .btn { display: inline-flex; min-height: 51px; align-items: center; justify-content: center; gap: 12px; border: 1px solid transparent; padding: 0 21px; font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; text-align: center; text-transform: uppercase; transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease; }
+    [dir="rtl"] .btn { letter-spacing: 0; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--lime); color: var(--lime-ink); }
+    .btn-primary:hover { background: #e2ff9b; }
+    .btn-outline { border-color: rgba(243, 242, 234, .46); background: transparent; color: var(--paper); }
+    .btn-outline:hover { border-color: var(--lime); color: var(--lime); }
+    .btn-dark { border-color: var(--line); background: var(--panel); color: var(--paper); }
+    .btn-dark:hover { border-color: var(--lime); }
+    .btn-small { min-height: 39px; padding-inline: 14px; font-size: 9px; }
+    .text-link { display: inline-flex; align-items: center; gap: 10px; color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; transition: color .2s ease; }
+    [dir="rtl"] .text-link { letter-spacing: 0; }
+    .text-link::after { content: ""; width: 29px; height: 1px; background: var(--lime); transition: width .2s ease; }
+    .text-link:hover { color: var(--lime); }
+    .text-link:hover::after { width: 44px; }
+    .hero { position: relative; isolation: isolate; display: flex; min-height: min(100svh, 1040px); min-height: max(720px, 100svh); align-items: center; overflow: hidden; background: #111713; }
+    .hero-image { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 47%; animation: hero-breathe 24s ease-in-out infinite alternate; }
+    .hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(6, 8, 7, .96) 0%, rgba(6, 8, 7, .83) 34%, rgba(6, 8, 7, .32) 72%, rgba(6, 8, 7, .25) 100%), linear-gradient(0deg, rgba(6, 8, 7, .78), transparent 40%); }
+    [dir="rtl"] .hero-shade { background: linear-gradient(270deg, rgba(6, 8, 7, .96) 0%, rgba(6, 8, 7, .83) 34%, rgba(6, 8, 7, .32) 72%, rgba(6, 8, 7, .25) 100%), linear-gradient(0deg, rgba(6, 8, 7, .78), transparent 40%); }
+    .hero-content { position: relative; width: min(100% - (var(--gutter) * 2), 1540px); margin: 64px auto 0; padding-block: 86px 115px; }
+    .hero-city { margin: 0 0 22px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+    [dir="rtl"] .hero-city { letter-spacing: 0; }
+    .hero-wordmark { display: flex; flex-direction: column; width: max-content; max-width: 100%; direction: ltr; margin: 0; font-family: var(--font-display); font-size: clamp(6.3rem, 14.5vw, 13.6rem); font-weight: 800; letter-spacing: -.035em; line-height: .72; text-transform: uppercase; }
+    .hero-wordmark span:last-child { color: var(--lime); }
+    body:lang(ar) .hero-wordmark { font-family: "Cairo", sans-serif; font-size: clamp(5rem, 12vw, 9.5rem); letter-spacing: 0; line-height: .9; }
+    .hero-tagline { max-width: 500px; margin: 35px 0 0; color: var(--paper); font-family: var(--font-display); font-size: clamp(1.8rem, 3.8vw, 3.4rem); font-weight: 600; line-height: 1; }
+    body:lang(ar) .hero-tagline { font-family: "Cairo", sans-serif; font-size: clamp(1.45rem, 3.3vw, 2.7rem); line-height: 1.35; }
+    .hero-copy { max-width: 475px; margin: 18px 0 0; color: rgba(243, 242, 234, .76); font-size: 14px; line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 23px; margin-top: 30px; }
+    .hero-scroll { position: absolute; inset-inline-end: var(--gutter); inset-block-end: 34px; display: flex; align-items: center; gap: 14px; color: rgba(243, 242, 234, .68); font-size: 9px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .hero-scroll::before { content: ""; width: 54px; height: 1px; background: var(--lime); }
+    @keyframes hero-breathe { from { transform: scale(1.015); } to { transform: scale(1.075); } }
+    .split-section { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); align-items: center; gap: clamp(38px, 8vw, 120px); }
+    .split-section.reverse { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); }
+    .split-section.reverse .split-copy { order: 2; }
+    .split-section.reverse .split-image { order: 1; }
+    .split-copy { max-width: 590px; }
+    .split-image { position: relative; min-height: 450px; overflow: hidden; background: #1a211c; }
+    .split-image img { width: 100%; height: 100%; min-height: 450px; object-fit: cover; object-position: center; filter: saturate(.75); transition: transform .75s cubic-bezier(.2,.7,.2,1), filter .6s ease; }
+    .split-image:hover img { transform: scale(1.035); filter: saturate(1); }
+    .editorial-list { margin: 35px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .editorial-list li { display: grid; grid-template-columns: 44px 1fr; gap: 13px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .editorial-list .item-number { color: var(--lime); font-family: var(--font-display); font-size: 18px; }
+    .editorial-list strong { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 800; }
+    .editorial-list span:last-child { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .home-plans { background: var(--ink-soft); }
+    .home-plans-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
+    .home-plan-row { display: grid; grid-template-columns: minmax(160px, .8fr) minmax(220px, 1.1fr) minmax(150px, .65fr) auto; align-items: center; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); }
+    .home-plan-row:last-child { border-bottom: 1px solid var(--line); }
+    .home-plan-row h3 { margin: 0; font-family: var(--font-display); font-size: 29px; line-height: 1; text-transform: uppercase; }
+    .home-plan-row p { margin: 0; color: var(--muted); font-size: 12px; }
+    .home-plan-price { font-size: 19px; font-weight: 800; }
+    .home-plan-price small { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .home-coach { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(38px, 7vw, 110px); }
+    .home-coach-image { height: clamp(360px, 45vw, 600px); overflow: hidden; background: var(--panel); }
+    .home-coach-image img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 32%; filter: saturate(.73); }
+    .quote-band { padding: clamp(76px, 11vw, 160px) var(--gutter); background: #141a16; text-align: center; }
+    .quote-band blockquote { max-width: 1000px; margin: 0 auto; font-family: var(--font-display); font-size: clamp(2.3rem, 6vw, 6.1rem); font-weight: 600; line-height: .99; text-transform: uppercase; }
+    body:lang(ar) .quote-band blockquote { font-family: "Cairo", sans-serif; font-size: clamp(1.8rem, 4.8vw, 4.2rem); line-height: 1.42; text-transform: none; }
+    .quote-band cite { display: block; margin-top: 28px; color: var(--lime); font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .photo-cta { position: relative; isolation: isolate; min-height: 480px; display: flex; align-items: center; overflow: hidden; }
+    .photo-cta img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; filter: saturate(.65); }
+    .photo-cta::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(6,8,7,.93), rgba(6,8,7,.55) 65%, rgba(6,8,7,.26)); }
+    [dir="rtl"] .photo-cta::before { background: linear-gradient(270deg, rgba(6,8,7,.93), rgba(6,8,7,.55) 65%, rgba(6,8,7,.26)); }
+    .photo-cta-content { width: min(100% - (var(--gutter) * 2), var(--content)); margin-inline: auto; padding-block: 90px; }
+    .photo-cta-content .section-title { max-width: 730px; }
+    .photo-cta-content .btn { margin-top: 28px; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .72s ease, transform .72s cubic-bezier(.2,.7,.2,1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .track-switch { display: flex; align-items: center; gap: 10px; margin: 34px 0 24px; }
+    .track-switch button { min-height: 44px; border: 1px solid var(--line); padding: 0 17px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+    [dir="rtl"] .track-switch button { letter-spacing: 0; }
+    .track-switch button[aria-pressed="true"] { border-color: var(--lime); background: var(--lime); color: var(--lime-ink); }
+    .plan-list { border-top: 1px solid var(--line); }
+    .plan-row { display: grid; grid-template-columns: minmax(170px, .82fr) minmax(240px, 1.28fr) minmax(140px, .72fr) auto; align-items: center; gap: clamp(16px, 3vw, 44px); padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .plan-row h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.55rem); font-weight: 600; line-height: .95; text-transform: uppercase; }
+    .plan-row p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .plan-price { font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 800; white-space: nowrap; }
+    .plan-price small { display: block; color: var(--muted); font-size: 9px; font-weight: 600; }
+    .pricing-note { margin: 16px 0 0; color: var(--quiet); font-size: 11px; }
+    .detail-layout { display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); align-items: start; gap: clamp(32px, 6vw, 88px); padding-block: 72px 120px; }
+    .detail-aside { position: sticky; inset-block-start: 118px; }
+    .detail-photo { height: 390px; overflow: hidden; background: var(--panel); }
+    .detail-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 40%; filter: saturate(.7); }
+    .detail-aside h2 { margin: 27px 0 10px; font-family: var(--font-display); font-size: 42px; font-weight: 600; line-height: .97; text-transform: uppercase; }
+    .detail-aside p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .feature-list { margin: 22px 0 0; padding: 0; list-style: none; }
+    .feature-list li { position: relative; padding: 11px 25px 11px 0; border-top: 1px solid var(--line); color: var(--paper); font-size: 12px; }
+    [dir="rtl"] .feature-list li { padding: 11px 0 11px 25px; }
+    .feature-list li::before { content: "+"; position: absolute; inset-inline-end: 0; color: var(--lime); font-size: 16px; line-height: 1; }
+    .checkout-panel { border: 1px solid var(--line); background: var(--panel); padding: clamp(22px, 4vw, 42px); }
+    .checkout-panel h2 { margin: 0; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+    .checkout-panel > p { margin: 10px 0 27px; color: var(--muted); font-size: 12px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin-bottom: 15px; }
+    .field label, .field-label { color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    [dir="rtl"] .field label, [dir="rtl"] .field-label { letter-spacing: 0; }
+    .field input, .field select, .field textarea, .input-control { width: 100%; min-height: 48px; border: 1px solid #343e37; border-radius: 0; padding: 11px 13px; background: #0e1210; color: var(--paper); font-size: 13px; outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+    .field textarea { min-height: 130px; resize: vertical; }
+    input[type="email"], input[type="tel"], input[type="password"], input[type="date"], input[type="number"] { direction: ltr; text-align: left; }
+    .field input:focus, .field select:focus, .field textarea:focus, .input-control:focus { border-color: var(--lime); box-shadow: 0 0 0 2px rgba(208, 246, 107, .12); }
+    .field input::placeholder, .field textarea::placeholder, .input-control::placeholder { color: #69736b; }
+    .field input[type="date"] { direction: ltr; }
+    .checkout-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+    .checkout-controls .field { margin: 0; }
+    .checkout-total { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 20px 0; padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .checkout-total span { color: var(--muted); font-size: 11px; }
+    .checkout-total strong { color: var(--lime); font-size: 22px; }
+    .promo-form { margin-top: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .promo-row { display: flex; gap: 8px; }
+    .promo-row input { flex: 1; min-width: 0; }
+    .promo-feedback { min-height: 20px; margin: 7px 0 0; color: var(--muted); font-size: 10px; }
+    .promo-feedback.success { color: var(--lime); }
+    .promo-feedback.error { color: var(--danger); }
+    .fine-print { color: var(--quiet); font-size: 10px; line-height: 1.7; }
+    .checkline { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 19px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .checkline input { flex: 0 0 auto; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--lime); }
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 8px; }
+    .info-note { margin: 17px 0 0; padding-inline-start: 13px; border-inline-start: 2px solid var(--lime); color: var(--muted); font-size: 11px; line-height: 1.75; }
+    .coach-list { border-top: 1px solid var(--line); }
+    .coach-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 4vw, 55px); padding: 27px 0; border-bottom: 1px solid var(--line); }
+    .coach-photo { width: 180px; height: 190px; overflow: hidden; background: linear-gradient(145deg, #1e2a21, #101512); }
+    .coach-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.68); transition: transform .5s ease, filter .4s ease; }
+    .coach-row:hover .coach-photo img { transform: scale(1.04); filter: saturate(.95); }
+    .coach-monogram { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: var(--lime); font-family: var(--font-display); font-size: 52px; font-weight: 700; }
+    .coach-copy h2 { margin: 0; font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+    .coach-role { margin: 6px 0 12px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .coach-copy p:last-child { max-width: 650px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .schedule-tools { display: flex; flex-wrap: wrap; gap: 7px; margin: 35px 0 21px; }
+    .schedule-tools button, .gallery-tools button { min-height: 38px; border: 1px solid var(--line); padding: 0 13px; background: transparent; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    [dir="rtl"] .schedule-tools button, [dir="rtl"] .gallery-tools button { letter-spacing: 0; }
+    .schedule-tools button[aria-pressed="true"], .gallery-tools button[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
+    .class-list { border-top: 1px solid var(--line); }
+    .class-row { display: grid; grid-template-columns: minmax(100px, .55fr) minmax(200px, 1.3fr) minmax(145px, .8fr) auto; align-items: center; gap: 20px; padding: 19px 0; border-bottom: 1px solid var(--line); }
+    .class-time { color: var(--lime); font-size: 11px; font-weight: 800; }
+    .class-time small { display: block; color: var(--muted); font-size: 9px; font-weight: 600; }
+    .class-row h2 { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+    .class-row p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .class-coach { font-size: 11px; font-weight: 700; }
+    .class-coach small { display: block; color: var(--muted); font-size: 9px; font-weight: 500; }
+    .class-hidden { display: none !important; }
+    .gallery-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 35px 0 25px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .gallery-item { position: relative; display: block; grid-column: span 4; min-height: 300px; overflow: hidden; border: 0; padding: 0; background: #18201a; text-align: start; }
+    .gallery-item:nth-child(1), .gallery-item:nth-child(5) { grid-column: span 7; min-height: 390px; }
+    .gallery-item:nth-child(2), .gallery-item:nth-child(6) { grid-column: span 5; min-height: 390px; }
+    .gallery-item img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; filter: saturate(.7) brightness(.82); transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .45s ease; }
+    .gallery-item:hover img { transform: scale(1.04); filter: saturate(.98) brightness(.95); }
+    .gallery-caption { position: absolute; inset: auto 0 0; padding: 37px 19px 16px; background: linear-gradient(0deg, rgba(7,9,8,.82), transparent); color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .testimonial-list { border-top: 1px solid var(--line); }
+    .testimonial { display: grid; grid-template-columns: 100px minmax(0, 1fr) minmax(130px, .3fr); align-items: start; gap: clamp(18px, 4vw, 56px); padding: 35px 0; border-bottom: 1px solid var(--line); }
+    .testimonial-number { color: var(--lime); font-family: var(--font-display); font-size: 20px; }
+    .testimonial blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 3.2rem); font-weight: 500; line-height: 1.04; }
+    body:lang(ar) .testimonial blockquote { font-family: "Cairo", sans-serif; font-size: clamp(1.3rem, 2.8vw, 2.3rem); line-height: 1.5; }
+    .testimonial cite { padding-top: 9px; color: var(--muted); font-size: 10px; font-style: normal; line-height: 1.6; }
+    .testimonial cite strong { display: block; margin-bottom: 5px; color: var(--paper); font-size: 11px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 0; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: var(--lime); font-size: 23px; font-weight: 400; transition: transform .2s ease; }
+    .faq-item[open] summary::after { transform: rotate(45deg); }
+    .faq-item p { max-width: 850px; margin: -4px 0 22px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(40px, 8vw, 125px); padding-block: 72px 120px; }
+    .contact-detail { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .contact-detail strong { display: block; color: var(--lime); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    [dir="rtl"] .contact-detail strong { letter-spacing: 0; }
+    .contact-detail p { margin: 8px 0; color: var(--paper); font-size: 14px; line-height: 1.8; }
+    .map-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 8px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    [dir="rtl"] .map-link { letter-spacing: 0; }
+    .map-link svg { width: 15px; height: 15px; }
+    .legal-tabs { display: flex; gap: 21px; margin: 32px 0 30px; border-bottom: 1px solid var(--line); }
+    .legal-tabs a { padding: 0 0 13px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    [dir="rtl"] .legal-tabs a { letter-spacing: 0; }
+    .legal-tabs a[aria-current="page"] { border-bottom: 2px solid var(--lime); color: var(--lime); }
+    .legal-content { max-width: 890px; padding-bottom: 110px; }
+    .legal-content h2 { margin: 35px 0 10px; font-family: var(--font-display); font-size: 29px; font-weight: 600; text-transform: uppercase; }
+    .legal-content p, .legal-content li { color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .legal-content ul { padding-inline-start: 20px; }
+    .account-layout { display: grid; grid-template-columns: minmax(180px, .28fr) minmax(0, .72fr); gap: clamp(28px, 6vw, 80px); padding-block: 63px 120px; }
+    .account-sidebar { align-self: start; border-top: 1px solid var(--line); }
+    .account-sidebar a { display: block; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    [dir="rtl"] .account-sidebar a { letter-spacing: 0; }
+    .account-sidebar a[aria-current="page"], .account-sidebar a:hover { color: var(--lime); }
+    .account-main h2 { margin: 0 0 10px; font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+    .account-intro { margin: 0 0 26px; color: var(--muted); font-size: 12px; }
+    .account-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 30px; margin: 28px 0; border-top: 1px solid var(--line); }
+    .summary-item { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .summary-item span { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    [dir="rtl"] .summary-item span { letter-spacing: 0; }
+    .summary-item strong { display: block; margin-top: 5px; font-size: 14px; font-weight: 800; }
+    .status-label { display: inline-flex; align-items: center; gap: 7px; color: var(--lime); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .status-label::before { content: ""; width: 7px; height: 7px; border-radius: 100%; background: currentColor; }
+    .status-label.pending { color: var(--warm); }
+    .status-label.expired, .status-label.cancelled { color: var(--muted); }
+    .status-label.failed { color: var(--danger); }
+    .auth-wrap { width: min(100% - (var(--gutter) * 2), 560px); margin-inline: auto; padding-block: 70px 120px; }
+    .auth-panel { border: 1px solid var(--line); background: var(--panel); padding: clamp(23px, 5vw, 48px); }
+    .auth-panel h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 600; line-height: .98; text-transform: uppercase; }
+    .auth-panel > p { margin: 12px 0 28px; color: var(--muted); font-size: 12px; }
+    .demo-note { margin: 15px 0 0; padding: 13px; border-inline-start: 2px solid var(--lime); background: rgba(208,246,107,.055); color: var(--muted); font-size: 10px; line-height: 1.75; }
+    .demo-note strong { color: var(--paper); }
+    .auth-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 20px; color: var(--muted); font-size: 10px; }
+    .auth-links a { color: var(--lime); font-weight: 800; }
+    .admin-shell { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-block: 54px 120px; }
+    .admin-sidebar { align-self: start; border-top: 1px solid var(--line); }
+    .admin-sidebar a { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 2px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transition: color .18s ease; }
+    [dir="rtl"] .admin-sidebar a { letter-spacing: 0; }
+    .admin-sidebar a:hover, .admin-sidebar a[aria-current="page"] { color: var(--lime); }
+    .admin-sidebar a[aria-current="page"]::after { content: "+"; color: var(--lime); font-size: 17px; }
+    .admin-body { min-width: 0; }
+    .admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+    .admin-heading h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4.7rem); font-weight: 600; line-height: .9; text-transform: uppercase; }
+    .admin-heading p { max-width: 500px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 29px 0 50px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .metric { padding: 18px 14px; border-inline-end: 1px solid var(--line); }
+    .metric:first-child { padding-inline-start: 0; }
+    .metric:last-child { border-inline-end: 0; }
+    .metric span { display: block; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    [dir="rtl"] .metric span { letter-spacing: 0; }
+    .metric strong { display: block; margin-top: 7px; font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 600; line-height: 1; }
+    .admin-section { margin-top: 43px; }
+    .admin-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .admin-section-head h3 { margin: 0; font-family: var(--font-display); font-size: 29px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+    .admin-section-head p { margin: 0; color: var(--muted); font-size: 10px; }
+    .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 22px 0; }
+    .admin-toolbar .field { flex: 1 1 230px; margin: 0; }
+    .admin-toolbar .field input { min-height: 42px; }
+    .table-wrap { width: 100%; overflow-x: auto; border-top: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; text-align: start; font-size: 11px; }
+    th { padding: 12px 12px; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-align: start; text-transform: uppercase; white-space: nowrap; }
+    [dir="rtl"] th { letter-spacing: 0; }
+    td { padding: 13px 12px; border-top: 1px solid var(--line); color: var(--paper); vertical-align: middle; }
+    td small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .table-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .table-button { min-height: 31px; border: 1px solid var(--line); padding: 0 9px; background: transparent; color: var(--lime); font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .table-button:hover { border-color: var(--lime); }
+    .table-button.danger { color: var(--danger); }
+    .empty-state { padding: 23px 0; color: var(--muted); font-size: 12px; }
+    .admin-form { max-width: 720px; margin-top: 23px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
+    .admin-form h3 { margin: 0 0 19px; font-family: var(--font-display); font-size: 28px; font-weight: 600; text-transform: uppercase; }
+    .inline-form { display: flex; align-items: end; gap: 12px; }
+    .inline-form .field { flex: 1; }
+    .settings-reset { margin-top: 54px; padding-top: 23px; border-top: 1px solid var(--line); }
+    .settings-reset p { max-width: 520px; color: var(--muted); font-size: 11px; }
+    .site-footer { padding: 60px var(--gutter) 24px; border-top: 1px solid var(--line); background: #080a09; }
+    .footer-inner { width: min(100%, 1540px); margin-inline: auto; }
+    .footer-main { display: grid; grid-template-columns: minmax(200px, 1.15fr) repeat(3, minmax(130px, .6fr)); gap: 38px; padding-bottom: 51px; }
+    .footer-about p { max-width: 290px; margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .footer-col h2 { margin: 2px 0 14px; color: var(--lime); font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    [dir="rtl"] .footer-col h2 { letter-spacing: 0; }
+    .footer-col a { display: block; width: fit-content; margin: 8px 0; color: var(--muted); font-size: 10px; transition: color .18s ease; }
+    .footer-col a:hover { color: var(--paper); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 17px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 9px; }
+    .footer-bottom p { margin: 0; }
+    .footer-credit { display: flex; gap: 18px; }
+    .footer-credit a:hover { color: var(--paper); }
+    #toast { position: fixed; z-index: 150; inset-inline-end: 20px; inset-block-end: 20px; max-width: min(390px, calc(100vw - 40px)); padding: 14px 18px; transform: translateY(18px); border: 1px solid var(--line); background: #1b241d; box-shadow: 0 14px 45px rgba(0,0,0,.35); color: var(--paper); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.error { border-color: rgba(239,142,130,.55); background: #251613; }
+    #modal-root { position: relative; z-index: 120; }
+    .gallery-modal { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(3,5,4,.92); }
+    .gallery-modal figure { position: relative; width: min(1100px, 100%); max-height: calc(100svh - 48px); margin: 0; }
+    .gallery-modal img { width: 100%; max-height: calc(100svh - 110px); object-fit: contain; }
+    .gallery-modal figcaption { padding-top: 12px; color: var(--paper); font-size: 11px; }
+    .modal-close { position: absolute; z-index: 2; inset-block-start: -12px; inset-inline-end: -12px; width: 42px; height: 42px; border: 1px solid var(--line); background: var(--panel); color: var(--paper); font-size: 22px; }
+    .modal-close:hover { color: var(--lime); }
+    @media (max-width: 1100px) {
+      .header-inner { gap: 20px; }
+      .site-nav { gap: 15px; }
+      .site-nav a, .member-link, .nav-join { font-size: 9px; }
+      .header-tools { gap: 11px; }
+      .plan-row { grid-template-columns: minmax(140px, .8fr) minmax(200px, 1.2fr) minmax(125px, .65fr) auto; }
+      .footer-main { grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(110px, .6fr)); gap: 25px; }
+    }
+    @media (max-width: 900px) {
+      .header-inner { min-height: 72px; }
+      .mobile-menu { display: inline-flex; }
+      .header-tools { margin-inline-start: auto; }
+      .member-link { display: none; }
+      .site-nav { position: absolute; inset: 72px var(--gutter) auto; display: none; align-items: stretch; gap: 0; padding: 8px 18px; border: 1px solid var(--line); background: rgba(12,16,13,.98); box-shadow: 0 16px 35px rgba(0,0,0,.35); }
+      .site-header.menu-open .site-nav { display: flex; flex-direction: column; }
+      .site-nav a { padding: 13px 2px; border-bottom: 1px solid var(--line-soft); font-size: 10px; }
+      .site-nav a:last-child { border-bottom: 0; }
+      .site-nav a::after { display: none; }
+      .hero { min-height: max(680px, 100svh); }
+      .hero-image { object-position: 65% 45%; }
+      .hero-shade { background: linear-gradient(90deg, rgba(6,8,7,.92) 0%, rgba(6,8,7,.74) 49%, rgba(6,8,7,.18) 100%), linear-gradient(0deg, rgba(6,8,7,.75), transparent 44%); }
+      [dir="rtl"] .hero-shade { background: linear-gradient(270deg, rgba(6,8,7,.92) 0%, rgba(6,8,7,.74) 49%, rgba(6,8,7,.18) 100%), linear-gradient(0deg, rgba(6,8,7,.75), transparent 44%); }
+      .split-section, .split-section.reverse, .home-coach { grid-template-columns: 1fr; gap: 38px; }
+      .split-section.reverse .split-copy, .split-section.reverse .split-image { order: initial; }
+      .split-image, .split-image img { min-height: 390px; }
+      .home-coach-image { height: 440px; }
+      .plan-row { grid-template-columns: minmax(170px, .8fr) minmax(220px, 1.2fr) minmax(130px, .65fr) auto; gap: 15px; }
+      .detail-layout { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 28px; }
+      .detail-photo { height: 300px; }
+      .coach-row { grid-template-columns: 150px minmax(0, 1fr) auto; gap: 22px; }
+      .coach-photo { width: 150px; height: 168px; }
+      .class-row { grid-template-columns: 90px minmax(180px, 1.2fr) minmax(120px, .7fr) auto; gap: 12px; }
+      .admin-shell { grid-template-columns: 175px minmax(0, 1fr); gap: 28px; }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .metric:nth-child(2) { border-inline-end: 0; }
+      .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 650px) {
+      :root { --gutter: 22px; }
+      body { font-size: 14px; }
+      .header-inner { width: calc(100% - 32px); min-height: 66px; }
+      .brand-symbol { width: 25px; height: 25px; }
+      .brand-name { font-size: 20px; }
+      .nav-join { min-height: 37px; padding-inline: 11px; font-size: 8px; }
+      .language-toggle { min-width: 27px; font-size: 9px; }
+      .mobile-menu { width: 36px; height: 36px; }
+      .site-nav { inset-block-start: 66px; }
+      .header-tools { gap: 9px; }
+      .hero { min-height: max(690px, 100svh); align-items: end; }
+      .hero-image { object-position: 68% 43%; }
+      .hero-shade { background: linear-gradient(0deg, rgba(6,8,7,.98) 0%, rgba(6,8,7,.82) 39%, rgba(6,8,7,.23) 100%); }
+      [dir="rtl"] .hero-shade { background: linear-gradient(0deg, rgba(6,8,7,.98) 0%, rgba(6,8,7,.82) 39%, rgba(6,8,7,.23) 100%); }
+      .hero-content { width: calc(100% - 44px); margin: 35px auto 0; padding-block: 100px 102px; }
+      .hero-city { margin-bottom: 20px; font-size: 9px; }
+      .hero-wordmark { font-size: clamp(5.6rem, 27vw, 9.5rem); }
+      body:lang(ar) .hero-wordmark { font-size: clamp(4.5rem, 21vw, 7rem); }
+      .hero-tagline { margin-top: 27px; font-size: 2rem; }
+      .hero-copy { max-width: 380px; font-size: 12px; }
+      .hero-actions { gap: 16px; margin-top: 24px; }
+      .hero-actions .btn { min-height: 47px; padding-inline: 15px; font-size: 9px; }
+      .hero-actions .text-link { font-size: 9px; }
+      .hero-scroll { inset-inline-end: 22px; inset-block-end: 22px; font-size: 8px; }
+      .hero-scroll::before { width: 32px; }
+      .section-pad { padding-block: 72px; }
+      .section-pad-sm { padding-block: 54px; }
+      .section-kicker { margin-bottom: 15px; font-size: 9px; }
+      .section-title { font-size: clamp(2.7rem, 12vw, 4.4rem); }
+      body:lang(ar) .section-title { font-size: clamp(2.2rem, 9.5vw, 3.4rem); }
+      .section-copy { margin-top: 17px; font-size: 13px; }
+      .page-hero { padding: 130px 22px 57px; }
+      .page-hero .section-title { font-size: clamp(2.8rem, 13vw, 4.7rem); }
+      body:lang(ar) .page-hero .section-title { font-size: clamp(2.2rem, 10vw, 3.5rem); }
+      .btn { min-height: 48px; padding-inline: 15px; font-size: 9px; }
+      .home-plans-head { display: block; margin-bottom: 26px; }
+      .home-plans-head .text-link { margin-top: 18px; }
+      .home-plan-row { grid-template-columns: 1fr auto; gap: 9px 15px; padding: 18px 0; }
+      .home-plan-row h3 { font-size: 26px; }
+      .home-plan-row p { grid-column: 1 / -1; grid-row: 2; max-width: 320px; }
+      .home-plan-price { grid-column: 2; grid-row: 1; font-size: 15px; text-align: end; }
+      .home-plan-row .text-link { grid-column: 1 / -1; margin-top: 6px; }
+      .split-image, .split-image img { min-height: 305px; }
+      .home-coach-image { height: 350px; }
+      .quote-band { padding-block: 74px; }
+      .quote-band blockquote { font-size: clamp(2rem, 11vw, 3.5rem); }
+      body:lang(ar) .quote-band blockquote { font-size: clamp(1.65rem, 8vw, 2.65rem); }
+      .photo-cta { min-height: 420px; }
+      .photo-cta-content { padding-block: 76px; }
+      .track-switch { gap: 7px; margin: 26px 0 19px; }
+      .track-switch button { flex: 1; min-height: 42px; padding-inline: 10px; font-size: 9px; }
+      .plan-row { grid-template-columns: 1fr auto; gap: 8px 15px; padding: 19px 0; }
+      .plan-row h2 { font-size: 29px; }
+      .plan-row p { grid-column: 1 / -1; grid-row: 2; max-width: 370px; }
+      .plan-price { grid-column: 2; grid-row: 1; font-size: 15px; text-align: end; }
+      .plan-row .btn { grid-column: 1 / -1; width: fit-content; margin-top: 7px; }
+      .pricing-note { font-size: 10px; }
+      .detail-layout { grid-template-columns: 1fr; padding-block: 35px 75px; }
+      .detail-aside { position: static; }
+      .detail-photo { height: 300px; }
+      .detail-aside h2 { font-size: 35px; }
+      .checkout-panel { padding: 22px 17px; }
+      .checkout-panel h2 { font-size: 34px; }
+      .field-grid { grid-template-columns: 1fr; gap: 0; }
+      .checkout-controls { grid-template-columns: 1fr; gap: 0; }
+      .coach-row { grid-template-columns: 105px minmax(0, 1fr); gap: 15px; padding-block: 19px; }
+      .coach-photo { width: 105px; height: 125px; grid-row: span 2; }
+      .coach-copy h2 { font-size: 28px; }
+      .coach-copy p:last-child { font-size: 10px; }
+      .coach-row > .btn { grid-column: 2; justify-self: start; min-height: 35px; }
+      .class-row { grid-template-columns: 68px minmax(0, 1fr) auto; gap: 10px; padding-block: 15px; }
+      .class-time { grid-column: 1; grid-row: 1 / span 2; font-size: 10px; }
+      .class-row h2 { font-size: 21px; }
+      .class-coach { grid-column: 2; grid-row: 2; font-size: 9px; }
+      .class-row .btn { grid-column: 3; grid-row: 1 / span 2; padding-inline: 9px; font-size: 8px; }
+      .gallery-grid { gap: 8px; }
+      .gallery-item, .gallery-item:nth-child(n) { grid-column: span 6; min-height: 220px; }
+      .gallery-item:nth-child(1), .gallery-item:nth-child(4) { grid-column: span 12; min-height: 260px; }
+      .gallery-caption { padding: 30px 11px 11px; font-size: 8px; }
+      .testimonial { grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding-block: 24px; }
+      .testimonial-number { font-size: 16px; }
+      .testimonial blockquote { font-size: 1.85rem; }
+      .testimonial cite { grid-column: 2; padding-top: 0; }
+      .faq-item summary { padding-block: 19px; font-size: 12px; }
+      .faq-item p { font-size: 11px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 35px; padding-block: 38px 80px; }
+      .account-layout { grid-template-columns: 1fr; gap: 28px; padding-block: 33px 80px; }
+      .account-sidebar { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .account-sidebar a { padding: 11px 5px; text-align: center; font-size: 8px; }
+      .account-main h2 { font-size: 34px; }
+      .account-summary { gap: 0 16px; }
+      .summary-item strong { font-size: 12px; }
+      .auth-wrap { padding-block: 40px 80px; }
+      .admin-shell { grid-template-columns: 1fr; gap: 27px; padding-block: 30px 75px; }
+      .admin-sidebar { display: flex; gap: 3px; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+      .admin-sidebar a { flex: 0 0 auto; padding: 11px 9px; border: 0; font-size: 8px; }
+      .admin-sidebar a[aria-current="page"]::after { display: none; }
+      .admin-heading { display: block; margin-bottom: 22px; }
+      .admin-heading h2 { font-size: 3rem; }
+      .metric { padding: 14px 9px; }
+      .metric strong { font-size: 2rem; }
+      .metric span { font-size: 8px; }
+      .admin-form { padding: 18px 14px; }
+      .inline-form { display: block; }
+      .inline-form .btn { width: 100%; }
+      .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 18px; padding-bottom: 33px; }
+      .footer-about { grid-column: 1 / -1; }
+      .footer-bottom { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .footer-credit { gap: 12px; }
+      .gallery-modal { padding: 12px; }
+      .modal-close { inset-block-start: -8px; inset-inline-end: -5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="Skip to content|تخطي إلى المحتوى">Skip to content</a>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="Power Gym home">
+        <svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        <span class="brand-name">POWER<span>GYM</span></span>
+      </a>
+      <nav class="site-nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#plans" data-nav="plans">Plans</a>
+        <a href="#coaches" data-nav="coaches">Coaches</a>
+        <a href="#schedule" data-nav="schedule">Schedule</a>
+        <a href="#gallery" data-nav="gallery">Gallery</a>
+      </nav>
+      <div class="header-tools">
+        <a class="member-link" href="#member/login" data-i18n="Member login|دخول الأعضاء">Member login</a>
+        <button class="language-toggle" type="button" id="languageToggle" data-action="toggle-language" aria-label="Switch language">AR</button>
+        <a class="nav-join" href="#plans" data-i18n="Join now|اشترك الآن">Join now</a>
+        <button class="mobile-menu" id="menuToggle" type="button" data-action="toggle-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="site-footer" id="siteFooter"></footer>
+  <div id="modal-root"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_DATA = "powergym-static-demo-v1";
+    const STORAGE_SESSION = "powergym-static-session-v1";
+    const STORAGE_LANG = "powergym-static-language-v1";
+    const STORAGE_PENDING = "powergym-static-pending-class-v1";
+    const PHOTO = {
+      woman: "https://images.pexels.com/photos/14524650/pexels-photo-14524650.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=2000",
+      man: "https://images.pexels.com/photos/5327456/pexels-photo-5327456.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
+      weights: "https://images.pexels.com/photos/19025674/pexels-photo-19025674.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
+      athlete: "https://images.pexels.com/photos/15549972/pexels-photo-15549972.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
+      kit: "https://images.pexels.com/photos/6628962/pexels-photo-6628962.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
+      stretch: "https://images.pexels.com/photos/12890895/pexels-photo-12890895.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400"
+    };
+    const PLANS = [
+      { id: "monthly", months: 1, titleEn: "One month", titleAr: "شهر واحد", shortEn: "A focused month. Start when you are ready.", shortAr: "شهر من التدريب المركز. ابدأ وقتما تكون مستعداً.", bestEn: "Flexible start", bestAr: "بداية مرنة" },
+      { id: "quarterly", months: 3, titleEn: "Three months", titleAr: "ثلاثة أشهر", shortEn: "Enough time to build a rhythm that lasts.", shortAr: "وقت كافٍ لبناء روتين يستمر.", bestEn: "Most chosen", bestAr: "الخيار الأكثر طلباً" },
+      { id: "annual", months: 12, titleEn: "Twelve months", titleAr: "اثنا عشر شهراً", shortEn: "A full year to make strength part of life.", shortAr: "عام كامل لتصبح القوة جزءاً من حياتك.", bestEn: "Best monthly rate", bestAr: "أفضل سعر شهري" }
+    ];
+    const TRACKS = {
+      all: { en: "All equipment", ar: "كل الأجهزة", descriptionEn: "Full access to strength and cardio equipment, plus group classes.", descriptionAr: "دخول كامل إلى أجهزة القوة والكارديو، بالإضافة إلى الحصص الجماعية.", featuresEn: ["Full strength and free-weight floor", "Cardio equipment access", "Group classes included", "A coach-led first-session orientation"], featuresAr: ["منطقة القوة والأوزان الحرة بالكامل", "استخدام أجهزة الكارديو", "الحصص الجماعية ضمن الاشتراك", "جلسة تعريفية أولى مع مدرب"] },
+      weights: { en: "Weights only", ar: "الأوزان فقط", descriptionEn: "A focused pass for the resistance and free-weight floor.", descriptionAr: "اشتراك مخصص لمنطقة المقاومة والأوزان الحرة.", featuresEn: ["Strength machines and free weights", "No cardio floor or group classes", "A coach-led first-session orientation", "Simple, focused access to the floor"], featuresAr: ["أجهزة القوة والأوزان الحرة", "لا يشمل الكارديو أو الحصص الجماعية", "جلسة تعريفية أولى مع مدرب", "دخول واضح ومخصص لمنطقة الأوزان"] }
+    };
+    const CLASS_DATA = [
+      { id: "strength-lab", day: 0, time: "18:00", duration: 50, titleEn: "Strength lab", titleAr: "مختبر القوة", category: "strength", coach: "c-omar", descEn: "Compound lifts, clean technique and steady progress.", descAr: "تمارين مركبة، تكنيك سليم وتقدم ثابت." },
+      { id: "conditioning", day: 1, time: "19:00", duration: 45, titleEn: "Conditioning", titleAr: "لياقة وتحمل", category: "conditioning", coach: "c-salma", descEn: "Intervals built to challenge your engine, not your form.", descAr: "فترات تدريب ترفع قدرتك وتحافظ على تكنيك سليم." },
+      { id: "boxing", day: 2, time: "18:30", duration: 50, titleEn: "Boxing fundamentals", titleAr: "أساسيات الملاكمة", category: "boxing", coach: "c-ehab", descEn: "Footwork, combinations and controlled bag rounds.", descAr: "حركة القدمين، تركيبات اللكمات وجولات تدريب منضبطة." },
+      { id: "strength-foundations", day: 3, time: "18:00", duration: 50, titleEn: "Strength foundations", titleAr: "أساسيات القوة", category: "strength", coach: "c-omar", descEn: "Learn to move well before you add more weight.", descAr: "تعلم الحركة الصحيحة قبل زيادة الأوزان." },
+      { id: "mobility", day: 4, time: "18:30", duration: 45, titleEn: "Mobility & flow", titleAr: "المرونة والحركة", category: "mobility", coach: "c-youssef", descEn: "A reset for hips, shoulders and the way you move.", descAr: "جلسة لاستعادة حركة الوركين والكتفين والجسم." },
+      { id: "barbell-club", day: 5, time: "10:00", duration: 60, titleEn: "Barbell club", titleAr: "نادي البار", category: "strength", coach: "c-salma", descEn: "A small-group session for confident barbell work.", descAr: "تدريب جماعي صغير لرفع الأثقال بثقة." },
+      { id: "weekend-engine", day: 6, time: "17:30", duration: 45, titleEn: "Weekend engine", titleAr: "لياقة نهاية الأسبوع", category: "conditioning", coach: "c-ehab", descEn: "A full-body circuit with smart, scalable options.", descAr: "تمرين شامل بخيارات تناسب مستويات مختلفة." }
+    ];
+    const BASE_COACHES = [
+      { id: "c-omar", name: "Omar Nabil", roleEn: "Strength & power", roleAr: "القوة ورفع الأثقال", bioEn: "Omar keeps the basics honest: sound technique, a plan you can follow and progress you can measure. He coaches first-time lifters as carefully as experienced trainees.", bioAr: "يؤمن عمر بالأساسيات: تكنيك سليم، خطة واضحة وتقدم يمكن قياسه. يدرب المبتدئين وأصحاب الخبرة بالاهتمام نفسه.", photo: PHOTO.man },
+      { id: "c-salma", name: "Salma Farouk", roleEn: "Conditioning & group training", roleAr: "اللياقة والتدريب الجماعي", bioEn: "Salma designs lively, well-paced sessions that build work capacity without losing sight of good movement. Her coaching is direct, encouraging and adaptable.", bioAr: "تصمم سلمى حصصاً حيوية ومتوازنة تطور القدرة البدنية مع الحفاظ على جودة الحركة. أسلوبها مباشر ومشجع ومرن.", photo: PHOTO.athlete },
+      { id: "c-youssef", name: "Youssef Ali", roleEn: "Movement & mobility", roleAr: "الحركة والمرونة", bioEn: "Youssef helps members feel more capable in and out of the gym, with practical mobility work and patient, useful feedback.", bioAr: "يساعد يوسف الأعضاء على الحركة بثقة داخل النادي وخارجه، من خلال تدريبات مرونة عملية وملاحظات واضحة.", photo: PHOTO.stretch },
+      { id: "c-ehab", name: "Ehab Khalil", roleEn: "Boxing & athletic conditioning", roleAr: "الملاكمة واللياقة الرياضية", bioEn: "Ehab brings structure to every round, making boxing fundamentals approachable for beginners and rewarding for regulars.", bioAr: "يمنح إيهاب كل جولة تدريباً منظماً، لتكون أساسيات الملاكمة مناسبة للمبتدئين وممتعة للمتمرنين بانتظام.", photo: PHOTO.woman }
+    ];
+    const TESTIMONIALS = [
+      { name: "Mariam Fathy", sinceEn: "Member since 2025", sinceAr: "عضوة منذ ٢٠٢٥", quoteEn: "I stopped trying to find the perfect routine and started showing up. The coaches made the first weeks feel simple, and now training is the part of my day I protect.", quoteAr: "توقفت عن البحث عن الروتين المثالي وبدأت بالحضور. جعل المدربون الأسابيع الأولى سهلة، وأصبح التدريب الآن الجزء الذي أحافظ عليه من يومي." },
+      { name: "Omar Hassan", sinceEn: "Member since 2024", sinceAr: "عضو منذ ٢٠٢٤", quoteEn: "Good equipment matters, but the atmosphere matters more. People here focus on their own work, and the coaching keeps me honest when I want to rush.", quoteAr: "الأجهزة الجيدة مهمة، لكن الأجواء أهم. يركز الجميع على تدريبهم، ويساعدني المدربون على الالتزام بالتكنيك عندما أستعجل." },
+      { name: "Farah Mostafa", sinceEn: "Member since 2025", sinceAr: "عضوة منذ ٢٠٢٥", quoteEn: "I came in as a complete beginner. Nobody made me feel behind. I learned the movements at my pace, and that changed how I think about strength.", quoteAr: "بدأت كمبتدئة تماماً، ولم أشعر أنني متأخرة عن أحد. تعلمت الحركات على وتيرتي، وتغيرت نظرتي إلى القوة." }
+    ];
+    const FAQS = [
+      { qEn: "Which plan should I choose?", qAr: "أي اشتراك أختار؟", aEn: "Choose All equipment if you want the strength and cardio floor plus group classes. Choose Weights only if you plan to use the resistance and free-weight areas. Pick one, three or twelve months based on the commitment that feels realistic.", aAr: "اختر كل الأجهزة إذا كنت تريد استخدام أجهزة القوة والكارديو والحصص الجماعية. اختر الأوزان فقط إذا كان تدريبك في منطقة المقاومة والأوزان الحرة. حدد مدة شهر أو ثلاثة أو اثني عشر شهراً حسب التزامك المناسب." },
+      { qEn: "Can I visit before I sign up?", qAr: "هل يمكنني زيارة النادي قبل الاشتراك؟", aEn: "Yes. Use the contact form to tell us when you would like to stop by. A team member can walk you around the floor and help you choose the right access track.", aAr: "نعم. استخدم نموذج التواصل وأخبرنا بموعد زيارتك. يمكن لفريق النادي تعريفك بمناطق التدريب ومساعدتك في اختيار الاشتراك المناسب." },
+      { qEn: "Are group classes included?", qAr: "هل الحصص الجماعية ضمن الاشتراك؟", aEn: "Weekly group classes are included with All equipment. Weights only is for the strength and free-weight floor and does not include class bookings.", aAr: "الحصص الجماعية الأسبوعية ضمن اشتراك كل الأجهزة. اشتراك الأوزان فقط مخصص لمنطقة القوة والأوزان الحرة ولا يشمل حجز الحصص." },
+      { qEn: "How do class bookings work?", qAr: "كيف أحجز الحصص؟", aEn: "Sign in to your member area, open the weekly schedule and reserve a place. You can cancel a booking from My bookings. Places are limited so please cancel if your plans change.", aAr: "سجل الدخول إلى حسابك، وافتح الجدول الأسبوعي ثم احجز مكانك. يمكنك إلغاء الحجز من صفحة حجوزاتي. المقاعد محدودة، لذلك يرجى الإلغاء إذا تغيرت خططك." },
+      { qEn: "Can I pay online?", qAr: "هل يمكنني الدفع عبر الإنترنت؟", aEn: "This static website demo does not process real payments. You can select the sandbox card option to see the flow, or choose cash or wallet and have staff confirm the payment in the admin area.", aAr: "هذه النسخة التجريبية الثابتة لا تعالج مدفوعات حقيقية. يمكنك اختيار البطاقة التجريبية لاستعراض الخطوات، أو اختيار النقد أو المحفظة ليؤكد فريق النادي الدفع من لوحة الإدارة." },
+      { qEn: "Can I pause or cancel my membership?", qAr: "هل يمكنني إيقاف الاشتراك مؤقتاً أو إلغاؤه؟", aEn: "Membership changes are handled by the club team. Send a message through the contact form with your account email and the change you need. Any pause or refund is subject to the membership terms.", aAr: "يتولى فريق النادي تعديلات الاشتراك. أرسل رسالة عبر نموذج التواصل مع بريد حسابك والتغيير المطلوب. يخضع الإيقاف أو الاسترداد لشروط العضوية." },
+      { qEn: "What should I bring for my first session?", qAr: "ماذا أحضر في أول حصة؟", aEn: "Wear comfortable training clothes and clean indoor shoes, bring water and arrive a few minutes early. A coach can help you get oriented before you start.", aAr: "ارتدِ ملابس تدريب مريحة وحذاءً نظيفاً للاستخدام الداخلي، وأحضر الماء وحاول الوصول قبل الموعد بدقائق. سيساعدك المدرب على التعرف إلى المكان قبل البدء." },
+      { qEn: "Where is Power Gym?", qAr: "أين يقع باور جيم؟", aEn: "Power Gym is in El Mahalla El Kubra, Gharbia Governorate, Egypt. Open the map search from our Contact & location page for the latest directions.", aAr: "يقع باور جيم في المحلة الكبرى بمحافظة الغربية في مصر. افتح البحث على الخريطة من صفحة التواصل والموقع للحصول على أحدث الاتجاهات." }
+    ];
+
+    function tr(en, ar) { return currentLanguage === "ar" ? ar : en; }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[character]));
+    }
+    function makeId(prefix) { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
+    function readJSON(key, fallback) {
+      try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (error) { return fallback; }
+    }
+    function writeJSON(key, value) {
+      try { window.localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (error) { return false; }
+    }
+    function hashPass(value) {
+      let hash = 2166136261;
+      for (let i = 0; i < value.length; i += 1) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      return (hash >>> 0).toString(16);
+    }
+    function toISO(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    function dateOffset(days) { const date = new Date(); date.setDate(date.getDate() + days); return toISO(date); }
+    function addMonths(iso, months) {
+      const date = new Date(`${iso}T12:00:00`);
+      const desiredDay = date.getDate();
+      date.setMonth(date.getMonth() + months);
+      if (date.getDate() < desiredDay) date.setDate(0);
+      return toISO(date);
+    }
+    function nextDayISO(day) {
+      const date = new Date();
+      const daysAhead = (day - date.getDay() + 7) % 7 || 7;
+      date.setDate(date.getDate() + daysAhead);
+      return toISO(date);
+    }
+    function dateObj(iso) { return new Date(`${iso}T12:00:00`); }
+    function formatDate(iso) {
+      if (!iso) return tr("Not set", "غير محدد");
+      const date = dateObj(iso);
+      return new Intl.DateTimeFormat(currentLanguage === "ar" ? "ar-EG" : "en-EG", { day: "numeric", month: "short", year: "numeric" }).format(date);
+    }
+    function formatWeekday(iso) {
+      const date = dateObj(iso);
+      return new Intl.DateTimeFormat(currentLanguage === "ar" ? "ar-EG" : "en-EG", { weekday: "long", day: "numeric", month: "short" }).format(date);
+    }
+    function formatMoney(amount) {
+      const number = Number(amount || 0);
+      if (currentLanguage === "ar") return new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(number);
+      return `EGP ${new Intl.NumberFormat("en-EG", { maximumFractionDigits: 0 }).format(number)}`;
+    }
+    function timeNow() { return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date()); }
+    function freshData() {
+      const today = dateOffset(0);
+      const monthBack = dateOffset(-20);
+      const members = [
+        { id: "m-1001", name: "Mariam Fathy", email: "mariam@powergym.eg", phone: "010 1234 5678", passHash: hashPass("power2026"), joined: dateOffset(-42) },
+        { id: "m-1002", name: "Omar Hassan", email: "omar@powergym.eg", phone: "010 2345 6789", passHash: hashPass("power2026"), joined: dateOffset(-130) },
+        { id: "m-1003", name: "Farah Mostafa", email: "farah@powergym.eg", phone: "010 3456 7890", passHash: hashPass("power2026"), joined: dateOffset(-8) },
+        { id: "m-1004", name: "Youssef Adel", email: "youssef@powergym.eg", phone: "010 4567 8901", passHash: hashPass("power2026"), joined: dateOffset(-72) }
+      ];
+      return {
+        members,
+        memberships: [
+          { id: "sub-1001", memberId: "m-1001", duration: "quarterly", track: "all", start: monthBack, end: addMonths(monthBack, 3), status: "active", amount: 4350, created: monthBack },
+          { id: "sub-1002", memberId: "m-1002", duration: "monthly", track: "weights", start: dateOffset(-75), end: dateOffset(-45), status: "expired", amount: 1100, created: dateOffset(-75) },
+          { id: "sub-1003", memberId: "m-1003", duration: "monthly", track: "all", start: dateOffset(-8), end: dateOffset(22), status: "pending", amount: 1600, created: dateOffset(-8) },
+          { id: "sub-1004", memberId: "m-1004", duration: "annual", track: "weights", start: dateOffset(-32), end: addMonths(dateOffset(-32), 12), status: "active", amount: 9600, created: dateOffset(-32) }
+        ],
+        payments: [
+          { id: "pay-1001", memberId: "m-1001", membershipId: "sub-1001", amount: 4350, status: "paid", method: "Cash", date: monthBack, reference: "PG-2401" },
+          { id: "pay-1002", memberId: "m-1002", membershipId: "sub-1002", amount: 1100, status: "paid", method: "Wallet", date: dateOffset(-75), reference: "PG-2398" },
+          { id: "pay-1003", memberId: "m-1003", membershipId: "sub-1003", amount: 1600, status: "pending", method: "Cash", date: dateOffset(-8), reference: "PG-2405" },
+          { id: "pay-1004", memberId: "m-1004", membershipId: "sub-1004", amount: 9600, status: "paid", method: "Demo card", date: dateOffset(-32), reference: "PG-2400" }
+        ],
+        bookings: [
+          { id: "book-1001", memberId: "m-1001", classId: "mobility", date: nextDayISO(4), status: "booked", created: today }
+        ],
+        attendance: [
+          { id: "att-1001", memberId: "m-1001", date: today, time: "08:12" },
+          { id: "att-1002", memberId: "m-1004", date: today, time: "09:06" },
+          { id: "att-1003", memberId: "m-1002", date: dateOffset(-1), time: "18:41" }
+        ],
+        discounts: [
+          { id: "disc-power10", code: "POWER10", percent: 10, expires: dateOffset(150), active: true },
+          { id: "disc-first5", code: "FIRST5", percent: 5, expires: dateOffset(90), active: true }
+        ],
+        coaches: BASE_COACHES.map(coach => ({ ...coach })),
+        messages: [],
+        prices: { monthly: { all: 1600, weights: 1050 }, quarterly: { all: 4350, weights: 2850 }, annual: { all: 15000, weights: 9600 } },
+        settings: {
+          location: "El Mahalla El Kubra, Gharbia Governorate, Egypt",
+          sundayThursday: "Sunday to Thursday, 6:00 AM to 12:00 AM",
+          friday: "Friday, 8:00 AM to 11:00 PM",
+          saturday: "Saturday, 8:00 AM to 12:00 AM"
+        }
+      };
+    }
+    function loadData() {
+      const saved = readJSON(STORAGE_DATA, null);
+      if (!saved || typeof saved !== "object") return freshData();
+      const defaults = freshData();
+      const merged = { ...defaults, ...saved };
+      ["members", "memberships", "payments", "bookings", "attendance", "discounts", "coaches", "messages"].forEach(key => {
+        if (!Array.isArray(saved[key])) merged[key] = defaults[key];
+      });
+      merged.prices = { ...defaults.prices, ...(saved.prices || {}) };
+      Object.keys(defaults.prices).forEach(key => { merged.prices[key] = { ...defaults.prices[key], ...(merged.prices[key] || {}) }; });
+      merged.settings = { ...defaults.settings, ...(saved.settings || {}) };
+      return merged;
+    }
+    let currentLanguage = readJSON(STORAGE_LANG, "en") === "ar" ? "ar" : "en";
+    let data = loadData();
+    let session = readJSON(STORAGE_SESSION, null);
+    let pendingClass = readJSON(STORAGE_PENDING, null);
+    let activeScheduleFilter = "all";
+    let activeGalleryFilter = "all";
+    let currentCheckoutSelection = { duration: "monthly", track: "all" };
+    let appliedPromoCode = "";
+    let toastTimer;
+    let revealObserver;
+
+    function saveData() { writeJSON(STORAGE_DATA, data); }
+    function saveSession() { if (session) writeJSON(STORAGE_SESSION, session); else { try { localStorage.removeItem(STORAGE_SESSION); } catch (error) {} } }
+    function savePending() { if (pendingClass) writeJSON(STORAGE_PENDING, pendingClass); else { try { localStorage.removeItem(STORAGE_PENDING); } catch (error) {} } }
+    function currentMember() { return session && session.role === "member" ? data.members.find(member => member.id === session.id) || null : null; }
+    function isAdmin() { return Boolean(session && session.role === "admin"); }
+    function membershipFor(memberId) {
+      return data.memberships.filter(item => item.memberId === memberId).sort((a, b) => String(b.created || b.start).localeCompare(String(a.created || a.start)))[0] || null;
+    }
+    function activeMembershipFor(memberId) {
+      return data.memberships.filter(item => item.memberId === memberId && item.status === "active" && item.end >= dateOffset(0)).sort((a, b) => b.end.localeCompare(a.end))[0] || null;
+    }
+    function planById(id) { return PLANS.find(plan => plan.id === id) || PLANS[0]; }
+    function planAmount(duration, track) { return Number(data.prices?.[duration]?.[track] || 0); }
+    function coachById(id) { return data.coaches.find(coach => coach.id === id) || null; }
+    function classById(id) { return CLASS_DATA.find(item => item.id === id) || null; }
+    function memberById(id) { return data.members.find(member => member.id === id) || null; }
+    function activeDiscount(code) {
+      const normalized = String(code || "").trim().toUpperCase();
+      return data.discounts.find(discount => discount.code.toUpperCase() === normalized && discount.active && (!discount.expires || discount.expires >= dateOffset(0))) || null;
+    }
+    function discountTotal(amount, code) { const item = activeDiscount(code); return item ? Math.round(amount * (100 - item.percent) / 100) : amount; }
+    function humanStatus(status) {
+      const values = { active: ["Active", "نشط"], pending: ["Pending", "قيد الانتظار"], expired: ["Expired", "منتهي"], paid: ["Paid", "مدفوع"], unpaid: ["Unpaid", "غير مدفوع"], booked: ["Booked", "محجوز"], cancelled: ["Cancelled", "ملغي"], failed: ["Failed", "فشل"] };
+      return tr(...(values[status] || [status || "-", status || "-"]));
+    }
+    function statusClass(status) { return status === "pending" ? "pending" : ["expired", "cancelled"].includes(status) ? "expired" : status === "failed" ? "failed" : ""; }
+    function pageIntro(kickerEn, kickerAr, titleEn, titleAr, copyEn, copyAr) {
+      return `<section class="page-hero"><div class="page-hero-inner"><p class="section-kicker">${tr(kickerEn, kickerAr)}</p><h1 class="section-title">${tr(titleEn, titleAr)}</h1><p class="section-copy">${tr(copyEn, copyAr)}</p></div></section>`;
+    }
+    function renderHome() {
+      const track = "all";
+      return `
+        <section class="hero" aria-labelledby="hero-title">
+          <img class="hero-image" src="${PHOTO.woman}" alt="${tr("Athlete preparing for a barbell lift in a training gym", "متدربة تستعد لتمرين رفع الأثقال في صالة التدريب")}" fetchpriority="high">
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="hero-content">
+            <p class="hero-city">${tr("El Mahalla El Kubra, Egypt", "المحلة الكبرى، مصر")}</p>
+            <h1 class="hero-wordmark" id="hero-title"><span>Power</span><span>Gym</span></h1>
+            <p class="hero-tagline">${tr("Built for the work.", "مصمم للعمل الجاد.")}</p>
+            <p class="hero-copy">${tr("A focused training space for real progress. Find your rhythm, learn your lifts and build strength that stays with you.", "مساحة تدريب جادة لتقدم حقيقي. اكتشف إيقاعك، تعلم الرفع الصحيح وابنِ قوة ترافقك كل يوم.")}</p>
+            <div class="hero-actions"><a class="btn btn-primary" href="#plans">${tr("Explore memberships", "اكتشف الاشتراكات")}</a><a class="text-link" href="#coaches">${tr("Meet your coaches", "تعرف على المدربين")}</a></div>
+          </div>
+          <a class="hero-scroll" href="#our-floor">${tr("Scroll to explore", "تابع لاكتشاف المزيد")}</a>
+        </section>
+        <section class="section-pad container split-section" id="our-floor">
+          <div class="split-copy reveal">
+            <p class="section-kicker">${tr("The Power approach", "أسلوب باور")}</p>
+            <h2 class="section-title">${tr("Show up. Find your strength.", "ابدأ. واكتشف قوتك.")}</h2>
+            <p class="section-copy">${tr("Power Gym is a training home for El Mahalla. Get the room to work, clear guidance when you need it and a team that respects every starting point.", "باور جيم مساحة تدريب لأهالي المحلة. ستجد مكاناً مناسباً للعمل، وتوجيهاً واضحاً عند الحاجة وفريقاً يحترم نقطة بداية كل شخص.")}</p>
+            <ul class="editorial-list">
+              <li><span class="item-number">01</span><span><strong>${tr("Train with intention", "تدرب بهدف")}</strong><span>${tr("A well-equipped floor that makes it easy to stay focused on your session.", "مساحة مجهزة تساعدك على التركيز في حصتك التدريبية.")}</span></span></li>
+              <li><span class="item-number">02</span><span><strong>${tr("Learn the details", "تعلم التفاصيل")}</strong><span>${tr("Coaches who give practical feedback, without making training feel complicated.", "مدربون يقدمون ملاحظات عملية من دون تعقيد التدريب.")}</span></span></li>
+              <li><span class="item-number">03</span><span><strong>${tr("Make it a habit", "اجعلها عادة")}</strong><span>${tr("A welcoming local community where progress is measured in consistency.", "مجتمع محلي يرحب بك ويقيس التقدم بالاستمرارية.")}</span></span></li>
+            </ul>
+          </div>
+          <div class="split-image reveal"><img src="${PHOTO.man}" alt="${tr("Member training with free weights at the gym", "عضو يتدرب بالأوزان الحرة في النادي")}" loading="lazy"></div>
+        </section>
+        <section class="section-pad home-plans">
+          <div class="container">
+            <div class="home-plans-head reveal"><div><p class="section-kicker">${tr("Memberships", "الاشتراكات")}</p><h2 class="section-title">${tr("A plan that fits your pace.", "اشتراك يناسب إيقاعك.")}</h2><p class="section-copy">${tr("Choose the access you need today. Change your commitment when you are ready.", "اختر نوع الدخول الذي تحتاجه اليوم، وغير مدة التزامك عندما تكون مستعداً.")}</p></div><a class="text-link" href="#plans">${tr("See all prices", "شاهد كل الأسعار")}</a></div>
+            ${PLANS.map(plan => `<div class="home-plan-row reveal"><h3>${tr(plan.titleEn, plan.titleAr)}</h3><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="home-plan-price"><bdi>${formatMoney(planAmount(plan.id, track))}</bdi><small> / ${tr(`${plan.months} ${plan.months === 1 ? "month" : "months"}`, plan.months === 1 ? "شهر" : `${plan.months} أشهر`)}</small></div><a class="text-link" href="#plan?duration=${plan.id}&track=${track}">${tr("Choose plan", "اختر الاشتراك")}</a></div>`).join("")}
+          </div>
+        </section>
+        <section class="section-pad container home-coach">
+          <div class="home-coach-image reveal"><img src="${PHOTO.athlete}" alt="${tr("Power Gym coach working through a barbell movement", "مدربة باور جيم تتمرن باستخدام البار")}" loading="lazy"></div>
+          <div class="reveal"><p class="section-kicker">${tr("People make the difference", "الفريق يصنع الفرق")}</p><h2 class="section-title">${tr("Good coaching changes everything.", "التدريب الجيد يغير كل شيء.")}</h2><p class="section-copy">${tr("From your first squat to your next personal best, our coaches meet you where you are and help you move forward with confidence.", "من أول تمرين قرفصاء إلى إنجازك القادم، يلتقي بك مدربونا عند نقطة بدايتك ويساعدونك على التقدم بثقة.")}</p><div class="form-actions"><a class="btn btn-outline" href="#coaches">${tr("Meet the team", "تعرف على الفريق")}</a><a class="text-link" href="#schedule">${tr("View classes", "شاهد الحصص")}</a></div></div>
+        </section>
+        <section class="quote-band"><blockquote class="reveal">${tr("“A little stronger than yesterday is a good place to start.”", "«أن تصبح أقوى قليلاً من الأمس، بداية جيدة.»")}</blockquote><cite>${tr("The Power Gym mindset", "فلسفة باور جيم")}</cite></section>
+        <section class="photo-cta"><img src="${PHOTO.kit}" alt="${tr("Barbell and kettlebell on a dark gym floor", "بار وكرة حديدية على أرضية صالة التدريب")}" loading="lazy"><div class="photo-cta-content reveal"><p class="section-kicker">${tr("Start where you are", "ابدأ من مكانك")}</p><h2 class="section-title">${tr("Your next rep starts here.", "تبدأ عدتك القادمة هنا.")}</h2><a class="btn btn-primary" href="#plans">${tr("Find your membership", "اختر اشتراكك")}</a></div></section>`;
+    }
+
+    function renderPlans() {
+      const params = routeInfo().params;
+      const selectedTrack = params.get("track") === "weights" ? "weights" : "all";
+      return `${pageIntro("Memberships", "الاشتراكات", "Choose your training lane.", "اختر طريقك في التدريب.", "Straightforward access, clear pricing and two ways to train. Prices are shown in Egyptian pounds.", "دخول واضح وأسعار محددة وطريقتان للتدريب. الأسعار بالجنيه المصري.")}
+        <section class="container section-pad-sm">
+          <div class="track-switch" role="group" aria-label="${tr("Choose equipment access", "اختر نوع الدخول")}">
+            <button type="button" data-action="set-plan-track" data-track="all" aria-pressed="${selectedTrack === "all"}">${tr("All equipment", "كل الأجهزة")}</button>
+            <button type="button" data-action="set-plan-track" data-track="weights" aria-pressed="${selectedTrack === "weights"}">${tr("Weights only", "الأوزان فقط")}</button>
+          </div>
+          <p class="section-copy" id="plans-track-description">${tr(TRACKS[selectedTrack].descriptionEn, TRACKS[selectedTrack].descriptionAr)}</p>
+          <div class="plan-list">${PLANS.map(plan => `<article class="plan-row reveal"><div><h2>${tr(plan.titleEn, plan.titleAr)}</h2><p>${tr(plan.bestEn, plan.bestAr)}</p></div><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="plan-price"><bdi>${formatMoney(planAmount(plan.id, selectedTrack))}</bdi><small>${tr("one payment for", "قيمة الاشتراك لمدة")} ${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</small></div><a class="btn btn-outline btn-small" href="#plan?duration=${plan.id}&track=${selectedTrack}">${tr("View plan", "عرض الاشتراك")}</a></article>`).join("")}</div>
+          <p class="pricing-note">${tr("All amounts are sample EGP prices for this static demo. Confirm current prices with the club before payment.", "كل الأسعار بالجنيه المصري وهي أسعار توضيحية لهذه النسخة الثابتة. يرجى تأكيد الأسعار الحالية مع النادي قبل الدفع.")}</p>
+        </section>`;
+    }
+
+    function renderPlanDetail() {
+      const params = routeInfo().params;
+      const duration = PLANS.some(plan => plan.id === params.get("duration")) ? params.get("duration") : "monthly";
+      const track = params.get("track") === "weights" ? "weights" : "all";
+      currentCheckoutSelection = { duration, track };
+      appliedPromoCode = "";
+      const plan = planById(duration);
+      const current = currentMember();
+      return `${pageIntro("Membership checkout", "إتمام الاشتراك", "Your training starts here.", "تبدأ رحلتك هنا.", "Choose your access and term, then create your member account. This demo stores information only in this browser and does not process real payments.", "اختر نوع الدخول والمدة ثم أنشئ حساب العضو. تحفظ هذه النسخة التجريبية البيانات في هذا المتصفح فقط ولا تعالج مدفوعات حقيقية.")}
+        <section class="container detail-layout">
+          <aside class="detail-aside reveal">
+            <div class="detail-photo"><img src="${PHOTO.weights}" alt="${tr("Free weights arranged on a training floor", "أوزان حرة مرتبة في مساحة التدريب")}" loading="lazy"></div>
+            <p class="section-kicker">${tr("Your selection", "اختيارك")}</p>
+            <h2 id="plan-detail-title">${tr(plan.titleEn, plan.titleAr)}</h2>
+            <p id="plan-detail-description">${tr(TRACKS[track].descriptionEn, TRACKS[track].descriptionAr)}</p>
+            <ul class="feature-list" id="planFeatures">${TRACKS[track][currentLanguage === "ar" ? "featuresAr" : "featuresEn"].map(feature => `<li>${feature}</li>`).join("")}</ul>
+            <p class="fine-print">${tr("Membership dates begin after successful payment confirmation. Cash and wallet payments remain pending until staff confirms them.", "يبدأ الاشتراك بعد تأكيد الدفع. تبقى مدفوعات النقد والمحفظة قيد الانتظار حتى يؤكدها فريق النادي.")}</p>
+          </aside>
+          <div class="checkout-panel reveal">
+            <h2>${tr("Join Power Gym", "انضم إلى باور جيم")}</h2>
+            <p>${tr("A few details, then you are ready to train.", "بعض البيانات، وبعدها تصبح مستعداً للتدريب.")}</p>
+            <div class="checkout-controls">
+              <div class="field"><label for="checkout-duration">${tr("Membership term", "مدة الاشتراك")}</label><select id="checkout-duration">${PLANS.map(item => `<option value="${item.id}" ${item.id === duration ? "selected" : ""}>${tr(item.titleEn, item.titleAr)}</option>`).join("")}</select></div>
+              <div class="field"><span class="field-label">${tr("Access track", "نوع الدخول")}</span><div class="track-switch" style="margin:0"><button class="checkout-track" type="button" data-action="choose-checkout-track" data-track="all" aria-pressed="${track === "all"}">${tr("All equipment", "كل الأجهزة")}</button><button class="checkout-track" type="button" data-action="choose-checkout-track" data-track="weights" aria-pressed="${track === "weights"}">${tr("Weights only", "الأوزان فقط")}</button></div></div>
+            </div>
+            <form class="promo-form" id="promo-form"><label class="field-label" for="discount-code">${tr("Discount code", "كود الخصم")}</label><div class="promo-row"><input class="input-control" id="discount-code" name="code" type="text" autocomplete="off" placeholder="POWER10"><button class="btn btn-outline btn-small" type="submit">${tr("Apply", "تطبيق")}</button></div><p class="promo-feedback" id="promo-feedback" aria-live="polite"></p></form>
+            <div class="checkout-total"><span>${tr("Due today", "المبلغ المستحق")}</span><strong id="checkout-total"><bdi>${formatMoney(planAmount(duration, track))}</bdi></strong></div>
+            <form id="signup-form">
+              <div class="field-grid">
+                <div class="field"><label for="signup-name">${tr("Full name", "الاسم بالكامل")}</label><input id="signup-name" name="name" type="text" autocomplete="name" value="${escapeHTML(current?.name || "")}" required></div>
+                <div class="field"><label for="signup-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="signup-phone" name="phone" type="tel" autocomplete="tel" value="${escapeHTML(current?.phone || "")}" placeholder="01X XXX XXXX" required></div>
+              </div>
+                <div class="field"><label for="signup-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="signup-email" name="email" type="email" autocomplete="email" value="${escapeHTML(current?.email || "")}" ${current ? "readonly" : ""} required></div>
+              ${current ? "" : `<div class="field"><label for="signup-password">${tr("Create a password", "أنشئ كلمة مرور")}</label><input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="fine-print">${tr("Use at least 8 characters. This is a browser-only demo account, not secure production authentication.", "استخدم ٨ أحرف على الأقل. هذا حساب تجريبي محلي وليس نظام دخول إنتاجياً آمناً.")}</span></div>`}
+              <div class="field"><label for="payment-method">${tr("Payment method", "طريقة الدفع")}</label><select id="payment-method" name="paymentMethod" required><option value="cash">${tr("Cash at reception", "نقداً في الاستقبال")}</option><option value="wallet">${tr("Mobile wallet, confirm at reception", "محفظة هاتف، مع التأكيد في الاستقبال")}</option><option value="demo-card">${tr("Sandbox card simulation, no charge", "بطاقة تجريبية، دون تحصيل")}</option></select></div>
+              <p class="info-note">${tr("No card number is requested or stored. The sandbox option only marks a sample payment as paid; it does not charge money.", "لا نطلب رقم بطاقة ولا نحفظه. خيار البطاقة التجريبي يغير حالة الدفع في العينة فقط ولا يخصم أي مبلغ.")}</p>
+              <label class="checkline"><input type="checkbox" name="terms" required><span>${tr("I agree to the", "أوافق على")} <a href="#legal/terms" class="map-link">${tr("membership terms", "شروط العضوية")}</a> ${tr("and understand this is a local demo.", "وأفهم أن هذه نسخة تجريبية محلية.")}</span></label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">${tr("Create membership", "إنشاء الاشتراك")}</button><a class="text-link" href="#member/login">${tr("Already a member? Sign in", "لديك حساب؟ سجل الدخول")}</a></div>
+            </form>
+          </div>
+        </section>`;
+    }
+
+    function renderCoaches() {
+      return `${pageIntro("The coaching team", "فريق التدريب", "Coaching that meets you where you are.", "تدريب يناسب نقطة بدايتك.", "Good coaching is clear, personal and built around your goals. Get to know the people who will help you move well and keep moving.", "التدريب الجيد واضح وشخصي وينطلق من أهدافك. تعرف إلى الفريق الذي سيساعدك على الحركة الصحيحة والاستمرار.")}
+        <section class="container section-pad-sm"><div class="coach-list">${data.coaches.map(coach => `<article class="coach-row reveal"><div class="coach-photo">${coach.photo ? `<img src="${escapeHTML(coach.photo)}" alt="${tr("Coach", "المدرب")} ${escapeHTML(coach.name)}" loading="lazy">` : `<span class="coach-monogram" aria-hidden="true">${escapeHTML(coach.name.split(/\s+/).map(part => part[0]).slice(0, 2).join(""))}</span>`}</div><div class="coach-copy"><h2>${escapeHTML(coach.name)}</h2><p class="coach-role">${tr(escapeHTML(coach.roleEn || "Coach"), escapeHTML(coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${tr(escapeHTML(coach.bioEn || "A Power Gym coach focused on helping members train with confidence."), escapeHTML(coach.bioAr || "مدرب في باور جيم يساعد الأعضاء على التدريب بثقة."))}</p></div><a class="btn btn-outline btn-small" href="#schedule">${tr("View classes", "شاهد الحصص")}</a></article>`).join("")}</div></section>`;
+    }
+
+    function renderSchedule() {
+      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const todayIndex = new Date().getDay();
+      return `${pageIntro("Weekly training", "الجدول الأسبوعي", "Make time for the work.", "خصص وقتاً للتدريب.", "A repeatable weekly schedule for strength, conditioning, boxing and mobility. Group classes are included with All equipment memberships.", "جدول أسبوعي للقوة واللياقة والملاكمة والمرونة. الحصص الجماعية ضمن اشتراك كل الأجهزة.")}
+        <section class="container section-pad-sm">
+          <div class="schedule-tools" role="group" aria-label="${tr("Filter classes by day", "تصفية الحصص حسب اليوم")}"><button type="button" data-action="schedule-filter" data-day="all" aria-pressed="true">${tr("All days", "كل الأيام")}</button>${dayNamesEn.map((day, index) => `<button type="button" data-action="schedule-filter" data-day="${index}" aria-pressed="false">${tr(day, dayNamesAr[index])}</button>`).join("")}</div>
+          <div class="class-list">${CLASS_DATA.map(item => {
+            const coach = coachById(item.coach);
+            const date = nextDayISO(item.day);
+            const booked = currentMember() ? data.bookings.some(booking => booking.memberId === currentMember().id && booking.classId === item.id && booking.date === date && booking.status === "booked") : false;
+            return `<article class="class-row reveal" data-class-row data-day="${item.day}"><div class="class-time">${item.time}<small>${formatWeekday(date)}</small></div><div><h2>${tr(item.titleEn, item.titleAr)}</h2><p>${tr(item.descEn, item.descAr)}</p></div><div class="class-coach">${coach ? escapeHTML(coach.name) : tr("Power Gym coach", "مدرب باور جيم")}<small>${item.duration} ${tr("minutes", "دقيقة")} / ${tr(item.category, item.category === "strength" ? "قوة" : item.category === "conditioning" ? "لياقة" : item.category === "mobility" ? "مرونة" : "ملاكمة")}</small></div><button type="button" class="btn ${booked ? "btn-dark" : "btn-outline"} btn-small" data-action="book-class" data-id="${item.id}" ${booked ? "disabled" : ""}>${booked ? tr("Booked", "محجوز") : tr("Book class", "احجز الحصة")}</button></article>`;
+          }).join("")}</div>
+          <p class="info-note">${tr("Class places are limited. Please arrive 5 minutes early and cancel from My bookings if you cannot attend. Schedule times may change on public holidays.", "الأماكن محدودة. يرجى الحضور قبل الموعد بخمس دقائق والإلغاء من حجوزاتي عند تعذر الحضور. قد تتغير المواعيد في العطلات الرسمية.")}</p>
+        </section>`;
+    }
+
+    function renderGallery() {
+      const photos = [
+        { id: "g1", src: PHOTO.woman, altEn: "Athlete working through a barbell lift", altAr: "متدربة تؤدي تمرين رفع الأثقال", captionEn: "Strength in motion", captionAr: "القوة في الحركة", category: "training" },
+        { id: "g2", src: PHOTO.weights, altEn: "Rows of dumbbells on the gym floor", altAr: "صفوف من الأوزان في صالة التدريب", captionEn: "The free-weight floor", captionAr: "منطقة الأوزان الحرة", category: "equipment" },
+        { id: "g3", src: PHOTO.man, altEn: "Member lifting a barbell in the gym", altAr: "عضو يرفع الأثقال في النادي", captionEn: "Earn every rep", captionAr: "استحق كل عدة", category: "training" },
+        { id: "g4", src: PHOTO.athlete, altEn: "Athlete training with a barbell", altAr: "متدربة تتمرن باستخدام البار", captionEn: "Strong, at every level", captionAr: "قوة في كل مستوى", category: "coaching" },
+        { id: "g5", src: PHOTO.kit, altEn: "Kettlebell and barbell ready for a session", altAr: "كرة حديدية وبار جاهزان للتدريب", captionEn: "Ready for the work", captionAr: "استعد للتدريب", category: "equipment" },
+        { id: "g6", src: PHOTO.stretch, altEn: "Athlete stretching before training", altAr: "متدرب يتمدد قبل بدء التمرين", captionEn: "Move well, feel strong", captionAr: "تحرك جيداً واشعر بالقوة", category: "coaching" }
+      ];
+      return `${pageIntro("Inside Power Gym", "داخل باور جيم", "A floor made for showing up.", "مساحة تستحق أن تحضر من أجلها.", "A look at the training, equipment and coaching that make a good session feel possible.", "لمحة عن التدريب والأجهزة والمدربين الذين يجعلون كل حصة ممكنة.")}
+        <section class="container section-pad-sm"><div class="gallery-tools" role="group" aria-label="${tr("Filter gallery", "تصفية معرض الصور")}"><button type="button" data-action="gallery-filter" data-filter="all" aria-pressed="true">${tr("All", "الكل")}</button><button type="button" data-action="gallery-filter" data-filter="training" aria-pressed="false">${tr("Training", "التدريب")}</button><button type="button" data-action="gallery-filter" data-filter="equipment" aria-pressed="false">${tr("Equipment", "الأجهزة")}</button><button type="button" data-action="gallery-filter" data-filter="coaching" aria-pressed="false">${tr("Coaching", "التدريب الشخصي")}</button></div><div class="gallery-grid">${photos.map(photo => `<button type="button" class="gallery-item reveal" data-gallery-item data-filter="${photo.category}" data-action="gallery-open" data-src="${photo.src}" data-caption="${escapeHTML(tr(photo.captionEn, photo.captionAr))}" aria-label="${tr("View photo: ", "عرض الصورة: ")}${escapeHTML(tr(photo.captionEn, photo.captionAr))}"><img src="${photo.src}" alt="${tr(photo.altEn, photo.altAr)}" loading="lazy"><span class="gallery-caption">${tr(photo.captionEn, photo.captionAr)}</span></button>`).join("")}</div><p class="fine-print" style="margin-top:18px">${tr("Photography via Pexels: Jessy Mesme, Jason Morrison, Tima Miroshnichenko, Uriel Venegas, Arturo EG and Connor Scott McManus.", "الصور عبر Pexels للمصورين: Jessy Mesme وJason Morrison وTima Miroshnichenko وUriel Venegas وArturo EG وConnor Scott McManus.")}</p></section>`;
+    }
+
+    function renderTestimonials() {
+      return `${pageIntro("Member stories", "حكايات الأعضاء", "Progress looks different on everyone.", "التقدم يختلف من شخص لآخر.", "Training is personal. These member stories reflect the small wins, steady habits and confidence that make the work worthwhile.", "التدريب تجربة شخصية. تعكس هذه الحكايات الانتصارات الصغيرة والعادات الثابتة والثقة التي تجعل الجهد مستحقاً.")}
+        <section class="container section-pad-sm"><div class="testimonial-list">${TESTIMONIALS.map((item, index) => `<article class="testimonial reveal"><span class="testimonial-number">0${index + 1}</span><blockquote>“${tr(item.quoteEn, item.quoteAr)}”</blockquote><cite><strong>${item.name}</strong>${tr(item.sinceEn, item.sinceAr)}</cite></article>`).join("")}</div><p class="fine-print" style="margin-top:20px">${tr("Member stories on this static demo are sample editorial copy. Confirm and replace them with approved member quotes before public launch.", "حكايات الأعضاء في هذه النسخة الثابتة نصوص تحريرية تجريبية. يرجى التحقق منها واستبدالها باقتباسات معتمدة قبل النشر.")}</p></section>`;
+    }
+
+    function renderFAQ() {
+      return `${pageIntro("Good to know", "معلومات تهمك", "Questions, answered.", "إجابات عن أسئلتك.", "Clear information before you visit, book a class or choose a membership.", "معلومات واضحة قبل الزيارة أو حجز الحصة أو اختيار الاشتراك.")}
+        <section class="container section-pad-sm"><div class="faq-list">${FAQS.map(item => `<details class="faq-item"><summary>${tr(item.qEn, item.qAr)}</summary><p>${tr(item.aEn, item.aAr)}</p></details>`).join("")}</div><p class="section-copy">${tr("Still need a hand? Send the team a message and tell us what you need.", "هل تحتاج إلى مساعدة؟ أرسل رسالة لفريق النادي وأخبرنا بما تحتاج.")} <a class="text-link" href="#contact">${tr("Contact Power Gym", "تواصل مع باور جيم")}</a></p></section>`;
+    }
+
+    function renderContact() {
+      const settings = data.settings;
+      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`;
+      return `${pageIntro("Find your way", "تواصل معنا", "Come train in El Mahalla.", "تدرب معنا في المحلة.", "Visit Power Gym in El Mahalla El Kubra. Send a note before you come and our team will help you find the right first step.", "زر باور جيم في المحلة الكبرى. أرسل رسالة قبل الزيارة وسيساعدك فريقنا في اختيار الخطوة الأولى المناسبة.")}
+        <section class="container contact-grid">
+          <div class="reveal"><p class="section-kicker">${tr("The club", "النادي")}</p><h2 class="section-title">${tr("Local roots. Stronger days.", "من المحلة لأيام أقوى.")}</h2>
+            <div class="contact-detail"><strong>${tr("Location", "الموقع")}</strong><p>${escapeHTML(settings.location)}</p><a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${tr("Open map directions", "افتح الاتجاهات على الخريطة")}</a></div>
+            <div class="contact-detail"><strong>${tr("Opening hours", "مواعيد العمل")}</strong><p>${escapeHTML(settings.sundayThursday)}<br>${escapeHTML(settings.friday)}<br>${escapeHTML(settings.saturday)}</p></div>
+            <p class="fine-print">${tr("The map link searches the area rather than a verified street pin. Confirm the exact entrance with the club before your first visit.", "يبحث رابط الخريطة عن المنطقة ولا يحدد مدخلاً مؤكداً. يرجى تأكيد المدخل الدقيق مع النادي قبل زيارتك الأولى.")}</p>
+          </div>
+          <div class="checkout-panel reveal"><h2>${tr("Send a message", "أرسل رسالة")}</h2><p>${tr("Ask about memberships, a first visit or class availability.", "اسأل عن الاشتراكات أو الزيارة الأولى أو أماكن الحصص.")}</p>
+            <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Classes and schedule", "الحصص والجدول")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("Static demo: this form saves messages in this browser so staff can review them in Admin > Messages. It does not send email.", "نسخة ثابتة تجريبية: تحفظ هذه الرسائل في المتصفح ليتمكن فريق النادي من مراجعتها في الإدارة > الرسائل. لا يتم إرسال بريد إلكتروني.")}</p></form>
+          </div>
+        </section>`;
+    }
+
+    function renderLegal() {
+      const page = routeInfo().sub === "privacy" ? "privacy" : "terms";
+      const terms = page === "terms";
+      const content = terms ? `
+        <h2>${tr("Using the gym", "استخدام النادي")}</h2><p>${tr("Members must follow staff instructions, use equipment as intended and return weights after use. Power Gym may restrict access for unsafe, abusive or disruptive conduct. Training involves physical risk; tell a coach about relevant injuries or health conditions before participating.", "يلتزم الأعضاء بتعليمات فريق النادي، واستخدام الأجهزة بالطريقة الصحيحة وإعادة الأوزان إلى أماكنها. يجوز لباور جيم تقييد الدخول عند السلوك غير الآمن أو المسيء أو المزعج. ينطوي التدريب على مخاطر بدنية؛ أخبر المدرب عن الإصابات أو الحالات الصحية المهمة قبل المشاركة.")}</p>
+        <h2>${tr("Membership and access", "العضوية والدخول")}</h2><p>${tr("Membership access is limited to the selected term and equipment track. An All equipment membership includes group classes; Weights only does not. Memberships are personal and cannot be transferred. The club may request proof of identity at check-in.", "يقتصر الدخول على مدة الاشتراك ونوعه المحددين. يشمل اشتراك كل الأجهزة الحصص الجماعية، ولا يشملها اشتراك الأوزان فقط. الاشتراك شخصي وغير قابل للتحويل. قد يطلب النادي إثبات الهوية عند تسجيل الحضور.")}</p>
+        <h2>${tr("Payments, changes and refunds", "الدفع والتعديل والاسترداد")}</h2><p>${tr("Prices shown here are sample EGP prices and must be confirmed by the club. A membership begins once the club confirms payment. Requests to pause, change or cancel a membership must be sent to the club team. Refunds and pauses are assessed under applicable Egyptian law and the club's written membership policy. The website demo does not process actual payments.", "الأسعار المعروضة هنا أسعار توضيحية بالجنيه المصري ويجب تأكيدها من النادي. يبدأ الاشتراك بعد تأكيد الدفع. يجب إرسال طلبات الإيقاف أو التعديل أو الإلغاء إلى فريق النادي. تخضع طلبات الاسترداد والإيقاف للقانون المصري المعمول به وسياسة العضوية المكتوبة. لا تعالج نسخة الموقع التجريبية مدفوعات فعلية.")}</p>
+        <h2>${tr("Classes and attendance", "الحصص والحضور")}</h2><p>${tr("Class bookings are subject to availability and an active All equipment membership. Cancel a booking from your member area if you cannot attend. Published schedules may change for operational or public-holiday reasons; the club will communicate changes where reasonably possible.", "تخضع حجوزات الحصص للتوافر ووجود اشتراك فعال من نوع كل الأجهزة. ألغِ حجزك من حساب العضو إذا تعذر حضورك. قد يتغير الجدول لأسباب تشغيلية أو في العطلات الرسمية، وسيبلغ النادي الأعضاء بالتعديلات متى أمكن.")}</p>
+        <h2>${tr("Website demo", "نسخة الموقع التجريبية")}</h2><p>${tr("This static website stores sample account, booking and payment records in the current browser only. It is not a payment processor, identity system or secure membership database. Do not enter real payment credentials or sensitive information. A live launch requires secure hosting, verified business details and appropriate backend services.", "يحفظ هذا الموقع الثابت سجلات تجريبية للحسابات والحجوزات والمدفوعات في المتصفح الحالي فقط. وهو ليس معالج دفع أو نظام هوية أو قاعدة بيانات عضوية آمنة. لا تدخل بيانات دفع حقيقية أو معلومات حساسة. يتطلب النشر الفعلي استضافة آمنة وبيانات تجارية مؤكدة وخدمات خلفية مناسبة.")}</p>` : `
+        <h2>${tr("Information this demo stores", "المعلومات التي تحفظها النسخة التجريبية")}</h2><p>${tr("Member profiles, demo passwords (stored as a simple local hash), memberships, bookings, attendance, contact messages and sample payment statuses are saved in your browser's localStorage. The data does not sync to a server or another device. Browser users can inspect, edit or delete it.", "تحفظ الملفات الشخصية وكلمات المرور التجريبية (بصيغة تجزئة محلية بسيطة) والاشتراكات والحجوزات والحضور ورسائل التواصل وحالات الدفع التجريبية في التخزين المحلي للمتصفح. لا تتزامن البيانات مع خادم أو جهاز آخر. يمكن لمستخدمي المتصفح الاطلاع عليها أو تعديلها أو حذفها.")}</p>
+        <h2>${tr("Payments and sensitive data", "المدفوعات والبيانات الحساسة")}</h2><p>${tr("No card number, bank password or wallet credential is requested or stored. The sandbox card option only creates a sample paid record. Do not use a password that you use for another service. A production membership system must use a secure backend and a compliant payment provider.", "لا نطلب ولا نحفظ رقم بطاقة أو كلمة مرور بنكية أو بيانات محفظة. ينشئ خيار البطاقة التجريبي سجلاً مدفوعاً توضيحياً فقط. لا تستخدم كلمة مرور تستعملها في خدمة أخرى. يتطلب نظام العضوية الفعلي خادماً آمناً ومزود دفع ملتزماً بالمتطلبات.")}</p>
+        <h2>${tr("External services", "الخدمات الخارجية")}</h2><p>${tr("The demo loads fonts from Google Fonts, photographs from Pexels and map search results from Google Maps. Those providers may receive standard connection information when you load or open their services. Their own privacy policies apply to those connections.", "تحمل النسخة التجريبية الخطوط من Google Fonts والصور من Pexels ونتائج الخرائط من Google Maps. قد تتلقى هذه الخدمات معلومات الاتصال المعتادة عند تحميلها أو فتحها. تسري سياسات الخصوصية الخاصة بكل خدمة على هذه الاتصالات.")}</p>
+        <h2>${tr("Your choices", "خياراتك")}</h2><p>${tr("You can clear this demo's saved data from Admin > Settings > Reset demo data or through your browser settings. Contact-form messages remain in the same browser until deleted by staff or cleared locally. For a real gym service, provide a verified contact method and a formal privacy notice that reflects actual operations.", "يمكنك مسح البيانات المحفوظة من الإدارة > الإعدادات > إعادة ضبط البيانات أو من إعدادات المتصفح. تبقى رسائل التواصل في المتصفح نفسه حتى يحذفها فريق النادي أو تمسحها محلياً. تتطلب خدمة النادي الفعلية وسيلة تواصل مؤكدة وإشعار خصوصية رسمي يعكس طريقة العمل الفعلية.")}</p>`;
+      return `${pageIntro("Policies", "السياسات", terms ? "Terms of membership." : "Privacy, in plain language.", terms ? "شروط العضوية." : "الخصوصية بوضوح.", terms ? "The practical rules for using the gym, memberships and this website demo." : "What this static demo stores, where it stays and what it does not do.", terms ? "القواعد العملية لاستخدام النادي والعضوية وهذه النسخة التجريبية." : "ما تحفظه هذه النسخة الثابتة ومكان حفظه وما لا تقوم به.")}
+        <section class="container"><nav class="legal-tabs" aria-label="${tr("Legal pages", "الصفحات القانونية")}"><a href="#legal/terms" ${terms ? "aria-current=\"page\"" : ""}>${tr("Terms", "الشروط")}</a><a href="#legal/privacy" ${!terms ? "aria-current=\"page\"" : ""}>${tr("Privacy", "الخصوصية")}</a></nav><article class="legal-content">${content}<p class="fine-print">${tr("These pages are practical demo copy, not legal advice. Have qualified local counsel review policies before operating the gym or collecting member data.", "هذه النصوص التوضيحية ليست استشارة قانونية. يرجى مراجعتها من مستشار قانوني محلي قبل تشغيل النادي أو جمع بيانات الأعضاء.")}</p></article></section>`;
+    }
+
+    function memberNav(active) {
+      const links = [["membership", "My membership", "اشتراكي"], ["payments", "My payments", "مدفوعاتي"], ["bookings", "My bookings", "حجوزاتي"]];
+      return `<nav class="account-sidebar" aria-label="Member area">${links.map(([id, en, ar]) => `<a href="#member/${id}" ${active === id ? "aria-current=\"page\"" : ""}>${tr(en, ar)}</a>`).join("")}</nav>`;
+    }
+    function renderMemberLogin() {
+      return `${pageIntro("Member area", "منطقة الأعضاء", "Welcome back.", "أهلاً بعودتك.", "Sign in to view your membership, payments and class bookings. This demo account is stored in your browser only.", "سجل الدخول لمراجعة اشتراكك ومدفوعاتك وحجوزاتك. تحفظ النسخة التجريبية الحساب في متصفحك فقط.")}
+        <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Member sign in", "دخول الأعضاء")}</h2><p>${tr("Your training details, in one place.", "تفاصيل تدريبك في مكان واحد.")}</p><form id="member-login-form"><div class="field"><label for="member-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="member-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="member-password">${tr("Password", "كلمة المرور")}</label><input id="member-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Sign in", "تسجيل الدخول")}</button></form><p class="demo-note"><strong>${tr("Demo member access", "دخول العضو التجريبي")}</strong><br><bdi>mariam@powergym.eg</bdi> / <code>power2026</code>. ${tr("Do not reuse this password elsewhere.", "لا تستخدم كلمة المرور هذه في مواقع أخرى.")}</p><div class="form-actions"><button type="button" class="btn btn-outline btn-small" data-action="fill-demo-member">${tr("Fill demo login", "استخدم بيانات التجربة")}</button><a class="text-link" href="#plans">${tr("Choose a membership", "اختر اشتراكاً")}</a></div></div></section>`;
+    }
+    function renderMemberPage(active) {
+      const member = currentMember();
+      if (!member) return renderMemberLogin();
+      const nav = memberNav(active);
+      const membership = membershipFor(member.id);
+      const activeMembership = activeMembershipFor(member.id);
+      let content = "";
+      if (active === "payments") {
+        const payments = data.payments.filter(item => item.memberId === member.id).sort((a, b) => b.date.localeCompare(a.date));
+        content = `<h2>${tr("My payments", "مدفوعاتي")}</h2><p class="account-intro">${tr("Payment records linked to your membership.", "سجلات الدفع المرتبطة باشتراكك.")}</p>${payments.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Date", "التاريخ")}</th><th>${tr("Reference", "المرجع")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th></tr></thead><tbody>${payments.map(payment => `<tr><td>${formatDate(payment.date)}</td><td>${escapeHTML(payment.reference || payment.id)}</td><td>${escapeHTML(payment.method)}</td><td><bdi>${formatMoney(payment.amount)}</bdi></td><td><span class="status-label ${statusClass(payment.status)}">${humanStatus(payment.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No payments are attached to your account yet.", "لا توجد مدفوعات مرتبطة بحسابك حتى الآن.")}</p>`}<p class="info-note">${tr("Demo records are local and do not represent a bank transaction or receipt.", "السجلات تجريبية ومحلية ولا تمثل عملية بنكية أو إيصالاً حقيقياً.")}</p>`;
+      } else if (active === "bookings") {
+        const bookings = data.bookings.filter(item => item.memberId === member.id && item.status === "booked").sort((a, b) => a.date.localeCompare(b.date));
+        content = `<h2>${tr("My bookings", "حجوزاتي")}</h2><p class="account-intro">${tr("Your upcoming group sessions. Cancel a place if your plans change.", "حصصك الجماعية القادمة. ألغِ الحجز إذا تغيرت خططك.")}</p>${bookings.length ? `<div class="class-list">${bookings.map(booking => { const item = classById(booking.classId); if (!item) return ""; const coach = coachById(item.coach); return `<article class="class-row"><div class="class-time">${item.time}<small>${formatWeekday(booking.date)}</small></div><div><h2>${tr(item.titleEn, item.titleAr)}</h2><p>${tr(item.descEn, item.descAr)}</p></div><div class="class-coach">${coach ? escapeHTML(coach.name) : "Power Gym"}<small>${humanStatus("booked")}</small></div><button class="table-button danger" type="button" data-action="cancel-booking" data-id="${booking.id}">${tr("Cancel", "إلغاء")}</button></article>`; }).join("")}</div>` : `<p class="empty-state">${tr("No upcoming classes booked.", "ليس لديك حصص قادمة محجوزة.")}</p>`}<div class="form-actions"><a class="btn btn-outline" href="#schedule">${tr("Browse the schedule", "تصفح الجدول")}</a></div>`;
+      } else {
+        const plan = membership ? planById(membership.duration) : null;
+        const track = membership ? TRACKS[membership.track] || TRACKS.all : null;
+        const status = membership ? membership.status : "expired";
+        content = `<h2>${tr("My membership", "اشتراكي")}</h2><p class="account-intro">${tr("Welcome, ", "أهلاً، ")}${escapeHTML(member.name)}. ${tr("Your access and profile details are here.", "تفاصيل دخولك وبياناتك هنا.")}</p>${membership ? `<div class="account-summary"><div class="summary-item"><span>${tr("Membership", "الاشتراك")}</span><strong>${tr(plan.titleEn, plan.titleAr)} / ${tr(track.en, track.ar)}</strong></div><div class="summary-item"><span>${tr("Status", "الحالة")}</span><strong><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></strong></div><div class="summary-item"><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div><div class="summary-item"><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)}</strong></div><div class="summary-item"><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div><div class="summary-item"><span>${tr("Class access", "دخول الحصص")}</span><strong>${membership.track === "all" ? tr("Included", "مشمول") : tr("Not included", "غير مشمول")}</strong></div></div>` : `<p class="empty-state">${tr("No membership is linked to this account yet.", "لا يوجد اشتراك مرتبط بهذا الحساب حتى الآن.")}</p>`}<div class="form-actions"><a class="btn btn-primary" href="#plans">${activeMembership ? tr("Renew or change plan", "جدد الاشتراك أو غيره") : tr("Choose a plan", "اختر اشتراكاً")}</a><button class="btn btn-outline" type="button" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div><div class="admin-section"><h3>${tr("Profile details", "بيانات الحساب")}</h3><form class="admin-form" id="profile-form"><div class="field-grid"><div class="field"><label for="profile-name">${tr("Full name", "الاسم بالكامل")}</label><input id="profile-name" name="name" value="${escapeHTML(member.name)}" required></div><div class="field"><label for="profile-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="profile-phone" name="phone" value="${escapeHTML(member.phone || "")}" required></div></div><div class="field"><label for="profile-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="profile-email" value="${escapeHTML(member.email)}" disabled></div><button class="btn btn-outline btn-small" type="submit">${tr("Save profile", "حفظ البيانات")}</button></form></div><p class="fine-print" style="margin-top:24px">${tr("This local demo is not a secure membership system. Do not add sensitive information.", "هذه النسخة المحلية ليست نظام عضوية آمناً. لا تضف معلومات حساسة.")}</p>`;
+      }
+      return `${pageIntro("Member area", "منطقة الأعضاء", "Your training, on track.", "تدريبك في مساره.", "Membership details, payment records and weekly class bookings.", "تفاصيل الاشتراك والمدفوعات وحجوزات الحصص الأسبوعية.")}<section class="container account-layout">${nav}<div class="account-main">${content}</div></section>`;
+    }
+
+    function renderAdminLogin() {
+      return `${pageIntro("Staff access", "دخول الموظفين", "The club, behind the scenes.", "إدارة النادي من الداخل.", "Staff demo access for members, attendance, plans, payments and club settings.", "دخول تجريبي لإدارة الأعضاء والحضور والاشتراكات والمدفوعات والإعدادات.")}
+        <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Staff sign in", "دخول الموظفين")}</h2><p>${tr("This is a local demo dashboard. Do not use real account credentials.", "هذه لوحة تجريبية محلية. لا تستخدم بيانات حساب حقيقي.")}</p><form id="admin-login-form"><div class="field"><label for="admin-email">${tr("Staff email", "بريد الموظف")}</label><input id="admin-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="admin-password">${tr("Password", "كلمة المرور")}</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Open dashboard", "فتح لوحة الإدارة")}</button></form><p class="demo-note"><strong>${tr("Demo staff access", "بيانات الموظف التجريبية")}</strong><br><bdi>admin@powergym.eg</bdi> / <code>poweradmin</code>. ${tr("Browser-only sample data.", "بيانات تجريبية محلية في المتصفح.")}</p><div class="form-actions"><button class="btn btn-outline btn-small" type="button" data-action="fill-demo-admin">${tr("Fill demo login", "استخدم بيانات التجربة")}</button></div></div></section>`;
+    }
+    function adminNav(active) {
+      const items = [["dashboard", "Dashboard", "لوحة التحكم"], ["members", "Members", "الأعضاء"], ["attendance", "Attendance", "الحضور"], ["plans", "Plans", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["discounts", "Discounts", "الخصومات"], ["coaches", "Coaches", "المدربون"], ["messages", "Messages", "الرسائل"], ["settings", "Settings", "الإعدادات"]];
+      return `<nav class="admin-sidebar" aria-label="Admin navigation">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? "aria-current=\"page\"" : ""}>${tr(en, ar)}</a>`).join("")}<a href="#home" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</a></nav>`;
+    }
+    function adminFrame(active, titleEn, titleAr, copyEn, copyAr, content) {
+      return `${pageIntro("Staff administration", "إدارة الموظفين", "Power Gym operations.", "إدارة باور جيم.", "Local demo tools for the day-to-day work of the club.", "أدوات تجريبية محلية لإدارة العمل اليومي في النادي.")}<section class="container admin-shell">${adminNav(active)}<div class="admin-body"><div class="admin-heading"><div><h2>${tr(titleEn, titleAr)}</h2><p>${tr(copyEn, copyAr)}</p></div><button type="button" class="btn btn-outline btn-small" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div>${content}</div></section>`;
+    }
+    function memberStatusForAdmin(memberId) {
+      const membership = membershipFor(memberId);
+      if (!membership) return "expired";
+      if (membership.status === "active" && membership.end < dateOffset(0)) return "expired";
+      return membership.status;
+    }
+    function renderAdminDashboard() {
+      const today = dateOffset(0);
+      const activeCount = data.members.filter(member => Boolean(activeMembershipFor(member.id))).length;
+      const todayAttendance = data.attendance.filter(event => event.date === today).length;
+      const pendingCount = data.payments.filter(payment => payment.status === "pending").length;
+      const monthPrefix = today.slice(0, 7);
+      const monthIncome = data.payments.filter(payment => payment.status === "paid" && payment.date.startsWith(monthPrefix)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+      const latest = [...data.members].sort((a, b) => b.joined.localeCompare(a.joined)).slice(0, 5);
+      const recentAttendance = [...data.attendance].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 5);
+      const content = `<div class="metric-grid"><div class="metric"><span>${tr("Active members", "الأعضاء النشطون")}</span><strong>${activeCount}</strong></div><div class="metric"><span>${tr("Paid this month", "مدفوعات هذا الشهر")}</span><strong><bdi>${formatMoney(monthIncome)}</bdi></strong></div><div class="metric"><span>${tr("Today's check-ins", "حضور اليوم")}</span><strong>${todayAttendance}</strong></div><div class="metric"><span>${tr("Pending payments", "مدفوعات معلقة")}</span><strong>${pendingCount}</strong></div></div>
+        <div class="admin-section"><div class="admin-section-head"><h3>${tr("Recent members", "أحدث الأعضاء")}</h3><a class="text-link" href="#admin/members">${tr("Manage members", "إدارة الأعضاء")}</a></div><div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Joined", "تاريخ الانضمام")}</th><th>${tr("Membership", "الاشتراك")}</th><th>${tr("Status", "الحالة")}</th></tr></thead><tbody>${latest.map(member => { const membership = membershipFor(member.id); return `<tr><td>${escapeHTML(member.name)}<small>${escapeHTML(member.email)}</small></td><td>${formatDate(member.joined)}</td><td>${membership ? `${tr(planById(membership.duration).titleEn, planById(membership.duration).titleAr)} / ${tr(TRACKS[membership.track]?.en || "All equipment", TRACKS[membership.track]?.ar || "كل الأجهزة")}` : tr("No plan", "لا يوجد اشتراك")}</td><td><span class="status-label ${statusClass(memberStatusForAdmin(member.id))}">${humanStatus(memberStatusForAdmin(member.id))}</span></td></tr>`; }).join("")}</tbody></table></div></div>
+        <div class="admin-section"><div class="admin-section-head"><h3>${tr("Recent attendance", "أحدث سجلات الحضور")}</h3><a class="text-link" href="#admin/attendance">${tr("View attendance", "عرض الحضور")}</a></div>${recentAttendance.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Time", "الوقت")}</th></tr></thead><tbody>${recentAttendance.map(event => { const member = memberById(event.memberId); return `<tr><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</td><td>${formatDate(event.date)}</td><td>${escapeHTML(event.time)}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No check-ins recorded yet.", "لا توجد سجلات حضور بعد.")}</p>`}</div>`;
+      return adminFrame("dashboard", "Dashboard", "لوحة التحكم", "A concise view of membership, cash flow and the latest activity.", "عرض مختصر للعضويات والمدفوعات وأحدث الأنشطة.", content);
+    }
+    function renderAdminMembers() {
+      const rows = [...data.members].sort((a, b) => b.joined.localeCompare(a.joined));
+      const content = `<div class="admin-toolbar"><div><p class="section-kicker">${tr("Member directory", "دليل الأعضاء")}</p><p>${data.members.length} ${tr("member records", "سجل عضو")}</p></div><div class="field"><label class="sr-only" for="member-search">${tr("Search members", "ابحث عن الأعضاء")}</label><input id="member-search" type="search" placeholder="${tr("Search name, email or phone", "ابحث بالاسم أو البريد أو الهاتف")}"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Phone", "الهاتف")}</th><th>${tr("Joined", "انضم")}</th><th>${tr("Membership", "الاشتراك")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${rows.map(member => { const membership = membershipFor(member.id); const status = memberStatusForAdmin(member.id); return `<tr data-member-row data-search="${escapeHTML(`${member.name} ${member.email} ${member.phone}`.toLowerCase())}"><td>${escapeHTML(member.name)}<small>${escapeHTML(member.email)}</small></td><td>${escapeHTML(member.phone || "-")}</td><td>${formatDate(member.joined)}</td><td>${membership ? `${tr(planById(membership.duration).titleEn, planById(membership.duration).titleAr)}<small>${tr(TRACKS[membership.track]?.en || "All equipment", TRACKS[membership.track]?.ar || "كل الأجهزة")}</small>` : tr("None", "لا يوجد")}</td><td><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></td><td><button class="table-button" type="button" data-action="reset-member-pass" data-id="${escapeHTML(member.id)}">${tr("Reset access", "إعادة كلمة المرور")}</button></td></tr>`; }).join("")}</tbody></table></div>
+        <form class="admin-form" id="member-create-form"><h3>${tr("Add a member", "إضافة عضو")}</h3><div class="field-grid"><div class="field"><label for="new-member-name">${tr("Full name", "الاسم بالكامل")}</label><input id="new-member-name" name="name" required></div><div class="field"><label for="new-member-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="new-member-email" name="email" type="email" required></div></div><div class="field-grid"><div class="field"><label for="new-member-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="new-member-phone" name="phone" type="tel" required></div><div class="field"><label for="new-member-password">${tr("Temporary password", "كلمة مرور مؤقتة")}</label><input id="new-member-password" name="password" type="password" minlength="8" required></div></div><button class="btn btn-primary btn-small" type="submit">${tr("Create member record", "إنشاء سجل عضو")}</button><p class="fine-print">${tr("The temporary password is saved as a simple hash in this browser demo. Share it securely and change it in a real system.", "تحفظ كلمة المرور المؤقتة كتجزئة بسيطة في هذه النسخة المحلية. شاركها بأمان وغيّرها في النظام الفعلي.")}</p></form>`;
+      return adminFrame("members", "Members", "الأعضاء", "Search the demo directory, add a member and reset sample account access.", "ابحث في دليل التجربة وأضف عضواً أو أعد كلمة مرور حساب تجريبي.", content);
+    }
+    function renderAdminAttendance() {
+      const events = [...data.attendance].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+      const content = `<div class="admin-section-head"><div><h3>${tr("Check-in desk", "تسجيل الحضور")}</h3><p>${tr("Record an in-person attendance event.", "سجل حضور العضو في النادي.")}</p></div><button class="btn btn-outline btn-small" type="button" data-action="export-attendance">${tr("Download CSV", "تنزيل CSV")}</button></div><form class="admin-form" id="attendance-form"><div class="inline-form"><div class="field"><label for="attendance-member">${tr("Member", "العضو")}</label><select id="attendance-member" name="memberId" required>${data.members.map(member => `<option value="${escapeHTML(member.id)}">${escapeHTML(member.name)} / ${escapeHTML(member.email)}</option>`).join("")}</select></div><button class="btn btn-primary btn-small" type="submit">${tr("Record check-in", "تسجيل الحضور")}</button></div></form><div class="admin-section"><div class="admin-section-head"><h3>${tr("Attendance log", "سجل الحضور")}</h3><p>${events.length} ${tr("entries", "سجلاً")}</p></div>${events.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Time", "الوقت")}</th></tr></thead><tbody>${events.map(event => { const member = memberById(event.memberId); return `<tr><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(member?.email || "")}</small></td><td>${formatDate(event.date)}</td><td>${escapeHTML(event.time)}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No attendance yet.", "لا يوجد حضور بعد.")}</p>`}</div>`;
+      return adminFrame("attendance", "Attendance", "الحضور", "Fast, clear check-ins for the front desk.", "تسجيل سريع وواضح للحضور في الاستقبال.", content);
+    }
+    function renderAdminPlans() {
+      const content = `<p class="section-copy">${tr("Edit the sample EGP prices shown on the public membership pages. Changes are saved in this browser.", "عدّل أسعار الجنيه المصري التوضيحية الظاهرة في صفحات الاشتراكات. تحفظ التغييرات في هذا المتصفح.")}</p><form id="plan-price-form"><div class="table-wrap" style="margin-top:25px"><table><thead><tr><th>${tr("Term", "المدة")}</th><th>${tr("All equipment / EGP", "كل الأجهزة / جنيه")}</th><th>${tr("Weights only / EGP", "الأوزان فقط / جنيه")}</th></tr></thead><tbody>${PLANS.map(plan => `<tr><td>${tr(plan.titleEn, plan.titleAr)}</td><td><input class="input-control" type="number" min="1" step="1" name="${plan.id}-all" value="${Number(data.prices[plan.id]?.all || 0)}" required></td><td><input class="input-control" type="number" min="1" step="1" name="${plan.id}-weights" value="${Number(data.prices[plan.id]?.weights || 0)}" required></td></tr>`).join("")}</tbody></table></div><div class="form-actions"><button class="btn btn-primary" type="submit">${tr("Save prices", "حفظ الأسعار")}</button><a class="text-link" href="#plans">${tr("View public plans", "عرض الاشتراكات")}</a></div></form><p class="info-note">${tr("These prices are demo data, not a live tariff or payment quote.", "هذه أسعار تجريبية وليست تعرفة فعلية أو عرض دفع.")}</p>`;
+      return adminFrame("plans", "Plans & pricing", "الاشتراكات والأسعار", "Keep the two access tracks clear and the sample prices current.", "حافظ على وضوح نوعي الدخول والأسعار التوضيحية.", content);
+    }
+    function renderAdminPayments() {
+      const payments = [...data.payments].sort((a, b) => b.date.localeCompare(a.date));
+      const content = `<div class="admin-section-head"><div><h3>${tr("Payment ledger", "سجل المدفوعات")}</h3><p>${tr("Sample records only. No bank settlement is connected.", "سجلات تجريبية فقط. لا يوجد ربط بتسوية بنكية.")}</p></div><span class="status-label pending">${payments.filter(payment => payment.status === "pending").length} ${tr("pending", "معلق")}</span></div>${payments.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Reference", "المرجع")}</th><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Action", "الإجراء")}</th></tr></thead><tbody>${payments.map(payment => { const member = memberById(payment.memberId); return `<tr><td>${escapeHTML(payment.reference || payment.id)}</td><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(member?.email || "")}</small></td><td>${formatDate(payment.date)}</td><td>${escapeHTML(payment.method)}</td><td><bdi>${formatMoney(payment.amount)}</bdi></td><td><span class="status-label ${statusClass(payment.status)}">${humanStatus(payment.status)}</span></td><td>${payment.status === "pending" ? `<button class="table-button" type="button" data-action="mark-payment" data-id="${escapeHTML(payment.id)}">${tr("Confirm paid", "تأكيد الدفع")}</button>` : `<span class="fine-print">${tr("Recorded", "مسجل")}</span>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No payment records yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}<p class="info-note">${tr("Confirm a cash or wallet record only after the club has verified the payment in person. This control updates local demo data only.", "أكد النقد أو المحفظة بعد التحقق من الدفع في النادي. يحدث هذا الإجراء البيانات التجريبية المحلية فقط.")}</p>`;
+      return adminFrame("payments", "Payments", "المدفوعات", "Review demo payment records and confirm offline payments.", "راجع سجلات الدفع التجريبية وأكد المدفوعات الخارجية.", content);
+    }
+    function renderAdminDiscounts() {
+      const discounts = [...data.discounts].sort((a, b) => a.code.localeCompare(b.code));
+      const content = `<form class="admin-form" id="discount-form"><h3>${tr("Create a discount", "إنشاء خصم")}</h3><div class="field-grid"><div class="field"><label for="discount-new-code">${tr("Code", "الكود")}</label><input id="discount-new-code" name="code" maxlength="18" pattern="[A-Za-z0-9_-]+" required></div><div class="field"><label for="discount-percent">${tr("Percent off", "نسبة الخصم")}</label><input id="discount-percent" name="percent" type="number" min="1" max="90" required></div></div><div class="field"><label for="discount-expiry">${tr("Expiry date", "تاريخ الانتهاء")}</label><input id="discount-expiry" name="expires" type="date" min="${dateOffset(0)}" required></div><button class="btn btn-primary btn-small" type="submit">${tr("Save discount", "حفظ الخصم")}</button></form><div class="admin-section"><div class="admin-section-head"><h3>${tr("Discount codes", "أكواد الخصم")}</h3><p>${discounts.length} ${tr("codes", "كوداً")}</p></div>${discounts.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Code", "الكود")}</th><th>${tr("Discount", "الخصم")}</th><th>${tr("Expires", "ينتهي")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${discounts.map(discount => `<tr><td><strong>${escapeHTML(discount.code)}</strong></td><td>${Number(discount.percent)}%</td><td>${formatDate(discount.expires)}</td><td><span class="status-label ${discount.active && discount.expires >= dateOffset(0) ? "" : "expired"}">${discount.active && discount.expires >= dateOffset(0) ? tr("Active", "نشط") : tr("Inactive", "غير نشط")}</span></td><td><div class="table-actions"><button class="table-button" type="button" data-action="toggle-discount" data-id="${escapeHTML(discount.id)}">${discount.active ? tr("Pause", "إيقاف") : tr("Activate", "تفعيل")}</button><button class="table-button danger" type="button" data-action="delete-discount" data-id="${escapeHTML(discount.id)}">${tr("Delete", "حذف")}</button></div></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No discount codes created.", "لم يتم إنشاء أكواد خصم.")}</p>`}</div><p class="info-note">${tr("Discounts apply to the first payment in this local demo. There is no coupon service or fraud check.", "تطبق الخصومات على الدفعة الأولى في هذه النسخة المحلية. لا توجد خدمة كوبونات أو مراجعة احتيال.")}</p>`;
+      return adminFrame("discounts", "Discounts", "الخصومات", "Create, pause and remove simple demo promo codes.", "أنشئ أكواد الخصم التجريبية أو أوقفها أو احذفها.", content);
+    }
+    function renderAdminCoaches() {
+      const content = `<div class="table-wrap"><table><thead><tr><th>${tr("Coach", "المدرب")}</th><th>${tr("Specialty", "التخصص")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${data.coaches.map(coach => `<tr><td>${escapeHTML(coach.name)}</td><td>${tr(escapeHTML(coach.roleEn || "Coach"), escapeHTML(coach.roleAr || coach.roleEn || "مدرب"))}</td><td><span class="status-label">${tr("Listed", "معروض")}</span></td><td>${String(coach.id).startsWith("custom-") ? `<button class="table-button danger" type="button" data-action="remove-coach" data-id="${escapeHTML(coach.id)}">${tr("Remove", "إزالة")}</button>` : `<span class="fine-print">${tr("Core team", "الفريق الأساسي")}</span>`}</td></tr>`).join("")}</tbody></table></div><form class="admin-form" id="coach-form"><h3>${tr("Add a coach", "إضافة مدرب")}</h3><div class="field-grid"><div class="field"><label for="coach-name">${tr("Name", "الاسم")}</label><input id="coach-name" name="name" required></div><div class="field"><label for="coach-role">${tr("Specialty", "التخصص")}</label><input id="coach-role" name="role" required></div></div><div class="field"><label for="coach-bio">${tr("Short introduction", "نبذة قصيرة")}</label><textarea id="coach-bio" name="bio" minlength="15" required></textarea></div><button class="btn btn-primary btn-small" type="submit">${tr("Add to coaches page", "أضف إلى صفحة المدربين")}</button><p class="fine-print">${tr("New coach copy is displayed in English. Add a translated description before a bilingual public launch.", "تظهر نبذة المدرب الجديد بالإنجليزية. أضف ترجمة قبل النشر للجمهور باللغتين.")}</p></form>`;
+      return adminFrame("coaches", "Coaches", "المدربون", "Manage the people shown on the public coaching page.", "أدر بيانات الفريق الظاهرة في صفحة المدربين.", content);
+    }
+    function renderAdminMessages() {
+      const messages = [...data.messages].sort((a, b) => b.created.localeCompare(a.created));
+      const content = `<div class="admin-section-head"><div><h3>${tr("Contact inbox", "رسائل التواصل")}</h3><p>${tr("Messages saved by the contact form in this browser.", "الرسائل التي حفظها نموذج التواصل في هذا المتصفح.")}</p></div><p>${messages.length} ${tr("messages", "رسالة")}</p></div>${messages.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("From", "من")}</th><th>${tr("Subject", "الموضوع")}</th><th>${tr("Message", "الرسالة")}</th><th>${tr("Received", "تاريخ الاستلام")}</th><th>${tr("Action", "الإجراء")}</th></tr></thead><tbody>${messages.map(message => `<tr><td>${escapeHTML(message.name)}<small>${escapeHTML(message.email)}</small></td><td>${escapeHTML(message.subject)}</td><td style="min-width:230px;white-space:normal">${escapeHTML(message.message)}</td><td>${formatDate(message.created)}</td><td><button class="table-button danger" type="button" data-action="delete-message" data-id="${escapeHTML(message.id)}">${tr("Delete", "حذف")}</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("Your inbox is clear. Contact-form messages submitted in this browser will appear here.", "صندوق الرسائل فارغ. ستظهر هنا الرسائل التي ترسل من هذا المتصفح.")}</p>`}<p class="info-note">${tr("This inbox is not shared across devices and does not send a reply. Connect a secure form service before launch.", "لا تتم مشاركة هذا الصندوق بين الأجهزة ولا يرسل رداً. اربط خدمة نماذج آمنة قبل النشر.")}</p>`;
+      return adminFrame("messages", "Messages", "الرسائل", "Review contact requests saved in the local demo.", "راجع طلبات التواصل المحفوظة في النسخة المحلية.", content);
+    }
+    function renderAdminSettings() {
+      const settings = data.settings;
+      const content = `<form class="admin-form" id="settings-form"><h3>${tr("Club details", "تفاصيل النادي")}</h3><div class="field"><label for="setting-location">${tr("Location shown on site", "الموقع المعروض على الموقع")}</label><input id="setting-location" name="location" value="${escapeHTML(settings.location)}" required></div><div class="field"><label for="setting-weekdays">${tr("Sunday to Thursday", "من الأحد إلى الخميس")}</label><input id="setting-weekdays" name="sundayThursday" value="${escapeHTML(settings.sundayThursday)}" required></div><div class="field-grid"><div class="field"><label for="setting-friday">${tr("Friday", "الجمعة")}</label><input id="setting-friday" name="friday" value="${escapeHTML(settings.friday)}" required></div><div class="field"><label for="setting-saturday">${tr("Saturday", "السبت")}</label><input id="setting-saturday" name="saturday" value="${escapeHTML(settings.saturday)}" required></div></div><button class="btn btn-primary btn-small" type="submit">${tr("Save club details", "حفظ تفاصيل النادي")}</button></form><div class="settings-reset"><h3>${tr("Demo data", "البيانات التجريبية")}</h3><p>${tr("Resetting removes changes saved in this browser and restores the sample members, payments, prices, attendance and discount codes.", "تؤدي إعادة الضبط إلى إزالة التغييرات المحفوظة في هذا المتصفح واستعادة الأعضاء والمدفوعات والأسعار والحضور وأكواد الخصم التجريبية.")}</p><button class="btn btn-outline" type="button" data-action="reset-demo">${tr("Reset demo data", "إعادة ضبط البيانات التجريبية")}</button></div><p class="info-note">${tr("A static site has no shared database. Each browser has its own local demo data. Staff authentication and records must move to a secure backend before real-world use.", "لا يملك الموقع الثابت قاعدة بيانات مشتركة. لكل متصفح بياناته التجريبية. يجب نقل دخول الموظفين والسجلات إلى خادم آمن قبل الاستخدام الفعلي.")}</p>`;
+      return adminFrame("settings", "Settings", "الإعدادات", "Update public location details or reset the browser demo.", "حدّث بيانات الموقع أو أعد ضبط النسخة التجريبية.", content);
+    }
+
+    function renderFooter() {
+      return `<div class="footer-inner"><div class="footer-main"><div class="footer-about"><a class="brand" href="#home"><svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span class="brand-name">POWER<span>GYM</span></span></a><p>${tr("Focused strength training, thoughtful coaching and a welcoming local floor in El Mahalla El Kubra.", "تدريب قوة مركز، ومدربون مهتمون ومساحة محلية ترحب بك في المحلة الكبرى.")}</p></div><div class="footer-col"><h2>${tr("Explore", "اكتشف")}</h2><a href="#plans">${tr("Plans & pricing", "الاشتراكات والأسعار")}</a><a href="#coaches">${tr("Coaches", "المدربون")}</a><a href="#schedule">${tr("Schedule & classes", "الجدول والحصص")}</a><a href="#gallery">${tr("Gallery", "معرض الصور")}</a></div><div class="footer-col"><h2>${tr("The club", "النادي")}</h2><a href="#testimonials">${tr("Member stories", "حكايات الأعضاء")}</a><a href="#faq">${tr("FAQ", "الأسئلة الشائعة")}</a><a href="#contact">${tr("Contact & location", "التواصل والموقع")}</a><a href="#member/login">${tr("Member area", "منطقة الأعضاء")}</a></div><div class="footer-col"><h2>${tr("Policies & access", "السياسات والدخول")}</h2><a href="#legal/terms">${tr("Membership terms", "شروط العضوية")}</a><a href="#legal/privacy">${tr("Privacy notice", "إشعار الخصوصية")}</a><a href="#admin/login">${tr("Staff sign in", "دخول الموظفين")}</a></div></div><div class="footer-bottom"><p>© ${new Date().getFullYear()} Power Gym, El Mahalla. ${tr("Static site demo.", "نسخة موقع ثابتة تجريبية.")}</p><div class="footer-credit"><a href="#legal/terms">${tr("Terms", "الشروط")}</a><a href="#legal/privacy">${tr("Privacy", "الخصوصية")}</a></div></div></div>`;
+    }
+
+    function routeInfo() {
+      const raw = window.location.hash.replace(/^#\/?/, "") || "home";
+      const [path, query = ""] = raw.split("?");
+      const segments = path.split("/").filter(Boolean);
+      return { page: segments[0] || "home", sub: segments[1] || "", params: new URLSearchParams(query), path };
+    }
+    function updatePageTitle(route) {
+      const titles = { home: ["Strength, made yours", "قوتك تبدأ هنا"], plans: ["Plans & pricing", "الاشتراكات والأسعار"], plan: ["Join Power Gym", "انضم إلى باور جيم"], coaches: ["Coaches", "المدربون"], schedule: ["Schedule & classes", "الجدول والحصص"], gallery: ["Gallery", "معرض الصور"], testimonials: ["Member stories", "حكايات الأعضاء"], faq: ["FAQ", "الأسئلة الشائعة"], contact: ["Contact & location", "التواصل والموقع"], legal: ["Policies", "السياسات"], member: ["Member area", "منطقة الأعضاء"], admin: ["Staff administration", "إدارة الموظفين"] };
+      const title = titles[route.page] || titles.home;
+      document.title = `${tr(title[0], title[1])} | Power Gym`;
+    }
+    function renderApp(shouldScroll = true) {
+      const route = routeInfo();
+      const main = document.getElementById("main");
+      document.documentElement.lang = currentLanguage === "ar" ? "ar" : "en";
+      document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+      document.body.lang = currentLanguage;
+      document.getElementById("languageToggle").textContent = currentLanguage === "ar" ? "EN" : "AR";
+      document.getElementById("languageToggle").setAttribute("aria-label", tr("Switch language to Arabic", "تغيير اللغة إلى الإنجليزية"));
+      document.getElementById("primaryNav").setAttribute("aria-label", tr("Primary navigation", "التنقل الرئيسي"));
+      document.getElementById("menuToggle").setAttribute("aria-label", tr("Open navigation", "فتح القائمة"));
+      let output = "";
+      if (route.page === "home") output = renderHome();
+      else if (route.page === "plans") output = renderPlans();
+      else if (route.page === "plan") output = renderPlanDetail();
+      else if (route.page === "coaches") output = renderCoaches();
+      else if (route.page === "schedule" || route.page === "classes") output = renderSchedule();
+      else if (route.page === "gallery") output = renderGallery();
+      else if (route.page === "testimonials") output = renderTestimonials();
+      else if (route.page === "faq") output = renderFAQ();
+      else if (route.page === "contact") output = renderContact();
+      else if (route.page === "legal") output = renderLegal();
+      else if (route.page === "member") {
+        const validPages = ["membership", "payments", "bookings"];
+        const sub = validPages.includes(route.sub) ? route.sub : "membership";
+        if (route.sub === "login" && currentMember()) output = renderMemberPage("membership");
+        else if (route.sub === "login") output = renderMemberLogin();
+        else if (currentMember()) output = renderMemberPage(sub);
+        else output = renderMemberLogin();
+      } else if (route.page === "admin") {
+        if (route.sub === "login" && !isAdmin()) output = renderAdminLogin();
+        else if (!isAdmin()) output = renderAdminLogin();
+        else {
+          const pages = { dashboard: renderAdminDashboard, members: renderAdminMembers, attendance: renderAdminAttendance, plans: renderAdminPlans, payments: renderAdminPayments, discounts: renderAdminDiscounts, coaches: renderAdminCoaches, messages: renderAdminMessages, settings: renderAdminSettings };
+          output = (pages[route.sub] || renderAdminDashboard)();
+        }
+      } else output = renderHome();
+      main.innerHTML = output;
+      document.getElementById("siteFooter").innerHTML = renderFooter();
+      updatePageTitle(route);
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        const [en, ar] = element.dataset.i18n.split("|");
+        element.textContent = tr(en, ar);
+      });
+      const memberLink = document.querySelector(".member-link");
+      document.querySelectorAll(".brand").forEach(brand => brand.setAttribute("aria-label", tr("Power Gym home", "الصفحة الرئيسية لباور جيم")));
+      if (memberLink) {
+        if (isAdmin()) { memberLink.href = "#admin/dashboard"; memberLink.textContent = tr("Staff dashboard", "لوحة الموظفين"); }
+        else if (currentMember()) { memberLink.href = "#member/membership"; memberLink.textContent = tr("My account", "حسابي"); }
+        else { memberLink.href = "#member/login"; memberLink.textContent = tr("Member login", "دخول الأعضاء"); }
+      }
+      const activeNav = route.page === "plan" ? "plans" : route.page === "classes" ? "schedule" : route.page;
+      document.querySelectorAll("#primaryNav [data-nav]").forEach(link => {
+        if (link.dataset.nav === activeNav) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      const header = document.getElementById("siteHeader");
+      header.classList.remove("menu-open");
+      document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+      if (shouldScroll) window.scrollTo(0, 0);
+      initReveals();
+      if (route.page === "plan") updateCheckoutTotal();
+    }
+    function initReveals() {
+      if (revealObserver) revealObserver.disconnect();
+      const elements = document.querySelectorAll(".reveal");
+      if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        elements.forEach(element => element.classList.add("is-visible"));
+        return;
+      }
+      revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("is-visible"); revealObserver.unobserve(entry.target); }
+      }), { rootMargin: "0px 0px -7% 0px", threshold: .05 });
+      elements.forEach(element => revealObserver.observe(element));
+    }
+    function showToast(message, kind = "success") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", kind === "error");
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3900);
+    }
+    function updateCheckoutTotal() {
+      const total = document.getElementById("checkout-total");
+      if (!total) return;
+      const base = planAmount(currentCheckoutSelection.duration, currentCheckoutSelection.track);
+      const discount = activeDiscount(appliedPromoCode);
+      const amount = discount ? discountTotal(base, appliedPromoCode) : base;
+      total.innerHTML = `<bdi>${formatMoney(amount)}</bdi>`;
+      document.querySelectorAll(".checkout-track").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.track === currentCheckoutSelection.track)));
+      const features = document.getElementById("planFeatures");
+      if (features) features.innerHTML = TRACKS[currentCheckoutSelection.track][currentLanguage === "ar" ? "featuresAr" : "featuresEn"].map(feature => `<li>${feature}</li>`).join("");
+      const selectedPlan = planById(currentCheckoutSelection.duration);
+      const title = document.getElementById("plan-detail-title");
+      const description = document.getElementById("plan-detail-description");
+      if (title) title.textContent = tr(selectedPlan.titleEn, selectedPlan.titleAr);
+      if (description) description.textContent = tr(TRACKS[currentCheckoutSelection.track].descriptionEn, TRACKS[currentCheckoutSelection.track].descriptionAr);
+    }
+    function applyPromo(form) {
+      const input = form.elements.code;
+      const code = input.value.trim().toUpperCase();
+      const feedback = document.getElementById("promo-feedback");
+      const item = activeDiscount(code);
+      if (!item) {
+        appliedPromoCode = "";
+        feedback.className = "promo-feedback error";
+        feedback.textContent = tr("That code is not active or has expired.", "هذا الكود غير مفعل أو انتهت صلاحيته.");
+        updateCheckoutTotal();
+        return;
+      }
+      appliedPromoCode = item.code;
+      const saveAmount = planAmount(currentCheckoutSelection.duration, currentCheckoutSelection.track) - discountTotal(planAmount(currentCheckoutSelection.duration, currentCheckoutSelection.track), item.code);
+      feedback.className = "promo-feedback success";
+      feedback.textContent = `${item.code} ${tr("applied. You save", "تم تطبيقه. وفرت")} ${formatMoney(saveAmount)}.`;
+      updateCheckoutTotal();
+    }
+    function goTo(route) { window.location.hash = route; }
+    function setLanguage(language) {
+      currentLanguage = language === "ar" ? "ar" : "en";
+      writeJSON(STORAGE_LANG, currentLanguage);
+      renderApp(false);
+    }
+    function openGallery(src, caption) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `<div class="gallery-modal" role="dialog" aria-modal="true" aria-label="${tr("Gym photo", "صورة النادي")}" data-action="close-modal"><figure><button type="button" class="modal-close" data-action="close-modal" aria-label="${tr("Close image", "إغلاق الصورة")}">×</button><img src="${escapeHTML(src)}" alt="${escapeHTML(caption)}"><figcaption>${escapeHTML(caption)}</figcaption></figure></div>`;
+      document.body.classList.add("modal-open");
+      root.querySelector(".modal-close")?.focus();
+    }
+    function closeGallery() { document.getElementById("modal-root").innerHTML = ""; document.body.classList.remove("modal-open"); }
+    function bookClass(classId) {
+      const member = currentMember();
+      if (!member) {
+        pendingClass = classId;
+        savePending();
+        goTo("member/login");
+        return;
+      }
+      const membership = activeMembershipFor(member.id);
+      if (!membership) {
+        showToast(tr("You need an active membership before booking a class.", "تحتاج إلى اشتراك فعال قبل حجز الحصة."), "error");
+        goTo("plans");
+        return;
+      }
+      if (membership.track !== "all") {
+        showToast(tr("Group classes are included with All equipment. Choose that access track to book.", "الحصص الجماعية ضمن اشتراك كل الأجهزة. اختر هذا النوع لحجز الحصة."), "error");
+        goTo("plans?track=all");
+        return;
+      }
+      const item = classById(classId);
+      if (!item) return;
+      const date = nextDayISO(item.day);
+      const alreadyBooked = data.bookings.some(booking => booking.memberId === member.id && booking.classId === item.id && booking.date === date && booking.status === "booked");
+      if (alreadyBooked) { showToast(tr("You already have a place in this class.", "لديك مكان محجوز في هذه الحصة.")); return; }
+      const count = data.bookings.filter(booking => booking.classId === item.id && booking.date === date && booking.status === "booked").length;
+      if (count >= 12) { showToast(tr("This session is full. Choose another class.", "اكتمل عدد هذه الحصة. اختر حصة أخرى."), "error"); return; }
+      data.bookings.push({ id: makeId("book"), memberId: member.id, classId: item.id, date, status: "booked", created: dateOffset(0) });
+      saveData();
+      renderApp(false);
+      showToast(tr("Your place is booked. See you at the gym.", "تم حجز مكانك. نراك في النادي."));
+      goTo("member/bookings");
+    }
+    function cancelBooking(id) {
+      const booking = data.bookings.find(item => item.id === id && item.memberId === currentMember()?.id);
+      if (!booking) return;
+      booking.status = "cancelled";
+      saveData();
+      showToast(tr("Your booking has been cancelled.", "تم إلغاء الحجز."));
+      renderApp(false);
+    }
+    function markPaymentPaid(id) {
+      const payment = data.payments.find(item => item.id === id);
+      if (!payment || payment.status === "paid") return;
+      payment.status = "paid";
+      const membership = data.memberships.find(item => item.id === payment.membershipId);
+      if (membership) membership.status = membership.end >= dateOffset(0) ? "active" : "expired";
+      saveData();
+      showToast(tr("Demo payment marked as paid. No money was collected.", "تم تحديث حالة الدفع التجريبي فقط. لم يتم تحصيل أي مبلغ."));
+      renderApp(false);
+    }
+    function downloadAttendance() {
+      const rows = [["Member", "Email", "Date", "Time"], ...[...data.attendance].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).map(event => { const member = memberById(event.memberId); return [member?.name || "Removed member", member?.email || "", event.date, event.time]; })];
+      const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = "power-gym-attendance.csv"; link.click(); URL.revokeObjectURL(url);
+      showToast(tr("Attendance CSV downloaded.", "تم تنزيل ملف الحضور."));
+    }
+
+    document.addEventListener("click", event => {
+      const internalLink = event.target.closest('a[href^="#"]');
+      if (internalLink) {
+        if (internalLink.getAttribute("href") === "#main") {
+          event.preventDefault();
+          document.getElementById("main").focus();
+          document.getElementById("main").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (internalLink.getAttribute("href") === "#our-floor" && routeInfo().page === "home") {
+          event.preventDefault();
+          document.getElementById("our-floor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        document.getElementById("siteHeader").classList.remove("menu-open");
+        document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+      }
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === "toggle-menu") {
+        const header = document.getElementById("siteHeader");
+        const opened = header.classList.toggle("menu-open");
+        button.setAttribute("aria-expanded", String(opened));
+        button.setAttribute("aria-label", opened ? tr("Close navigation", "إغلاق القائمة") : tr("Open navigation", "فتح القائمة"));
+      } else if (action === "toggle-language") setLanguage(currentLanguage === "en" ? "ar" : "en");
+      else if (action === "set-plan-track") goTo(`plans?track=${button.dataset.track}`);
+      else if (action === "choose-checkout-track") { currentCheckoutSelection.track = button.dataset.track; appliedPromoCode = ""; const feedback = document.getElementById("promo-feedback"); if (feedback) { feedback.textContent = ""; feedback.className = "promo-feedback"; } updateCheckoutTotal(); }
+      else if (action === "fill-demo-member") { document.getElementById("member-email").value = "mariam@powergym.eg"; document.getElementById("member-password").value = "power2026"; }
+      else if (action === "fill-demo-admin") { document.getElementById("admin-email").value = "admin@powergym.eg"; document.getElementById("admin-password").value = "poweradmin"; }
+      else if (action === "logout") { session = null; saveSession(); goTo("home"); showToast(tr("You have signed out.", "تم تسجيل خروجك.")); }
+      else if (action === "book-class") bookClass(button.dataset.id);
+      else if (action === "cancel-booking") cancelBooking(button.dataset.id);
+      else if (action === "mark-payment") markPaymentPaid(button.dataset.id);
+      else if (action === "export-attendance") downloadAttendance();
+      else if (action === "reset-member-pass") {
+        const member = memberById(button.dataset.id);
+        if (member) { member.passHash = hashPass("power2026"); saveData(); showToast(`${tr("Temporary demo password reset to", "تمت إعادة كلمة المرور التجريبية إلى")} power2026`); }
+      } else if (action === "toggle-discount") {
+        const discount = data.discounts.find(item => item.id === button.dataset.id);
+        if (discount) { discount.active = !discount.active; saveData(); renderApp(false); showToast(tr("Discount status updated.", "تم تحديث حالة الخصم.")); }
+      } else if (action === "delete-discount") {
+        data.discounts = data.discounts.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Discount deleted.", "تم حذف الخصم."));
+      } else if (action === "remove-coach") {
+        data.coaches = data.coaches.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Coach removed from the public list.", "تمت إزالة المدرب من القائمة العامة."));
+      } else if (action === "delete-message") {
+        data.messages = data.messages.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Message deleted.", "تم حذف الرسالة."));
+      } else if (action === "reset-demo") {
+        if (window.confirm(tr("Reset all Power Gym demo data in this browser?", "هل تريد إعادة ضبط كل بيانات باور جيم التجريبية في هذا المتصفح؟"))) {
+          data = freshData(); session = null; pendingClass = null; saveData(); saveSession(); savePending(); goTo("home"); showToast(tr("Demo data restored.", "تمت استعادة البيانات التجريبية."));
+        }
+      } else if (action === "schedule-filter") {
+        activeScheduleFilter = button.dataset.day;
+        document.querySelectorAll("[data-action='schedule-filter']").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        document.querySelectorAll("[data-class-row]").forEach(row => row.classList.toggle("class-hidden", activeScheduleFilter !== "all" && row.dataset.day !== activeScheduleFilter));
+      } else if (action === "gallery-filter") {
+        activeGalleryFilter = button.dataset.filter;
+        document.querySelectorAll("[data-action='gallery-filter']").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        document.querySelectorAll("[data-gallery-item]").forEach(item => item.classList.toggle("class-hidden", activeGalleryFilter !== "all" && item.dataset.filter !== activeGalleryFilter));
+      } else if (action === "gallery-open") openGallery(button.dataset.src, button.dataset.caption);
+      else if (action === "close-modal") { if (event.target.classList.contains("gallery-modal") || button.classList.contains("modal-close")) closeGallery(); }
+    });
+
+    document.addEventListener("change", event => {
+      if (event.target.id === "checkout-duration") {
+        currentCheckoutSelection.duration = event.target.value;
+        appliedPromoCode = "";
+        const feedback = document.getElementById("promo-feedback");
+        if (feedback) { feedback.textContent = ""; feedback.className = "promo-feedback"; }
+        updateCheckoutTotal();
+      }
+    });
+    document.addEventListener("input", event => {
+      if (event.target.id === "member-search") {
+        const needle = event.target.value.trim().toLowerCase();
+        document.querySelectorAll("[data-member-row]").forEach(row => row.hidden = !row.dataset.search.includes(needle));
+      }
+    });
+    document.addEventListener("submit", event => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      event.preventDefault();
+      const values = new FormData(form);
+      if (form.id === "promo-form") applyPromo(form);
+      else if (form.id === "member-login-form") {
+        const email = String(values.get("email") || "").trim().toLowerCase();
+        const password = String(values.get("password") || "");
+        const member = data.members.find(item => item.email.toLowerCase() === email && item.passHash === hashPass(password));
+        if (!member) { showToast(tr("Email or password did not match. Use the demo details shown below.", "البريد الإلكتروني أو كلمة المرور غير صحيحة. استخدم البيانات التجريبية الموضحة أدناه."), "error"); return; }
+        session = { role: "member", id: member.id }; saveSession();
+        const waitingClass = pendingClass; pendingClass = null; savePending();
+        goTo(waitingClass ? "member/bookings" : "member/membership");
+        if (waitingClass) setTimeout(() => bookClass(waitingClass), 60);
+        showToast(tr("Welcome back.", "أهلاً بعودتك."));
+      } else if (form.id === "admin-login-form") {
+        const email = String(values.get("email") || "").trim().toLowerCase();
+        const password = String(values.get("password") || "");
+        if (email !== "admin@powergym.eg" || hashPass(password) !== hashPass("poweradmin")) { showToast(tr("Staff credentials did not match the demo account.", "بيانات الموظف لا تطابق الحساب التجريبي."), "error"); return; }
+        session = { role: "admin", id: "staff-demo" }; saveSession(); goTo("admin/dashboard"); showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين."));
+      } else if (form.id === "signup-form") {
+        const current = currentMember();
+        const email = String(values.get("email") || "").trim().toLowerCase();
+        let member = current;
+        if (!member) {
+          if (data.members.some(item => item.email.toLowerCase() === email)) { showToast(tr("An account already uses that email. Sign in first, then choose a plan.", "يوجد حساب بهذا البريد. سجل الدخول أولاً ثم اختر الاشتراك."), "error"); return; }
+          const password = String(values.get("password") || "");
+          if (password.length < 8) { showToast(tr("Use a password with at least 8 characters.", "استخدم كلمة مرور من ٨ أحرف على الأقل."), "error"); return; }
+          member = { id: makeId("m"), name: String(values.get("name")).trim(), email, phone: String(values.get("phone")).trim(), passHash: hashPass(password), joined: dateOffset(0) };
+          data.members.push(member);
+        } else {
+          member.name = String(values.get("name")).trim(); member.email = email; member.phone = String(values.get("phone")).trim();
+        }
+        const duration = currentCheckoutSelection.duration;
+        const track = currentCheckoutSelection.track;
+        const baseAmount = planAmount(duration, track);
+        const discount = activeDiscount(appliedPromoCode);
+        const amount = discount ? discountTotal(baseAmount, appliedPromoCode) : baseAmount;
+        const membershipId = makeId("sub");
+        const start = dateOffset(0);
+        const end = addMonths(start, planById(duration).months);
+        const methodValue = String(values.get("paymentMethod"));
+        const method = methodValue === "demo-card" ? "Demo card" : methodValue === "wallet" ? "Wallet" : "Cash";
+        const paid = methodValue === "demo-card";
+        data.memberships.push({ id: membershipId, memberId: member.id, duration, track, start, end, status: paid ? "active" : "pending", amount, created: start });
+        data.payments.push({ id: makeId("pay"), memberId: member.id, membershipId, amount, status: paid ? "paid" : "pending", method, date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: discount?.code || "" });
+        saveData(); session = { role: "member", id: member.id }; saveSession(); appliedPromoCode = "";
+        showToast(paid ? tr("Demo membership created. No payment was collected.", "تم إنشاء الاشتراك التجريبي. لم يتم تحصيل أي مبلغ.") : tr("Membership created. Staff must confirm the payment before access activates.", "تم إنشاء الاشتراك. يجب أن يؤكد فريق النادي الدفع قبل تفعيل الدخول."));
+        goTo("member/membership");
+      } else if (form.id === "contact-form") {
+        data.messages.push({ id: makeId("msg"), name: String(values.get("name")).trim(), email: String(values.get("email")).trim(), subject: String(values.get("subject")).trim(), message: String(values.get("message")).trim(), created: dateOffset(0) });
+        saveData(); form.reset(); showToast(tr("Message saved in this browser. It has not been emailed.", "تم حفظ الرسالة في هذا المتصفح. لم يتم إرسالها بالبريد الإلكتروني."));
+      } else if (form.id === "profile-form") {
+        const member = currentMember();
+        if (member) { member.name = String(values.get("name")).trim(); member.phone = String(values.get("phone")).trim(); saveData(); showToast(tr("Profile saved.", "تم حفظ البيانات.")); renderApp(false); }
+      } else if (form.id === "member-create-form") {
+        const email = String(values.get("email") || "").trim().toLowerCase();
+        if (data.members.some(member => member.email.toLowerCase() === email)) { showToast(tr("A member already uses this email.", "يوجد عضو يستخدم هذا البريد بالفعل."), "error"); return; }
+        const password = String(values.get("password") || "");
+        if (password.length < 8) { showToast(tr("Temporary password must be at least 8 characters.", "يجب أن تتكون كلمة المرور المؤقتة من ٨ أحرف على الأقل."), "error"); return; }
+        data.members.push({ id: makeId("m"), name: String(values.get("name")).trim(), email, phone: String(values.get("phone")).trim(), passHash: hashPass(password), joined: dateOffset(0) });
+        saveData(); renderApp(false); showToast(tr("Member record created.", "تم إنشاء سجل العضو."));
+      } else if (form.id === "attendance-form") {
+        const memberId = String(values.get("memberId"));
+        const existing = data.attendance.find(item => item.memberId === memberId && item.date === dateOffset(0));
+        if (existing) { showToast(tr("This member already has a check-in today.", "تم تسجيل حضور هذا العضو اليوم بالفعل."), "error"); return; }
+        data.attendance.unshift({ id: makeId("att"), memberId, date: dateOffset(0), time: timeNow() });
+        saveData(); renderApp(false); showToast(tr("Attendance recorded.", "تم تسجيل الحضور."));
+      } else if (form.id === "plan-price-form") {
+        PLANS.forEach(plan => {
+          const all = Number(values.get(`${plan.id}-all`));
+          const weights = Number(values.get(`${plan.id}-weights`));
+          if (all > 0 && weights > 0) data.prices[plan.id] = { all, weights };
+        });
+        saveData(); renderApp(false); showToast(tr("Plan prices saved in this browser.", "تم حفظ أسعار الاشتراك في هذا المتصفح."));
+      } else if (form.id === "discount-form") {
+        const code = String(values.get("code") || "").trim().toUpperCase();
+        if (data.discounts.some(item => item.code.toUpperCase() === code)) { showToast(tr("That discount code already exists.", "كود الخصم موجود بالفعل."), "error"); return; }
+        data.discounts.push({ id: makeId("disc"), code, percent: Number(values.get("percent")), expires: String(values.get("expires")), active: true });
+        saveData(); renderApp(false); showToast(tr("Discount code created.", "تم إنشاء كود الخصم."));
+      } else if (form.id === "coach-form") {
+        const name = String(values.get("name")).trim();
+        data.coaches.push({ id: makeId("custom"), name, roleEn: String(values.get("role")).trim(), roleAr: "", bioEn: String(values.get("bio")).trim(), bioAr: "", photo: "" });
+        saveData(); renderApp(false); showToast(tr("Coach added to the public page.", "تمت إضافة المدرب إلى الصفحة العامة."));
+      } else if (form.id === "settings-form") {
+        data.settings.location = String(values.get("location")).trim();
+        data.settings.sundayThursday = String(values.get("sundayThursday")).trim();
+        data.settings.friday = String(values.get("friday")).trim();
+        data.settings.saturday = String(values.get("saturday")).trim();
+        saveData(); renderApp(false); showToast(tr("Club details saved.", "تم حفظ تفاصيل النادي."));
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.getElementById("modal-root").innerHTML) closeGallery();
+    });
+    window.addEventListener("hashchange", () => renderApp(true));
+    window.addEventListener("scroll", () => document.getElementById("siteHeader").classList.toggle("is-scrolled", window.scrollY > 18), { passive: true });
+    renderApp(false);
+  </script>
+</body>
+</html>
