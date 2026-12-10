@@ -26,6 +26,9 @@
       --lime-ink: #18200c;
       --warm: #e3a16a;
       --danger: #ef8e82;
+      --red: #ff3b30;
+      --red-ink: #ffffff;
+      --ok: #3ddc84;
       --content: 1320px;
       --gutter: clamp(22px, 5.3vw, 84px);
       --font-body: "Manrope", "Cairo", sans-serif;
@@ -288,30 +291,202 @@
     .demo-note strong { color: var(--paper); }
     .auth-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 20px; color: var(--muted); font-size: 10px; }
     .auth-links a { color: var(--lime); font-weight: 800; }
-    .admin-shell { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-block: 54px 120px; }
-    .admin-sidebar { align-self: start; border-top: 1px solid var(--line); }
-    .admin-sidebar a { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 2px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transition: color .18s ease; }
-    [dir="rtl"] .admin-sidebar a { letter-spacing: 0; }
-    .admin-sidebar a:hover, .admin-sidebar a[aria-current="page"] { color: var(--lime); }
-    .admin-sidebar a[aria-current="page"]::after { content: "+"; color: var(--lime); font-size: 17px; }
-    .admin-body { min-width: 0; }
-    .admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
-    .admin-heading h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4.7rem); font-weight: 600; line-height: .9; text-transform: uppercase; }
-    .admin-heading p { max-width: 500px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
-    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 29px 0 50px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .metric { padding: 18px 14px; border-inline-end: 1px solid var(--line); }
-    .metric:first-child { padding-inline-start: 0; }
-    .metric:last-child { border-inline-end: 0; }
-    .metric span { display: block; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    [dir="rtl"] .metric span { letter-spacing: 0; }
-    .metric strong { display: block; margin-top: 7px; font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 600; line-height: 1; }
-    .admin-section { margin-top: 43px; }
-    .admin-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-    .admin-section-head h3 { margin: 0; font-family: var(--font-display); font-size: 29px; font-weight: 600; line-height: 1; text-transform: uppercase; }
-    .admin-section-head p { margin: 0; color: var(--muted); font-size: 10px; }
-    .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 22px 0; }
-    .admin-toolbar .field { flex: 1 1 230px; margin: 0; }
-    .admin-toolbar .field input { min-height: 42px; }
+/* ================= Power Gym dashboard (replaces the old admin) =================
+   Uses only the site's existing variables plus --red / --red-ink / --ok, which
+   the dashboard brief itself defines (--red #ff3b30, green #3ddc84). The public
+   site keeps its lime accent; red is used only inside .dash. */
+body.dash-mode .site-header, body.dash-mode .site-footer { display: none; }
+body.dash-mode #main { min-height: 0; }
+.dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: var(--ink); color: var(--paper); }
+.dash :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.dash-side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; border-inline-end: 1px solid var(--line); background: var(--ink-soft); }
+.dash-brand { display: flex; align-items: center; gap: 11px; padding: 26px 24px 22px; border-bottom: 1px solid var(--line); direction: ltr; }
+.dash-brand svg { width: 26px; height: 26px; flex: 0 0 auto; color: var(--red); }
+.dash-brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: .04em; line-height: .9; }
+.dash-brand-name span { color: var(--red); }
+.dash-brand-sub { display: block; margin-top: 3px; color: var(--quiet); font-family: var(--font-body); font-size: 8px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+.dash-nav { flex: 1; overflow-y: auto; padding: 18px 0; }
+.dash-nav a { display: flex; align-items: center; gap: 13px; padding: 13px 24px; border-inline-start: 2px solid transparent; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+[dir="rtl"] .dash-nav a { letter-spacing: 0; }
+.dash-nav a svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.dash-nav a:hover { color: var(--paper); }
+.dash-nav a[aria-current="page"] { border-inline-start-color: var(--red); background: rgba(255, 59, 48, .08); color: var(--red); }
+.dash-side-foot { padding: 18px 24px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.dash-side-foot strong { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.dash-main { min-width: 0; padding: 36px clamp(20px, 3vw, 44px) 64px; }
+.dash-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.dash-kicker { margin: 0 0 8px; color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+[dir="rtl"] .dash-kicker { letter-spacing: 0; }
+.dash-title { margin: 0; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 700; line-height: .92; text-transform: uppercase; }
+body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height: 1.2; text-transform: none; }
+.dash-sub { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+.dash-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dash-btn { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--line); padding: 0 18px; background: transparent; color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+[dir="rtl"] .dash-btn { letter-spacing: 0; }
+.dash-btn:hover { border-color: var(--paper); }
+.dash-btn-primary { border-color: var(--red); background: var(--red); color: var(--red-ink); }
+.dash-btn-primary:hover { border-color: var(--red); background: #ff5148; color: var(--red-ink); }
+.dash-btn-danger { border-color: var(--danger); color: var(--danger); }
+.dash-btn-danger:hover { border-color: var(--danger); background: rgba(239, 142, 130, .1); }
+.dash-btn-sm { min-height: 34px; padding: 0 12px; font-size: 9px; }
+.dash-btn svg { width: 14px; height: 14px; }
+.dash-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); }
+.dash-kpi { padding: 20px; border-inline-end: 1px solid var(--line); }
+.dash-kpi:last-child { border-inline-end: 0; }
+.dash-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dash-kpi-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); background: var(--panel-raised); color: var(--red); }
+.dash-kpi-icon svg { width: 19px; height: 19px; }
+.dash-kpi-delta { color: var(--muted); font-size: 10px; font-weight: 800; }
+.dash-kpi-delta.warn { color: var(--warm); }
+.dash-kpi-num { display: block; margin-top: 16px; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; }
+.dash-kpi-num small { font-size: 15px; color: var(--muted); margin-inline-start: 4px; }
+.dash-kpi-label { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+[dir="rtl"] .dash-kpi-label { letter-spacing: 0; }
+.dash-kpi-note { display: block; margin-top: 4px; color: var(--quiet); font-size: 10px; }
+.dash-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+.dash-grid-2.equal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.dash-panel { border: 1px solid var(--line); background: var(--panel); padding: 22px; }
+.dash-panel + .dash-panel { margin-top: 20px; }
+.dash-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.dash-panel-head h3 { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.dash-panel-head p { margin: 0; color: var(--quiet); font-size: 10px; }
+.dash-panel-head a { color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.dash-chart { width: 100%; height: auto; display: block; }
+.dash-chart text { fill: var(--quiet); font-family: var(--font-body); font-size: 9px; }
+.dash-list { margin: 0; padding: 0; list-style: none; }
+.dash-list li { display: flex; align-items: center; gap: 13px; padding: 13px 0; border-top: 1px solid var(--line); }
+.dash-list li:first-child { border-top: 0; padding-top: 2px; }
+.dash-list .dash-list-main { flex: 1; min-width: 0; }
+.dash-list .dash-list-main strong { display: block; font-size: 13px; font-weight: 700; }
+.dash-list .dash-list-main span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+.dash-list .dash-list-amount { font-family: var(--font-display); font-size: 20px; font-weight: 700; white-space: nowrap; }
+.dash-list .dash-list-amount small { font-size: 11px; color: var(--muted); margin-inline-start: 3px; }
+.dash-ava { display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); background: var(--panel-raised); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.dash-ava.lg { width: 64px; height: 64px; font-size: 24px; }
+.dash-chip { display: inline-block; padding: 4px 8px; border: 1px solid currentColor; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+[dir="rtl"] .dash-chip { letter-spacing: 0; }
+.dash-chip.st-active, .dash-chip.st-paid, .dash-chip.st-booked { color: var(--ok); }
+.dash-chip.st-expiring, .dash-chip.st-pending { color: var(--warm); }
+.dash-chip.st-expired, .dash-chip.st-frozen, .dash-chip.st-cancelled, .dash-chip.st-refunded { color: var(--muted); }
+.dash-chip.st-failed { color: var(--danger); }
+.dash-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 20px; border: 1px solid var(--line); background: var(--panel); }
+.dash-strip > div { padding: 18px 20px; border-inline-end: 1px solid var(--line); }
+.dash-strip > div:last-child { border-inline-end: 0; }
+.dash-strip strong { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; }
+.dash-strip span { display: block; margin-top: 7px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+[dir="rtl"] .dash-strip span { letter-spacing: 0; }
+.dash-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+.dash-toolbar .dash-search { flex: 1 1 260px; }
+.dash input, .dash select, .dash textarea { width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--ink-soft); color: var(--paper); font-size: 13px; padding: 10px 12px; }
+.dash textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.dash input:focus, .dash select:focus, .dash textarea:focus { border-color: var(--red); outline: none; }
+.dash input[aria-invalid="true"], .dash select[aria-invalid="true"], .dash textarea[aria-invalid="true"] { border-color: var(--danger); }
+.dash select { width: auto; min-width: 170px; }
+.dash-field { margin-bottom: 16px; }
+.dash-field label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+[dir="rtl"] .dash-field label { letter-spacing: 0; }
+.dash-field-error { min-height: 15px; margin: 5px 0 0; color: var(--danger); font-size: 11px; }
+.dash-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.dash table th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.dash tbody tr { cursor: default; }
+.dash tbody tr:hover { background: rgba(243, 242, 234, .03); }
+.dash tbody tr[data-dash-member-row] { cursor: pointer; }
+.dash-sort { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; background: transparent; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.dash-sort:hover { color: var(--paper); }
+.dash-sort .dash-sort-ind { color: var(--red); font-size: 10px; }
+.dash-pages { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; color: var(--muted); font-size: 11px; }
+.dash-pages-nav { display: flex; gap: 6px; }
+.dash-pages-nav button { min-width: 36px; min-height: 36px; border: 1px solid var(--line); background: transparent; color: var(--paper); font-size: 11px; font-weight: 800; }
+.dash-pages-nav button[aria-current="page"] { border-color: var(--red); background: var(--red); color: var(--red-ink); }
+.dash-pages-nav button:disabled { opacity: .45; }
+.dash-empty { padding: 34px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
+.dash-tabs { display: flex; gap: 0; margin-bottom: 20px; border: 1px solid var(--line); width: fit-content; }
+.dash-tabs button { min-height: 44px; padding: 0 22px; border: 0; border-inline-end: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.dash-tabs button:last-child { border-inline-end: 0; }
+.dash-tabs button[aria-pressed="true"] { background: var(--red); color: var(--red-ink); }
+.dash-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dash-plan-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--panel); padding: 22px; }
+.dash-plan-card h3 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.dash-plan-price { margin-top: 14px; font-family: var(--font-display); font-size: 36px; font-weight: 700; line-height: 1; }
+.dash-plan-price small { font-size: 13px; color: var(--muted); margin-inline-start: 4px; }
+.dash-plan-price-alt { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.dash-plan-meta { margin: 6px 0 0; color: var(--quiet); font-size: 11px; }
+.dash-plan-features { margin: 16px 0; padding: 0; list-style: none; }
+.dash-plan-features li { padding: 7px 0 7px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; position: relative; }
+.dash-plan-features li::before { content: ""; position: absolute; inset-inline-start: 0; top: 15px; width: 6px; height: 6px; background: var(--red); }
+.dash-plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.dash-class-grid { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); overflow-x: auto; }
+.dash-class-grid > div { min-width: 0; padding: 12px; border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
+.dash-class-grid > div.dash-class-head { border-top: 0; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-align: center; }
+.dash-class-grid > div.dash-class-time { border-inline-start: 0; color: var(--muted); font-family: var(--font-display); font-size: 15px; font-weight: 700; text-align: center; }
+.dash-class-card { border: 1px solid var(--line); background: var(--panel-raised); padding: 10px; margin-bottom: 8px; }
+.dash-class-card:last-child { margin-bottom: 0; }
+.dash-class-card strong { display: block; font-size: 12px; line-height: 1.3; }
+.dash-class-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.dash-class-card .dash-class-actions { display: flex; gap: 6px; margin-top: 8px; }
+.dash-class-card .dash-class-actions button { min-height: 26px; padding: 0 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+.dash-class-card .dash-class-actions button:hover { color: var(--paper); border-color: var(--paper); }
+.dash-trainer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dash-trainer-card { border: 1px solid var(--line); background: var(--panel); padding: 22px; }
+.dash-trainer-card h3 { margin: 14px 0 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.dash-trainer-card .dash-trainer-role { margin: 6px 0 0; color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.dash-trainer-card p { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+.dash-trainer-stats { display: flex; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.dash-trainer-stats strong { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1; }
+.dash-trainer-stats span { display: block; margin-top: 4px; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.dash-modal { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(3, 5, 4, .9); overflow-y: auto; }
+.dash-modal-card { width: min(560px, 100%); margin: auto; border: 1px solid var(--line); background: var(--panel); padding: 28px; }
+.dash-modal-card.wide { width: min(680px, 100%); }
+.dash-modal-card h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.dash-modal-card > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+.dash-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.dash-member-head { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+.dash-member-head strong { display: block; font-size: 18px; }
+.dash-member-head span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.dash-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-bottom: 20px; }
+.dash-detail-grid div span { display: block; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.dash-detail-grid div strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; }
+.dash-section-title { margin: 22px 0 10px; font-family: var(--font-display); font-size: 22px; font-weight: 700; text-transform: uppercase; }
+.dash-ci-pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 1px solid var(--line); border-top: 0; background: transparent; color: var(--paper); text-align: start; font-size: 13px; }
+.dash-ci-pick:first-of-type { border-top: 1px solid var(--line); }
+.dash-ci-pick:hover { background: var(--panel-raised); }
+.dash-ci-pick span { display: block; color: var(--muted); font-size: 11px; }
+.dash-msg { padding: 16px 0; border-top: 1px solid var(--line); }
+.dash-msg:first-of-type { border-top: 0; }
+.dash-msg strong { font-size: 13px; }
+.dash-msg small { display: block; margin-top: 2px; color: var(--quiet); font-size: 10px; }
+.dash-msg p { margin: 8px 0 10px; color: var(--muted); font-size: 12px; }
+.dash-note { margin-top: 18px; padding: 13px; border-inline-start: 2px solid var(--red); background: rgba(255, 59, 48, .06); color: var(--muted); font-size: 11px; line-height: 1.7; }
+@media (max-width: 1100px) {
+  .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-kpi:nth-child(2) { border-inline-end: 0; }
+  .dash-kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .dash-grid-2, .dash-grid-2.equal { grid-template-columns: 1fr; }
+  .dash-plan-grid, .dash-trainer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-strip > div:nth-child(2) { border-inline-end: 0; }
+  .dash-strip > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 900px) {
+  .dash { grid-template-columns: 1fr; }
+  .dash-side { position: static; height: auto; min-width: 0; }
+  .dash-nav { display: flex; overflow-x: auto; padding: 0 8px; min-width: 0; }
+  .dash-nav a { flex: 0 0 auto; padding: 12px; border-inline-start: 0; border-bottom: 2px solid transparent; }
+  .dash-nav a[aria-current="page"] { border-bottom-color: var(--red); background: transparent; }
+  .dash-side-foot { display: none; }
+  .dash-plan-grid, .dash-trainer-grid { grid-template-columns: 1fr; }
+  .dash-field-grid, .dash-detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .dash-kpi-grid, .dash-strip { grid-template-columns: 1fr; }
+  .dash-kpi, .dash-strip > div { border-inline-end: 0; border-top: 1px solid var(--line); }
+  .dash-kpi:first-child, .dash-strip > div:first-child { border-top: 0; }
+  .dash-head { display: block; }
+  .dash-head-actions { margin-top: 16px; }
+}
+
+/* ---- shared table + form rules (were inside the removed old-admin CSS block;
+   the public member pages and the dashboard both use them) ---- */
     .table-wrap { width: 100%; overflow-x: auto; border-top: 1px solid var(--line); }
     table { width: 100%; border-collapse: collapse; text-align: start; font-size: 11px; }
     th { padding: 12px 12px; color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-align: start; text-transform: uppercase; white-space: nowrap; }
@@ -322,13 +497,16 @@
     .table-button { min-height: 31px; border: 1px solid var(--line); padding: 0 9px; background: transparent; color: var(--lime); font-size: 9px; font-weight: 800; white-space: nowrap; }
     .table-button:hover { border-color: var(--lime); }
     .table-button.danger { color: var(--danger); }
+    .table-button svg { width: 14px; height: 14px; vertical-align: -3px; }
+    .dash .table-button { color: var(--paper); }
+    .dash .table-button:hover { border-color: var(--paper); }
+    .dash .table-button.danger { color: var(--danger); }
     .empty-state { padding: 23px 0; color: var(--muted); font-size: 12px; }
     .admin-form { max-width: 720px; margin-top: 23px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
     .admin-form h3 { margin: 0 0 19px; font-family: var(--font-display); font-size: 28px; font-weight: 600; text-transform: uppercase; }
     .inline-form { display: flex; align-items: end; gap: 12px; }
     .inline-form .field { flex: 1; }
-    .settings-reset { margin-top: 54px; padding-top: 23px; border-top: 1px solid var(--line); }
-    .settings-reset p { max-width: 520px; color: var(--muted); font-size: 11px; }
+    .admin-section { margin-top: 43px; }
     .site-footer { padding: 60px var(--gutter) 24px; border-top: 1px solid var(--line); background: #080a09; }
     .footer-inner { width: min(100%, 1540px); margin-inline: auto; }
     .footer-main { display: grid; grid-template-columns: minmax(200px, 1.15fr) repeat(3, minmax(130px, .6fr)); gap: 38px; padding-bottom: 51px; }
@@ -383,10 +561,6 @@
       .coach-row { grid-template-columns: 150px minmax(0, 1fr) auto; gap: 22px; }
       .coach-photo { width: 150px; height: 168px; }
       .class-row { grid-template-columns: 90px minmax(180px, 1.2fr) minmax(120px, .7fr) auto; gap: 12px; }
-      .admin-shell { grid-template-columns: 175px minmax(0, 1fr); gap: 28px; }
-      .metric-grid { grid-template-columns: repeat(2, 1fr); }
-      .metric:nth-child(2) { border-inline-end: 0; }
-      .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
     }
     @media (max-width: 650px) {
       :root { --gutter: 22px; }
@@ -482,16 +656,9 @@
       .account-summary { gap: 0 16px; }
       .summary-item strong { font-size: 12px; }
       .auth-wrap { padding-block: 40px 80px; }
-      .admin-shell { grid-template-columns: 1fr; gap: 27px; padding-block: 30px 75px; }
-      .admin-sidebar { display: flex; gap: 3px; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
-      .admin-sidebar a { flex: 0 0 auto; padding: 11px 9px; border: 0; font-size: 8px; }
-      .admin-sidebar a[aria-current="page"]::after { display: none; }
-      .admin-heading { display: block; margin-bottom: 22px; }
-      .admin-heading h2 { font-size: 3rem; }
       .metric { padding: 14px 9px; }
       .metric strong { font-size: 2rem; }
       .metric span { font-size: 8px; }
-      .admin-form { padding: 18px 14px; }
       .inline-form { display: block; }
       .inline-form .btn { width: 100%; }
       .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 18px; padding-bottom: 33px; }
@@ -687,7 +854,9 @@
           sundayThursday: "Sunday to Thursday, 6:00 AM to 12:00 AM",
           friday: "Friday, 8:00 AM to 11:00 PM",
           saturday: "Saturday, 8:00 AM to 12:00 AM"
-        }
+        },
+        plans: defaultPlans(),
+        classes: defaultClasses()
       };
     }
     function loadData() {
@@ -701,6 +870,8 @@
       merged.prices = { ...defaults.prices, ...(saved.prices || {}) };
       Object.keys(defaults.prices).forEach(key => { merged.prices[key] = { ...defaults.prices[key], ...(merged.prices[key] || {}) }; });
       merged.settings = { ...defaults.settings, ...(saved.settings || {}) };
+      if (!Array.isArray(merged.plans)) merged.plans = defaultPlans();
+      if (!Array.isArray(merged.classes)) merged.classes = defaultClasses();
       return merged;
     }
     let currentLanguage = readJSON(STORAGE_LANG, "en") === "ar" ? "ar" : "en";
@@ -725,10 +896,10 @@
     function activeMembershipFor(memberId) {
       return data.memberships.filter(item => item.memberId === memberId && item.status === "active" && item.end >= dateOffset(0)).sort((a, b) => b.end.localeCompare(a.end))[0] || null;
     }
-    function planById(id) { return PLANS.find(plan => plan.id === id) || PLANS[0]; }
+    function planById(id) { const list = allPlans(); return list.find(plan => plan.id === id) || list[0]; }
     function planAmount(duration, track) { return Number(data.prices?.[duration]?.[track] || 0); }
     function coachById(id) { return data.coaches.find(coach => coach.id === id) || null; }
-    function classById(id) { return CLASS_DATA.find(item => item.id === id) || null; }
+    function classById(id) { return allClasses().find(item => item.id === id) || null; }
     function memberById(id) { return data.members.find(member => member.id === id) || null; }
     function activeDiscount(code) {
       const normalized = String(code || "").trim().toUpperCase();
@@ -774,7 +945,7 @@
         <section class="section-pad home-plans">
           <div class="container">
             <div class="home-plans-head reveal"><div><p class="section-kicker">${tr("Memberships", "الاشتراكات")}</p><h2 class="section-title">${tr("A plan that fits your pace.", "اشتراك يناسب إيقاعك.")}</h2><p class="section-copy">${tr("Choose the access you need today. Change your commitment when you are ready.", "اختر نوع الدخول الذي تحتاجه اليوم، وغير مدة التزامك عندما تكون مستعداً.")}</p></div><a class="text-link" href="#plans">${tr("See all prices", "شاهد كل الأسعار")}</a></div>
-            ${PLANS.map(plan => `<div class="home-plan-row reveal"><h3>${tr(plan.titleEn, plan.titleAr)}</h3><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="home-plan-price"><bdi>${formatMoney(planAmount(plan.id, track))}</bdi><small> / ${tr(`${plan.months} ${plan.months === 1 ? "month" : "months"}`, plan.months === 1 ? "شهر" : `${plan.months} أشهر`)}</small></div><a class="text-link" href="#plan?duration=${plan.id}&track=${track}">${tr("Choose plan", "اختر الاشتراك")}</a></div>`).join("")}
+            ${allPlans().map(plan => `<div class="home-plan-row reveal"><h3>${tr(plan.titleEn, plan.titleAr)}</h3><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="home-plan-price"><bdi>${formatMoney(planAmount(plan.id, track))}</bdi><small> / ${tr(`${plan.months} ${plan.months === 1 ? "month" : "months"}`, plan.months === 1 ? "شهر" : `${plan.months} أشهر`)}</small></div><a class="text-link" href="#plan?duration=${plan.id}&track=${track}">${tr("Choose plan", "اختر الاشتراك")}</a></div>`).join("")}
           </div>
         </section>
         <section class="section-pad container home-coach">
@@ -795,14 +966,14 @@
             <button type="button" data-action="set-plan-track" data-track="weights" aria-pressed="${selectedTrack === "weights"}">${tr("Weights only", "الأوزان فقط")}</button>
           </div>
           <p class="section-copy" id="plans-track-description">${tr(TRACKS[selectedTrack].descriptionEn, TRACKS[selectedTrack].descriptionAr)}</p>
-          <div class="plan-list">${PLANS.map(plan => `<article class="plan-row reveal"><div><h2>${tr(plan.titleEn, plan.titleAr)}</h2><p>${tr(plan.bestEn, plan.bestAr)}</p></div><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="plan-price"><bdi>${formatMoney(planAmount(plan.id, selectedTrack))}</bdi><small>${tr("one payment for", "قيمة الاشتراك لمدة")} ${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</small></div><a class="btn btn-outline btn-small" href="#plan?duration=${plan.id}&track=${selectedTrack}">${tr("View plan", "عرض الاشتراك")}</a></article>`).join("")}</div>
+          <div class="plan-list">${allPlans().map(plan => `<article class="plan-row reveal"><div><h2>${tr(plan.titleEn, plan.titleAr)}</h2><p>${tr(plan.bestEn, plan.bestAr)}</p></div><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="plan-price"><bdi>${formatMoney(planAmount(plan.id, selectedTrack))}</bdi><small>${tr("one payment for", "قيمة الاشتراك لمدة")} ${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</small></div><a class="btn btn-outline btn-small" href="#plan?duration=${plan.id}&track=${selectedTrack}">${tr("View plan", "عرض الاشتراك")}</a></article>`).join("")}</div>
           <p class="pricing-note">${tr("All amounts are sample EGP prices for this static demo. Confirm current prices with the club before payment.", "كل الأسعار بالجنيه المصري وهي أسعار توضيحية لهذه النسخة الثابتة. يرجى تأكيد الأسعار الحالية مع النادي قبل الدفع.")}</p>
         </section>`;
     }
 
     function renderPlanDetail() {
       const params = routeInfo().params;
-      const duration = PLANS.some(plan => plan.id === params.get("duration")) ? params.get("duration") : "monthly";
+      const duration = allPlans().some(plan => plan.id === params.get("duration")) ? params.get("duration") : "monthly";
       const track = params.get("track") === "weights" ? "weights" : "all";
       currentCheckoutSelection = { duration, track };
       appliedPromoCode = "";
@@ -822,7 +993,7 @@
             <h2>${tr("Join Power Gym", "انضم إلى باور جيم")}</h2>
             <p>${tr("A few details, then you are ready to train.", "بعض البيانات، وبعدها تصبح مستعداً للتدريب.")}</p>
             <div class="checkout-controls">
-              <div class="field"><label for="checkout-duration">${tr("Membership term", "مدة الاشتراك")}</label><select id="checkout-duration">${PLANS.map(item => `<option value="${item.id}" ${item.id === duration ? "selected" : ""}>${tr(item.titleEn, item.titleAr)}</option>`).join("")}</select></div>
+              <div class="field"><label for="checkout-duration">${tr("Membership term", "مدة الاشتراك")}</label><select id="checkout-duration">${allPlans().map(item => `<option value="${item.id}" ${item.id === duration ? "selected" : ""}>${tr(item.titleEn, item.titleAr)}</option>`).join("")}</select></div>
               <div class="field"><span class="field-label">${tr("Access track", "نوع الدخول")}</span><div class="track-switch" style="margin:0"><button class="checkout-track" type="button" data-action="choose-checkout-track" data-track="all" aria-pressed="${track === "all"}">${tr("All equipment", "كل الأجهزة")}</button><button class="checkout-track" type="button" data-action="choose-checkout-track" data-track="weights" aria-pressed="${track === "weights"}">${tr("Weights only", "الأوزان فقط")}</button></div></div>
             </div>
             <form class="promo-form" id="promo-form"><label class="field-label" for="discount-code">${tr("Discount code", "كود الخصم")}</label><div class="promo-row"><input class="input-control" id="discount-code" name="code" type="text" autocomplete="off" placeholder="POWER10"><button class="btn btn-outline btn-small" type="submit">${tr("Apply", "تطبيق")}</button></div><p class="promo-feedback" id="promo-feedback" aria-live="polite"></p></form>
@@ -855,7 +1026,7 @@
       return `${pageIntro("Weekly training", "الجدول الأسبوعي", "Make time for the work.", "خصص وقتاً للتدريب.", "A repeatable weekly schedule for strength, conditioning, boxing and mobility. Group classes are included with All equipment memberships.", "جدول أسبوعي للقوة واللياقة والملاكمة والمرونة. الحصص الجماعية ضمن اشتراك كل الأجهزة.")}
         <section class="container section-pad-sm">
           <div class="schedule-tools" role="group" aria-label="${tr("Filter classes by day", "تصفية الحصص حسب اليوم")}"><button type="button" data-action="schedule-filter" data-day="all" aria-pressed="true">${tr("All days", "كل الأيام")}</button>${dayNamesEn.map((day, index) => `<button type="button" data-action="schedule-filter" data-day="${index}" aria-pressed="false">${tr(day, dayNamesAr[index])}</button>`).join("")}</div>
-          <div class="class-list">${CLASS_DATA.map(item => {
+          <div class="class-list">${allClasses().map(item => {
             const coach = coachById(item.coach);
             const date = nextDayISO(item.day);
             const booked = currentMember() ? data.bookings.some(booking => booking.memberId === currentMember().id && booking.classId === item.id && booking.date === date && booking.status === "booked") : false;
@@ -899,7 +1070,7 @@
             <p class="fine-print">${tr("The map link searches the area rather than a verified street pin. Confirm the exact entrance with the club before your first visit.", "يبحث رابط الخريطة عن المنطقة ولا يحدد مدخلاً مؤكداً. يرجى تأكيد المدخل الدقيق مع النادي قبل زيارتك الأولى.")}</p>
           </div>
           <div class="checkout-panel reveal"><h2>${tr("Send a message", "أرسل رسالة")}</h2><p>${tr("Ask about memberships, a first visit or class availability.", "اسأل عن الاشتراكات أو الزيارة الأولى أو أماكن الحصص.")}</p>
-            <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Classes and schedule", "الحصص والجدول")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("Static demo: this form saves messages in this browser so staff can review them in Admin > Messages. It does not send email.", "نسخة ثابتة تجريبية: تحفظ هذه الرسائل في المتصفح ليتمكن فريق النادي من مراجعتها في الإدارة > الرسائل. لا يتم إرسال بريد إلكتروني.")}</p></form>
+            <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Classes and schedule", "الحصص والجدول")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("Static demo: this form saves messages in this browser so staff can review them in the staff dashboard. It does not send email.", "نسخة ثابتة تجريبية: تحفظ هذه الرسائل في المتصفح ليتمكن فريق النادي من مراجعتها في لوحة الموظفين. لا يتم إرسال بريد إلكتروني.")}</p></form>
           </div>
         </section>`;
     }
@@ -951,80 +1122,762 @@
       return `${pageIntro("Member area", "منطقة الأعضاء", "Your training, on track.", "تدريبك في مساره.", "Membership details, payment records and weekly class bookings.", "تفاصيل الاشتراك والمدفوعات وحجوزات الحصص الأسبوعية.")}<section class="container account-layout">${nav}<div class="account-main">${content}</div></section>`;
     }
 
-    function renderAdminLogin() {
-      return `${pageIntro("Staff access", "دخول الموظفين", "The club, behind the scenes.", "إدارة النادي من الداخل.", "Staff demo access for members, attendance, plans, payments and club settings.", "دخول تجريبي لإدارة الأعضاء والحضور والاشتراكات والمدفوعات والإعدادات.")}
-        <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Staff sign in", "دخول الموظفين")}</h2><p>${tr("This is a local demo dashboard. Do not use real account credentials.", "هذه لوحة تجريبية محلية. لا تستخدم بيانات حساب حقيقي.")}</p><form id="admin-login-form"><div class="field"><label for="admin-email">${tr("Staff email", "بريد الموظف")}</label><input id="admin-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="admin-password">${tr("Password", "كلمة المرور")}</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Open dashboard", "فتح لوحة الإدارة")}</button></form><p class="demo-note"><strong>${tr("Demo staff access", "بيانات الموظف التجريبية")}</strong><br><bdi>admin@powergym.eg</bdi> / <code>poweradmin</code>. ${tr("Browser-only sample data.", "بيانات تجريبية محلية في المتصفح.")}</p><div class="form-actions"><button class="btn btn-outline btn-small" type="button" data-action="fill-demo-admin">${tr("Fill demo login", "استخدم بيانات التجربة")}</button></div></div></section>`;
+    /* ================= New dashboard (replaces the old admin) =================
+       Same data layer as the public site: the `data` object in localStorage
+       key "powergym-static-demo-v1", every write through saveData(). */
+
+    /* ---- editable plan / class definitions, stored inside `data` ---- */
+    function defaultPlans() {
+      return PLANS.map(plan => ({ id: plan.id, months: plan.months, titleEn: plan.titleEn, titleAr: plan.titleAr, shortEn: plan.shortEn, shortAr: plan.shortAr, bestEn: plan.bestEn, bestAr: plan.bestAr, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr] }));
     }
-    function adminNav(active) {
-      const items = [["dashboard", "Dashboard", "لوحة التحكم"], ["members", "Members", "الأعضاء"], ["attendance", "Attendance", "الحضور"], ["plans", "Plans", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["discounts", "Discounts", "الخصومات"], ["coaches", "Coaches", "المدربون"], ["messages", "Messages", "الرسائل"], ["settings", "Settings", "الإعدادات"]];
-      return `<nav class="admin-sidebar" aria-label="Admin navigation">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? "aria-current=\"page\"" : ""}>${tr(en, ar)}</a>`).join("")}<a href="#home" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</a></nav>`;
+    function defaultClasses() {
+      return CLASS_DATA.map(item => ({ ...item, capacity: 20 }));
     }
-    function adminFrame(active, titleEn, titleAr, copyEn, copyAr, content) {
-      return `${pageIntro("Staff administration", "إدارة الموظفين", "Power Gym operations.", "إدارة باور جيم.", "Local demo tools for the day-to-day work of the club.", "أدوات تجريبية محلية لإدارة العمل اليومي في النادي.")}<section class="container admin-shell">${adminNav(active)}<div class="admin-body"><div class="admin-heading"><div><h2>${tr(titleEn, titleAr)}</h2><p>${tr(copyEn, copyAr)}</p></div><button type="button" class="btn btn-outline btn-small" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div>${content}</div></section>`;
-    }
-    function memberStatusForAdmin(memberId) {
-      const membership = membershipFor(memberId);
+    function allPlans() { return Array.isArray(data.plans) && data.plans.length ? data.plans : defaultPlans(); }
+    function allClasses() { return Array.isArray(data.classes) && data.classes.length ? data.classes : defaultClasses(); }
+
+    /* ---- dashboard state (in memory only; the data itself lives in `data`) ---- */
+    let dash = { screen: "overview", mPage: 1, mSort: { key: "name", dir: 1 }, mSearch: "", mStatus: "all", mPlan: "all", subTab: "plans", subPlan: "all", subStatus: "all", subSort: { key: "end", dir: 1 }, payMethod: "all", payStatus: "all", paySort: { key: "date", dir: -1 }, ciSearch: "", ciPick: null };
+    let dashPendingConfirm = null;
+
+    /* ---- small helpers ---- */
+    function initials(name) { return String(name || "?").trim().split(/\s+/).map(part => part[0]).filter(Boolean).slice(0, 2).join("").toUpperCase(); }
+    function digitsOnly(value) { return String(value || "").replace(/\D/g, ""); }
+    function daysBetween(a, b) { return Math.round((dateObj(b) - dateObj(a)) / 86400000); }
+    function daysLeft(membership) { return membership ? daysBetween(dateOffset(0), membership.end) : null; }
+    /* Status is always derived from the end date. `frozen` is a separate flag
+       (set by Freeze / Resume), never a typed status string. */
+    function derivedStatus(membership) {
       if (!membership) return "expired";
-      if (membership.status === "active" && membership.end < dateOffset(0)) return "expired";
-      return membership.status;
+      if (membership.frozen) return "frozen";
+      const left = daysLeft(membership);
+      if (left < 0) return "expired";
+      if (left <= 7) return "expiring";
+      return "active";
     }
-    function renderAdminDashboard() {
+    function isActiveMembership(membership) { const s = derivedStatus(membership); return s === "active" || s === "expiring"; }
+    function dashStatusLabel(status) {
+      return tr({ active: "Active", expiring: "Expiring", expired: "Expired", frozen: "Frozen", paid: "Paid", pending: "Pending", refunded: "Refunded", failed: "Failed", cancelled: "Cancelled", booked: "Booked" }[status] || status,
+        { active: "نشط", expiring: "ينتهي قريباً", expired: "منتهي", frozen: "مجمّد", paid: "مدفوع", pending: "قيد الانتظار", refunded: "مسترد", failed: "فشل", cancelled: "ملغي", booked: "محجوز" }[status] || status);
+    }
+    function dashChip(status) { return `<span class="dash-chip st-${status}">${dashStatusLabel(status)}</span>`; }
+    function lastPaidDate(memberId) {
+      const paid = data.payments.filter(p => p.memberId === memberId && p.status === "paid").sort((a, b) => b.date.localeCompare(a.date));
+      return paid.length ? paid[0].date : null;
+    }
+    function monthKey(iso) { return String(iso || "").slice(0, 7); }
+    function monthLabel(key, short) {
+      const [y, m] = key.split("-").map(Number);
+      const d = new Date(y, m - 1, 1);
+      return new Intl.DateTimeFormat(currentLanguage === "ar" ? "ar-EG" : "en-EG", { month: short ? "short" : "long", year: short ? undefined : "numeric" }).format(d);
+    }
+    function lastMonths(n) {
+      const out = []; const now = new Date();
+      for (let i = n - 1; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); }
+      return out;
+    }
+    function paidInMonth(key) { return data.payments.filter(p => p.status === "paid" && monthKey(p.date) === key).reduce((s, p) => s + Number(p.amount || 0), 0); }
+    function changeVs(current, previous) {
+      if (previous > 0) { const pct = (current - previous) / previous * 100; return `${pct >= 0 ? "+" : ""}${pct % 1 === 0 ? pct : pct.toFixed(1)}%`; }
+      if (current > 0) return `+${current}`;
+      return "—";
+    }
+    function activeCountAt(iso) {
+      const seen = new Set();
+      data.memberships.forEach(m => { if (m.start <= iso && m.end >= iso && !m.frozen) seen.add(m.memberId); });
+      return seen.size;
+    }
+    function planTitle(plan) { return plan ? tr(plan.titleEn, plan.titleAr) : tr("No plan", "لا يوجد اشتراك"); }
+    function trackLabel(track) { return tr(TRACKS[track]?.en || "All equipment", TRACKS[track]?.ar || "كل الأجهزة"); }
+    function moneyNum(amount) { return new Intl.NumberFormat("en-EG", { maximumFractionDigits: 0 }).format(Number(amount || 0)); }
+    function rerenderDash(focusId) {
+      renderApp(false);
+      if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (el.setSelectionRange && el.value) { try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } } }
+    }
+    function dashIcon(name) {
+      const paths = {
+        overview: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+        members: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 15.4c2.6.3 4.7 1.7 5.5 4.6"/>',
+        subscriptions: '<rect x="2.5" y="5" width="19" height="14"/><path d="M2.5 9.5h19M6 15h4"/>',
+        payments: '<rect x="2.5" y="6" width="19" height="12"/><path d="M2.5 10h19M6.5 15h4"/>',
+        checkins: '<path d="M4 12.5 9.5 18 20 6.5"/>',
+        classes: '<rect x="3" y="4" width="18" height="17"/><path d="M3 9h18M8 2.5V5.5M16 2.5V5.5"/>',
+        trainers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>'
+      };
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">${paths[name] || ""}</svg>`;
+    }
+
+    /* ---- shell ---- */
+    function dashNav(active) {
+      const items = [["overview", "Overview", "نظرة عامة"], ["members", "Members", "الأعضاء"], ["subscriptions", "Subscriptions", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["checkins", "Check-ins", "الحضور"], ["classes", "Classes", "الحصص"], ["trainers", "Trainers", "المدربون"], ["settings", "Settings", "الإعدادات"]];
+      return `<aside class="dash-side"><a class="dash-brand" href="#admin/overview"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span><span class="dash-brand-name">POWER<span>GYM</span></span><span class="dash-brand-sub">${tr("El Mahalla", "المحلة الكبرى")}</span></span></a><nav class="dash-nav" aria-label="${tr("Dashboard", "لوحة التحكم")}">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? 'aria-current="page"' : ""}>${dashIcon(id)}<span>${tr(en, ar)}</span></a>`).join("")}</nav><div class="dash-side-foot">${tr("Signed in", "تم تسجيل الدخول")}<strong>${tr("Front desk · Admin", "الاستقبال · المدير")}</strong></div></aside>`;
+    }
+    function renderDash() {
+      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, classes: renderDashClasses, trainers: renderDashTrainers, settings: renderDashSettings };
+      return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
+    }
+    function dashHead(kickerEn, kickerAr, titleEn, titleAr, sub, actions) {
+      return `<div class="dash-head"><div><p class="dash-kicker">${tr(kickerEn, kickerAr)}</p><h1 class="dash-title">${tr(titleEn, titleAr)}</h1>${sub ? `<p class="dash-sub">${sub}</p>` : ""}</div><div class="dash-head-actions">${actions || ""}</div></div>`;
+    }
+    function dashBarChart(series, opts) {
+      const max = Math.max(1, ...series.map(s => s.value));
+      const w = 560, h = 210, padL = 34, padB = 22, padT = 12, bw = (w - padL - 14) / series.length;
+      const bars = series.map((s, i) => { const bh = Math.max(s.value > 0 ? 3 : 0, (h - padT - padB) * s.value / max); const x = padL + i * bw + bw * 0.18; const y = h - padB - bh; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--red)"><title>${escapeHTML(s.label)}: ${moneyNum(s.value)}</title></rect><text x="${(x + bw * 0.32).toFixed(1)}" y="${h - 6}" text-anchor="middle">${escapeHTML(s.short)}</text>`; }).join("");
+      const grid = [0, 0.5, 1].map(f => { const y = h - padB - (h - padT - padB) * f; return `<line x1="${padL}" y1="${y}" x2="${w - 8}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end">${moneyNum(max * f)}</text>`; }).join("");
+      return `<svg class="dash-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHTML(opts || "")}">${grid}${bars}</svg>`;
+    }
+    function dashLineChart(series) {
+      const max = Math.max(1, ...series.map(s => s.value));
+      const w = 560, h = 210, padL = 34, padB = 22, padT = 14;
+      const stepX = (w - padL - 14) / Math.max(1, series.length - 1);
+      const pts = series.map((s, i) => [padL + i * stepX, h - padB - (h - padT - padB) * s.value / max]);
+      const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const area = `${line} L${pts[pts.length - 1][0].toFixed(1)},${h - padB} L${pts[0][0].toFixed(1)},${h - padB} Z`;
+      const dots = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--ink)" stroke="var(--red)" stroke-width="2"><title>${escapeHTML(series[i].label)}: ${series[i].value}</title></circle>`).join("");
+      const grid = [0, 0.5, 1].map(f => { const y = h - padB - (h - padT - padB) * f; return `<line x1="${padL}" y1="${y}" x2="${w - 8}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${padL - 6}" y="${y + 3}" text-anchor="end">${Math.round(max * f)}</text>`; }).join("");
+      const labels = series.map((s, i) => i % 2 === 0 ? `<text x="${pts[i][0].toFixed(1)}" y="${h - 6}" text-anchor="middle">${escapeHTML(s.short)}</text>` : "").join("");
+      return `<svg class="dash-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr("Member count, last 12 months", "عدد الأعضاء خلال آخر 12 شهراً")}">${grid}<path d="${area}" fill="rgba(255,59,48,.12)" stroke="none"/><path d="${line}" fill="none" stroke="var(--red)" stroke-width="2"/>${dots}${labels}</svg>`;
+    }
+
+    /* ---- OVERVIEW ---- */
+    function renderDashOverview() {
       const today = dateOffset(0);
-      const activeCount = data.members.filter(member => Boolean(activeMembershipFor(member.id))).length;
-      const todayAttendance = data.attendance.filter(event => event.date === today).length;
-      const pendingCount = data.payments.filter(payment => payment.status === "pending").length;
-      const monthPrefix = today.slice(0, 7);
-      const monthIncome = data.payments.filter(payment => payment.status === "paid" && payment.date.startsWith(monthPrefix)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-      const latest = [...data.members].sort((a, b) => b.joined.localeCompare(a.joined)).slice(0, 5);
-      const recentAttendance = [...data.attendance].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`)).slice(0, 5);
-      const content = `<div class="metric-grid"><div class="metric"><span>${tr("Active members", "الأعضاء النشطون")}</span><strong>${activeCount}</strong></div><div class="metric"><span>${tr("Paid this month", "مدفوعات هذا الشهر")}</span><strong><bdi>${formatMoney(monthIncome)}</bdi></strong></div><div class="metric"><span>${tr("Today's check-ins", "حضور اليوم")}</span><strong>${todayAttendance}</strong></div><div class="metric"><span>${tr("Pending payments", "مدفوعات معلقة")}</span><strong>${pendingCount}</strong></div></div>
-        <div class="admin-section"><div class="admin-section-head"><h3>${tr("Recent members", "أحدث الأعضاء")}</h3><a class="text-link" href="#admin/members">${tr("Manage members", "إدارة الأعضاء")}</a></div><div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Joined", "تاريخ الانضمام")}</th><th>${tr("Membership", "الاشتراك")}</th><th>${tr("Status", "الحالة")}</th></tr></thead><tbody>${latest.map(member => { const membership = membershipFor(member.id); return `<tr><td>${escapeHTML(member.name)}<small>${escapeHTML(member.email)}</small></td><td>${formatDate(member.joined)}</td><td>${membership ? `${tr(planById(membership.duration).titleEn, planById(membership.duration).titleAr)} / ${tr(TRACKS[membership.track]?.en || "All equipment", TRACKS[membership.track]?.ar || "كل الأجهزة")}` : tr("No plan", "لا يوجد اشتراك")}</td><td><span class="status-label ${statusClass(memberStatusForAdmin(member.id))}">${humanStatus(memberStatusForAdmin(member.id))}</span></td></tr>`; }).join("")}</tbody></table></div></div>
-        <div class="admin-section"><div class="admin-section-head"><h3>${tr("Recent attendance", "أحدث سجلات الحضور")}</h3><a class="text-link" href="#admin/attendance">${tr("View attendance", "عرض الحضور")}</a></div>${recentAttendance.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Time", "الوقت")}</th></tr></thead><tbody>${recentAttendance.map(event => { const member = memberById(event.memberId); return `<tr><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</td><td>${formatDate(event.date)}</td><td>${escapeHTML(event.time)}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No check-ins recorded yet.", "لا توجد سجلات حضور بعد.")}</p>`}</div>`;
-      return adminFrame("dashboard", "Dashboard", "لوحة التحكم", "A concise view of membership, cash flow and the latest activity.", "عرض مختصر للعضويات والمدفوعات وأحدث الأنشطة.", content);
+      const thisMonth = monthKey(today);
+      const lastMonthDate = new Date(); lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
+      const lastMonth = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, "0")}`;
+      const lastMonthEnd = toISO(new Date(lastMonthDate.getFullYear(), lastMonthDate.getMonth() + 1, 0));
+      const activeMembers = new Set(data.memberships.filter(m => isActiveMembership(m)).map(m => m.memberId)).size;
+      const activeLastMonth = activeCountAt(lastMonthEnd);
+      const newThisMonth = data.members.filter(m => monthKey(m.joined) === thisMonth).length;
+      const newLastMonth = data.members.filter(m => monthKey(m.joined) === lastMonth).length;
+      const revenueThisMonth = paidInMonth(thisMonth);
+      const revenueLastMonth = paidInMonth(lastMonth);
+      const expiring = data.memberships.filter(m => derivedStatus(m) === "expiring").sort((a, b) => a.end.localeCompare(b.end));
+      const months = lastMonths(12);
+      const revSeries = months.map(k => ({ label: monthLabel(k), short: monthLabel(k, true), value: paidInMonth(k) }));
+      const countSeries = months.map(k => { const end = toISO(new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0)); return { label: monthLabel(k), short: monthLabel(k, true), value: data.members.filter(m => m.joined <= end).length }; });
+      const recentPayments = [...data.payments].sort((a, b) => `${b.date}`.localeCompare(`${a.date}`)).slice(0, 5);
+      const checkinsToday = data.attendance.filter(a => a.date === today).length;
+      const classesToday = allClasses().filter(c => c.day === new Date().getDay()).length;
+      const frozenCount = data.memberships.filter(m => m.frozen).length;
+      const kpi = (icon, num, suffix, labelEn, labelAr, delta, noteEn, noteAr, warn) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span><span class="dash-kpi-delta${warn ? " warn" : ""}">${delta}</span></div><strong class="dash-kpi-num">${num}${suffix ? `<small>${suffix}</small>` : ""}</strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
+      return `${dashHead("Dashboard", "لوحة التحكم", "Overview", "نظرة عامة", `${new Intl.DateTimeFormat(currentLanguage === "ar" ? "ar-EG" : "en-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())} · Power Gym El Mahalla`, `<button type="button" class="dash-btn" data-action="dash-ci-focus">${tr("Check in a member", "تسجيل حضور عضو")}</button><button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-member">${tr("Add member", "إضافة عضو")}</button>`)}
+      <div class="dash-kpi-grid">
+        ${kpi("members", activeMembers, "", "Active members", "الأعضاء النشطون", changeVs(activeMembers, activeLastMonth), `vs ${activeLastMonth} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${activeLastMonth} الشهر الماضي`)}
+        ${kpi("checkins", newThisMonth, "", "New members this month", "أعضاء جدد هذا الشهر", changeVs(newThisMonth, newLastMonth), `vs ${newLastMonth} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${newLastMonth} الشهر الماضي`)}
+        ${kpi("payments", moneyNum(revenueThisMonth), "EGP", "Revenue this month", "إيراد هذا الشهر", changeVs(revenueThisMonth, revenueLastMonth), `vs ${moneyNum(revenueLastMonth)} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${moneyNum(revenueLastMonth)} الشهر الماضي`)}
+        ${kpi("subscriptions", expiring.length, "", "Expiring within 7 days", "تنتهي خلال 7 أيام", expiring.length ? tr("needs follow-up", "تحتاج متابعة") : tr("all clear", "لا يوجد"), tr("memberships ending soon", "اشتراكات تنتهي قريباً"), "اشتراكات تنتهي قريباً", expiring.length > 0)}
+      </div>
+      <div class="dash-grid-2">
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Revenue", "الإيراد")}</h3><p>${tr("Last 12 months · EGP", "آخر 12 شهراً · جنيه")}</p></div>${dashBarChart(revSeries, tr("Monthly revenue, last 12 months", "الإيراد الشهري خلال آخر 12 شهراً"))}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Member count", "عدد الأعضاء")}</h3><p>${tr("Total on the books", "إجمالي المسجلين")}</p></div>${dashLineChart(countSeries)}</section>
+      </div>
+      <div class="dash-grid-2 equal">
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { const m = memberById(p.memberId); return `<li><span class="dash-ava">${initials(m?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Expiring soon", "تنتهي قريباً")}</h3><p>${tr("Next 7 days", "خلال 7 أيام")}</p></div>${expiring.length ? `<ul class="dash-list">${expiring.map(m => { const member = memberById(m.memberId); const left = daysLeft(m); return `<li><span class="dash-ava">${initials(member?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${planTitle(planById(m.duration))} · ${tr("ends", "ينتهي")} ${formatDate(m.end)}</span></div><span class="dash-chip st-expiring">${left}${tr("D left", " يوم متبق")}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No memberships expire in the next 7 days.", "لا توجد اشتراكات تنتهي خلال الأيام السبعة القادمة.")}</p>`}</section>
+      </div>
+      <div class="dash-strip">
+        <div><strong>${checkinsToday}</strong><span>${tr("Check-ins today", "حضور اليوم")}</span></div>
+        <div><strong>${classesToday}</strong><span>${tr("Classes today", "حصص اليوم")}</span></div>
+        <div><strong>${frozenCount}</strong><span>${tr("Frozen memberships", "اشتراكات مجمّدة")}</span></div>
+        <div><strong>${moneyNum(revenueThisMonth)}</strong><span>${tr("Collected this month (EGP)", "تم تحصيله هذا الشهر (جنيه)")}</span></div>
+      </div>`;
     }
-    function renderAdminMembers() {
-      const rows = [...data.members].sort((a, b) => b.joined.localeCompare(a.joined));
-      const content = `<div class="admin-toolbar"><div><p class="section-kicker">${tr("Member directory", "دليل الأعضاء")}</p><p>${data.members.length} ${tr("member records", "سجل عضو")}</p></div><div class="field"><label class="sr-only" for="member-search">${tr("Search members", "ابحث عن الأعضاء")}</label><input id="member-search" type="search" placeholder="${tr("Search name, email or phone", "ابحث بالاسم أو البريد أو الهاتف")}"></div></div>
-        <div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Phone", "الهاتف")}</th><th>${tr("Joined", "انضم")}</th><th>${tr("Membership", "الاشتراك")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${rows.map(member => { const membership = membershipFor(member.id); const status = memberStatusForAdmin(member.id); return `<tr data-member-row data-search="${escapeHTML(`${member.name} ${member.email} ${member.phone}`.toLowerCase())}"><td>${escapeHTML(member.name)}<small>${escapeHTML(member.email)}</small></td><td>${escapeHTML(member.phone || "-")}</td><td>${formatDate(member.joined)}</td><td>${membership ? `${tr(planById(membership.duration).titleEn, planById(membership.duration).titleAr)}<small>${tr(TRACKS[membership.track]?.en || "All equipment", TRACKS[membership.track]?.ar || "كل الأجهزة")}</small>` : tr("None", "لا يوجد")}</td><td><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></td><td><button class="table-button" type="button" data-action="reset-member-pass" data-id="${escapeHTML(member.id)}">${tr("Reset access", "إعادة كلمة المرور")}</button></td></tr>`; }).join("")}</tbody></table></div>
-        <form class="admin-form" id="member-create-form"><h3>${tr("Add a member", "إضافة عضو")}</h3><div class="field-grid"><div class="field"><label for="new-member-name">${tr("Full name", "الاسم بالكامل")}</label><input id="new-member-name" name="name" required></div><div class="field"><label for="new-member-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="new-member-email" name="email" type="email" required></div></div><div class="field-grid"><div class="field"><label for="new-member-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="new-member-phone" name="phone" type="tel" required></div><div class="field"><label for="new-member-password">${tr("Temporary password", "كلمة مرور مؤقتة")}</label><input id="new-member-password" name="password" type="password" minlength="8" required></div></div><button class="btn btn-primary btn-small" type="submit">${tr("Create member record", "إنشاء سجل عضو")}</button><p class="fine-print">${tr("The temporary password is saved as a simple hash in this browser demo. Share it securely and change it in a real system.", "تحفظ كلمة المرور المؤقتة كتجزئة بسيطة في هذه النسخة المحلية. شاركها بأمان وغيّرها في النظام الفعلي.")}</p></form>`;
-      return adminFrame("members", "Members", "الأعضاء", "Search the demo directory, add a member and reset sample account access.", "ابحث في دليل التجربة وأضف عضواً أو أعد كلمة مرور حساب تجريبي.", content);
+
+    /* ---- MEMBERS ---- */
+    function memberRows() {
+      return data.members.map(member => {
+        const membership = membershipFor(member.id);
+        return { member, membership, plan: membership ? planById(membership.duration) : null, status: derivedStatus(membership), lastPaid: lastPaidDate(member.id) };
+      });
     }
-    function renderAdminAttendance() {
-      const events = [...data.attendance].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-      const content = `<div class="admin-section-head"><div><h3>${tr("Check-in desk", "تسجيل الحضور")}</h3><p>${tr("Record an in-person attendance event.", "سجل حضور العضو في النادي.")}</p></div><button class="btn btn-outline btn-small" type="button" data-action="export-attendance">${tr("Download CSV", "تنزيل CSV")}</button></div><form class="admin-form" id="attendance-form"><div class="inline-form"><div class="field"><label for="attendance-member">${tr("Member", "العضو")}</label><select id="attendance-member" name="memberId" required>${data.members.map(member => `<option value="${escapeHTML(member.id)}">${escapeHTML(member.name)} / ${escapeHTML(member.email)}</option>`).join("")}</select></div><button class="btn btn-primary btn-small" type="submit">${tr("Record check-in", "تسجيل الحضور")}</button></div></form><div class="admin-section"><div class="admin-section-head"><h3>${tr("Attendance log", "سجل الحضور")}</h3><p>${events.length} ${tr("entries", "سجلاً")}</p></div>${events.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Time", "الوقت")}</th></tr></thead><tbody>${events.map(event => { const member = memberById(event.memberId); return `<tr><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(member?.email || "")}</small></td><td>${formatDate(event.date)}</td><td>${escapeHTML(event.time)}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No attendance yet.", "لا يوجد حضور بعد.")}</p>`}</div>`;
-      return adminFrame("attendance", "Attendance", "الحضور", "Fast, clear check-ins for the front desk.", "تسجيل سريع وواضح للحضور في الاستقبال.", content);
+    function renderDashMembers() {
+      const needle = dash.mSearch.trim().toLowerCase();
+      const needleDigits = digitsOnly(dash.mSearch);
+      let rows = memberRows().filter(r => {
+        if (dash.mStatus !== "all" && r.status !== dash.mStatus) return false;
+        if (dash.mPlan !== "all" && r.membership?.duration !== dash.mPlan) return false;
+        if (needle) {
+          const hay = `${r.member.name} ${r.member.email} ${r.member.phone}`.toLowerCase();
+          if (!hay.includes(needle) && !(needleDigits && digitsOnly(r.member.phone).includes(needleDigits))) return false;
+        }
+        return true;
+      });
+      const sortVal = r => ({ name: r.member.name.toLowerCase(), phone: digitsOnly(r.member.phone), plan: r.plan ? planTitle(r.plan) : "", start: r.membership?.start || "", end: r.membership?.end || "", status: r.status }[dash.mSort.key] || "");
+      rows.sort((a, b) => { const v = String(sortVal(a)).localeCompare(String(sortVal(b)), currentLanguage === "ar" ? "ar" : "en"); return v * dash.mSort.dir; });
+      const total = rows.length;
+      const pages = Math.max(1, Math.ceil(total / 10));
+      if (dash.mPage > pages) dash.mPage = pages;
+      const pageRows = rows.slice((dash.mPage - 1) * 10, dash.mPage * 10);
+      const activeCount = memberRows().filter(r => isActiveMembership(r.membership)).length;
+      const sortTh = (key, en, ar) => `<th><button type="button" class="dash-sort" data-action="dash-sort" data-screen="members" data-key="${key}">${tr(en, ar)}${dash.mSort.key === key ? `<span class="dash-sort-ind">${dash.mSort.dir === 1 ? "▲" : "▼"}</span>` : ""}</button></th>`;
+      return `${dashHead("Membership", "العضوية", "Members", "الأعضاء", `${data.members.length} ${tr("members on the books", "عضو مسجل")} · ${activeCount} ${tr("currently active", "نشط حالياً")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-member">${tr("Add member", "إضافة عضو")}</button>`)}
+      <div class="dash-toolbar">
+        <input class="dash-search" id="dash-member-search" type="search" placeholder="${tr("Search by name or phone", "ابحث بالاسم أو الهاتف")}" value="${escapeHTML(dash.mSearch)}" autocomplete="off">
+        <select data-dash-state="mStatus" aria-label="${tr("Filter by status", "تصفية حسب الحالة")}"><option value="all">${tr("All statuses", "كل الحالات")}</option>${["active", "expiring", "expired", "frozen"].map(s => `<option value="${s}" ${dash.mStatus === s ? "selected" : ""}>${dashStatusLabel(s)}</option>`).join("")}</select>
+        <select data-dash-state="mPlan" aria-label="${tr("Filter by plan", "تصفية حسب الاشتراك")}"><option value="all">${tr("All plans", "كل الاشتراكات")}</option>${allPlans().map(p => `<option value="${p.id}" ${dash.mPlan === p.id ? "selected" : ""}>${escapeHTML(planTitle(p))}</option>`).join("")}</select>
+        <button type="button" class="dash-btn" data-action="dash-clear" data-screen="members">${tr("Clear", "مسح")}</button>
+      </div>
+      ${total ? `<div class="table-wrap"><table><thead><tr>${sortTh("name", "Member", "العضو")}${sortTh("phone", "Phone", "الهاتف")}${sortTh("plan", "Plan", "الاشتراك")}${sortTh("start", "Start", "يبدأ")}${sortTh("end", "End", "ينتهي")}${sortTh("status", "Status", "الحالة")}<th><span class="dash-sort" style="cursor:default">${tr("Actions", "الإجراءات")}</span></th></tr></thead><tbody>
+        ${pageRows.map(r => `<tr data-dash-member-row="${escapeHTML(r.member.id)}"><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member.name)}<small>${r.lastPaid ? `${tr("Last paid", "آخر دفع")} ${formatDate(r.lastPaid)}` : tr("No payment yet", "لا يوجد دفع بعد")}</small></span></span></td><td><bdi>${escapeHTML(r.member.phone || "-")}</bdi></td><td>${r.plan ? `${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.membership.track))}</small>` : tr("None", "لا يوجد")}</td><td>${r.membership ? formatDate(r.membership.start) : "-"}</td><td>${r.membership ? formatDate(r.membership.end) : "-"}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-edit-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Edit", "تعديل")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16l-1 4Z"/><path d="M13.5 6.5l3 3"/></svg></button><button type="button" class="table-button danger" data-action="dash-delete-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Delete", "حذف")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></span></td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="dash-pages"><span>${tr("Showing", "عرض")} ${(dash.mPage - 1) * 10 + 1}–${Math.min(total, dash.mPage * 10)} ${tr("of", "من")} ${total} ${tr("members", "عضو")}</span><span class="dash-pages-nav"><button type="button" data-action="dash-page" data-screen="members" data-page="${dash.mPage - 1}" ${dash.mPage <= 1 ? "disabled" : ""}>${tr("Prev", "السابق")}</button>${Array.from({ length: pages }, (_, i) => `<button type="button" data-action="dash-page" data-screen="members" data-page="${i + 1}" ${dash.mPage === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}<button type="button" data-action="dash-page" data-screen="members" data-page="${dash.mPage + 1}" ${dash.mPage >= pages ? "disabled" : ""}>${tr("Next", "التالي")}</button></span></div>`
+        : `<p class="dash-empty">${tr("No members match these filters.", "لا يوجد أعضاء يطابقون هذه التصفية.")}</p>`}`;
     }
-    function renderAdminPlans() {
-      const content = `<p class="section-copy">${tr("Edit the sample EGP prices shown on the public membership pages. Changes are saved in this browser.", "عدّل أسعار الجنيه المصري التوضيحية الظاهرة في صفحات الاشتراكات. تحفظ التغييرات في هذا المتصفح.")}</p><form id="plan-price-form"><div class="table-wrap" style="margin-top:25px"><table><thead><tr><th>${tr("Term", "المدة")}</th><th>${tr("All equipment / EGP", "كل الأجهزة / جنيه")}</th><th>${tr("Weights only / EGP", "الأوزان فقط / جنيه")}</th></tr></thead><tbody>${PLANS.map(plan => `<tr><td>${tr(plan.titleEn, plan.titleAr)}</td><td><input class="input-control" type="number" min="1" step="1" name="${plan.id}-all" value="${Number(data.prices[plan.id]?.all || 0)}" required></td><td><input class="input-control" type="number" min="1" step="1" name="${plan.id}-weights" value="${Number(data.prices[plan.id]?.weights || 0)}" required></td></tr>`).join("")}</tbody></table></div><div class="form-actions"><button class="btn btn-primary" type="submit">${tr("Save prices", "حفظ الأسعار")}</button><a class="text-link" href="#plans">${tr("View public plans", "عرض الاشتراكات")}</a></div></form><p class="info-note">${tr("These prices are demo data, not a live tariff or payment quote.", "هذه أسعار تجريبية وليست تعرفة فعلية أو عرض دفع.")}</p>`;
-      return adminFrame("plans", "Plans & pricing", "الاشتراكات والأسعار", "Keep the two access tracks clear and the sample prices current.", "حافظ على وضوح نوعي الدخول والأسعار التوضيحية.", content);
+
+    /* ---- SUBSCRIPTIONS ---- */
+    function renderDashSubscriptions() {
+      const plansTab = dash.subTab === "plans";
+      const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), plansTab ? `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-plan">${tr("Add plan", "إضافة اشتراك")}</button>` : `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button>`);
+      const tabs = `<div class="dash-tabs" role="tablist"><button type="button" role="tab" data-action="dash-sub-tab" data-tab="plans" aria-pressed="${plansTab}">${tr("Plans", "الباقات")}</button><button type="button" role="tab" data-action="dash-sub-tab" data-tab="subscriptions" aria-pressed="${!plansTab}">${tr("Subscriptions", "الاشتراكات")}</button></div>`;
+      if (plansTab) {
+        const cards = allPlans().map(plan => {
+          const active = new Set(data.memberships.filter(m => m.duration === plan.id && isActiveMembership(m)).map(m => m.memberId)).size;
+          const feats = currentLanguage === "ar" ? plan.featuresAr : plan.featuresEn;
+          return `<article class="dash-plan-card"><h3>${escapeHTML(planTitle(plan))}</h3><div class="dash-plan-price">${moneyNum(planAmount(plan.id, "all"))}<small>EGP</small></div><p class="dash-plan-price-alt">${tr("All equipment", "كل الأجهزة")} · ${tr("Weights only", "الأوزان فقط")} ${moneyNum(planAmount(plan.id, "weights"))} EGP</p><p class="dash-plan-meta">${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</p><ul class="dash-plan-features">${(feats || []).map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul><div class="dash-plan-foot"><span>${active} ${tr("active", "نشط")}</span><button type="button" class="dash-btn dash-btn-sm" data-action="dash-edit-plan" data-id="${escapeHTML(plan.id)}">${tr("Edit", "تعديل")}</button></div></article>`;
+        }).join("");
+        return `${head}${tabs}<div class="dash-plan-grid">${cards}</div>`;
+      }
+      let rows = data.memberships.map(m => ({ m, member: memberById(m.memberId), plan: planById(m.duration), status: derivedStatus(m) })).filter(r => {
+        if (dash.subPlan !== "all" && r.m.duration !== dash.subPlan) return false;
+        if (dash.subStatus !== "all" && r.status !== dash.subStatus) return false;
+        return true;
+      });
+      const sortVal = r => ({ member: r.member?.name.toLowerCase() || "", plan: r.plan ? planTitle(r.plan) : "", start: r.m.start, end: r.m.end, days: daysLeft(r.m), status: r.status }[dash.subSort.key] || "");
+      rows.sort((a, b) => { const v = String(sortVal(a)).localeCompare(String(sortVal(b)), currentLanguage === "ar" ? "ar" : "en"); return v * dash.subSort.dir; });
+      const sortTh = (key, en, ar) => `<th><button type="button" class="dash-sort" data-action="dash-sort" data-screen="subscriptions" data-key="${key}">${tr(en, ar)}${dash.subSort.key === key ? `<span class="dash-sort-ind">${dash.subSort.dir === 1 ? "▲" : "▼"}</span>` : ""}</button></th>`;
+      return `${head}${tabs}
+      <div class="dash-toolbar">
+        <select data-dash-state="subPlan" aria-label="${tr("Filter by plan", "تصفية حسب الاشتراك")}"><option value="all">${tr("All plans", "كل الاشتراكات")}</option>${allPlans().map(p => `<option value="${p.id}" ${dash.subPlan === p.id ? "selected" : ""}>${escapeHTML(planTitle(p))}</option>`).join("")}</select>
+        <select data-dash-state="subStatus" aria-label="${tr("Filter by status", "تصفية حسب الحالة")}"><option value="all">${tr("All statuses", "كل الحالات")}</option>${["active", "expiring", "expired", "frozen"].map(s => `<option value="${s}" ${dash.subStatus === s ? "selected" : ""}>${dashStatusLabel(s)}</option>`).join("")}</select>
+        <button type="button" class="dash-btn" data-action="dash-clear" data-screen="subscriptions">${tr("Clear", "مسح")}</button>
+      </div>
+      ${rows.length ? `<div class="table-wrap"><table><thead><tr>${sortTh("member", "Member", "العضو")}${sortTh("plan", "Plan", "الاشتراك")}${sortTh("start", "Start", "يبدأ")}${sortTh("end", "End", "ينتهي")}${sortTh("days", "Days left", "الأيام المتبقية")}${sortTh("status", "Status", "الحالة")}<th><span class="dash-sort" style="cursor:default">${tr("Action", "الإجراء")}</span></th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member?.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(r.member?.phone || "")}</small></span></span></td><td>${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.m.track))}</small></td><td>${formatDate(r.m.start)}</td><td>${formatDate(r.m.end)}</td><td>${daysLeft(r.m)}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-renew" data-id="${escapeHTML(r.m.id)}">${tr("Renew", "تجديد")}</button><button type="button" class="table-button" data-action="dash-freeze" data-id="${escapeHTML(r.m.id)}">${r.m.frozen ? tr("Resume", "استئناف") : tr("Freeze", "تجميد")}</button></span></td></tr>`).join("")}
+      </tbody></table></div><p class="dash-sub" style="margin-top:14px">${rows.length} ${tr("subscriptions shown", "اشتراك معروض")}</p>`
+        : `<p class="dash-empty">${tr("No subscriptions match these filters.", "لا توجد اشتراكات تطابق هذه التصفية.")}</p>`}`;
     }
-    function renderAdminPayments() {
-      const payments = [...data.payments].sort((a, b) => b.date.localeCompare(a.date));
-      const content = `<div class="admin-section-head"><div><h3>${tr("Payment ledger", "سجل المدفوعات")}</h3><p>${tr("Sample records only. No bank settlement is connected.", "سجلات تجريبية فقط. لا يوجد ربط بتسوية بنكية.")}</p></div><span class="status-label pending">${payments.filter(payment => payment.status === "pending").length} ${tr("pending", "معلق")}</span></div>${payments.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Reference", "المرجع")}</th><th>${tr("Member", "العضو")}</th><th>${tr("Date", "التاريخ")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Action", "الإجراء")}</th></tr></thead><tbody>${payments.map(payment => { const member = memberById(payment.memberId); return `<tr><td>${escapeHTML(payment.reference || payment.id)}</td><td>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(member?.email || "")}</small></td><td>${formatDate(payment.date)}</td><td>${escapeHTML(payment.method)}</td><td><bdi>${formatMoney(payment.amount)}</bdi></td><td><span class="status-label ${statusClass(payment.status)}">${humanStatus(payment.status)}</span></td><td>${payment.status === "pending" ? `<button class="table-button" type="button" data-action="mark-payment" data-id="${escapeHTML(payment.id)}">${tr("Confirm paid", "تأكيد الدفع")}</button>` : `<span class="fine-print">${tr("Recorded", "مسجل")}</span>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No payment records yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}<p class="info-note">${tr("Confirm a cash or wallet record only after the club has verified the payment in person. This control updates local demo data only.", "أكد النقد أو المحفظة بعد التحقق من الدفع في النادي. يحدث هذا الإجراء البيانات التجريبية المحلية فقط.")}</p>`;
-      return adminFrame("payments", "Payments", "المدفوعات", "Review demo payment records and confirm offline payments.", "راجع سجلات الدفع التجريبية وأكد المدفوعات الخارجية.", content);
+
+    /* ---- PAYMENTS ---- */
+    function renderDashPayments() {
+      const today = dateOffset(0); const thisMonth = monthKey(today);
+      const collected = data.payments.filter(p => p.status === "paid" && monthKey(p.date) === thisMonth).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const pendingTotal = data.payments.filter(p => p.status === "pending").reduce((s, p) => s + Number(p.amount || 0), 0);
+      const refunded = data.payments.filter(p => p.status === "refunded" && monthKey(p.date) === thisMonth).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const methods = [...new Set(data.payments.map(p => p.method))].filter(Boolean).sort();
+      let rows = data.payments.map(p => ({ p, member: memberById(p.memberId), plan: membershipFor(p.memberId) ? planById(membershipFor(p.memberId).duration) : null })).filter(r => {
+        if (dash.payMethod !== "all" && r.p.method !== dash.payMethod) return false;
+        if (dash.payStatus !== "all" && r.p.status !== dash.payStatus) return false;
+        return true;
+      });
+      const sortVal = r => ({ date: r.p.date, member: r.member?.name.toLowerCase() || "", amount: Number(r.p.amount || 0), method: r.p.method, status: r.p.status }[dash.paySort.key]);
+      rows.sort((a, b) => { const va = sortVal(a), vb = sortVal(b); const v = typeof va === "number" ? va - vb : String(va).localeCompare(String(vb)); return v * dash.paySort.dir; });
+      const sortTh = (key, en, ar) => `<th><button type="button" class="dash-sort" data-action="dash-sort" data-screen="payments" data-key="${key}">${tr(en, ar)}${dash.paySort.key === key ? `<span class="dash-sort-ind">${dash.paySort.dir === 1 ? "▲" : "▼"}</span>` : ""}</button></th>`;
+      const tile = (icon, num, labelEn, labelAr, noteEn, noteAr) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span></div><strong class="dash-kpi-num">${moneyNum(num)}<small>EGP</small></strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
+      return `${dashHead("Money", "المدفوعات", "Payments", "المدفوعات", `${data.payments.length} ${tr("payments recorded", "دفعة مسجلة")} · ${tr("currency EGP", "العملة جنيه")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-payment">${tr("Add payment", "إضافة دفعة")}</button>`)}
+      <div class="dash-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        ${tile("payments", collected, "Collected this month", "تم تحصيله هذا الشهر", "December to date", "ديسمبر حتى الآن")}
+        ${tile("subscriptions", pendingTotal, "Pending", "معلق", "waiting to be collected", "بانتظار التحصيل")}
+        ${tile("checkins", refunded, "Refunded this month", "مسترد هذا الشهر", "returned to members", "أعيد إلى الأعضاء")}
+      </div>
+      <div class="dash-toolbar" style="margin-top:20px">
+        <select data-dash-state="payMethod" aria-label="${tr("Filter by method", "تصفية حسب الطريقة")}"><option value="all">${tr("All methods", "كل الطرق")}</option>${methods.map(m => `<option ${dash.payMethod === m ? "selected" : ""}>${escapeHTML(m)}</option>`).join("")}</select>
+        <select data-dash-state="payStatus" aria-label="${tr("Filter by status", "تصفية حسب الحالة")}"><option value="all">${tr("All statuses", "كل الحالات")}</option>${["paid", "pending", "refunded", "failed"].map(s => `<option value="${s}" ${dash.payStatus === s ? "selected" : ""}>${dashStatusLabel(s)}</option>`).join("")}</select>
+        <button type="button" class="dash-btn" data-action="dash-clear" data-screen="payments">${tr("Clear", "مسح")}</button>
+      </div>
+      ${rows.length ? `<div class="table-wrap"><table><thead><tr>${sortTh("date", "Date", "التاريخ")}${sortTh("member", "Member", "العضو")}${sortTh("amount", "Amount", "المبلغ")}${sortTh("method", "Method", "الطريقة")}${sortTh("status", "Status", "الحالة")}<th>${tr("Ref", "المرجع")}</th><th><span class="dash-sort" style="cursor:default">${tr("Action", "الإجراء")}</span></th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td>${formatDate(r.p.date)}</td><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member?.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member?.name || tr("Removed member", "عضو محذوف"))}<small>${r.plan ? escapeHTML(planTitle(r.plan)) : ""}</small></span></span></td><td><bdi>${moneyNum(r.p.amount)}</bdi></td><td>${escapeHTML(r.p.method)}</td><td>${dashChip(r.p.status)}</td><td>${escapeHTML(r.p.reference || r.p.id)}</td><td>${r.p.status === "pending" ? `<button type="button" class="table-button" data-action="dash-mark-paid" data-id="${escapeHTML(r.p.id)}">${tr("Mark paid", "تأكيد الدفع")}</button>` : r.p.status === "paid" ? `<button type="button" class="table-button danger" data-action="dash-refund-payment" data-id="${escapeHTML(r.p.id)}">${tr("Refund", "استرداد")}</button>` : `<span class="dash-kpi-note">—</span>`}</td></tr>`).join("")}
+      </tbody></table></div><p class="dash-sub" style="margin-top:14px">${tr("Showing", "عرض")} ${rows.length} ${tr("of", "من")} ${data.payments.length} ${tr("payments", "دفعة")}</p>`
+        : `<p class="dash-empty">${tr("No payments match these filters.", "لا توجد مدفوعات تطابق هذه التصفية.")}</p>`}`;
     }
-    function renderAdminDiscounts() {
-      const discounts = [...data.discounts].sort((a, b) => a.code.localeCompare(b.code));
-      const content = `<form class="admin-form" id="discount-form"><h3>${tr("Create a discount", "إنشاء خصم")}</h3><div class="field-grid"><div class="field"><label for="discount-new-code">${tr("Code", "الكود")}</label><input id="discount-new-code" name="code" maxlength="18" pattern="[A-Za-z0-9_-]+" required></div><div class="field"><label for="discount-percent">${tr("Percent off", "نسبة الخصم")}</label><input id="discount-percent" name="percent" type="number" min="1" max="90" required></div></div><div class="field"><label for="discount-expiry">${tr("Expiry date", "تاريخ الانتهاء")}</label><input id="discount-expiry" name="expires" type="date" min="${dateOffset(0)}" required></div><button class="btn btn-primary btn-small" type="submit">${tr("Save discount", "حفظ الخصم")}</button></form><div class="admin-section"><div class="admin-section-head"><h3>${tr("Discount codes", "أكواد الخصم")}</h3><p>${discounts.length} ${tr("codes", "كوداً")}</p></div>${discounts.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Code", "الكود")}</th><th>${tr("Discount", "الخصم")}</th><th>${tr("Expires", "ينتهي")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${discounts.map(discount => `<tr><td><strong>${escapeHTML(discount.code)}</strong></td><td>${Number(discount.percent)}%</td><td>${formatDate(discount.expires)}</td><td><span class="status-label ${discount.active && discount.expires >= dateOffset(0) ? "" : "expired"}">${discount.active && discount.expires >= dateOffset(0) ? tr("Active", "نشط") : tr("Inactive", "غير نشط")}</span></td><td><div class="table-actions"><button class="table-button" type="button" data-action="toggle-discount" data-id="${escapeHTML(discount.id)}">${discount.active ? tr("Pause", "إيقاف") : tr("Activate", "تفعيل")}</button><button class="table-button danger" type="button" data-action="delete-discount" data-id="${escapeHTML(discount.id)}">${tr("Delete", "حذف")}</button></div></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No discount codes created.", "لم يتم إنشاء أكواد خصم.")}</p>`}</div><p class="info-note">${tr("Discounts apply to the first payment in this local demo. There is no coupon service or fraud check.", "تطبق الخصومات على الدفعة الأولى في هذه النسخة المحلية. لا توجد خدمة كوبونات أو مراجعة احتيال.")}</p>`;
-      return adminFrame("discounts", "Discounts", "الخصومات", "Create, pause and remove simple demo promo codes.", "أنشئ أكواد الخصم التجريبية أو أوقفها أو احذفها.", content);
+
+    /* ---- CHECK-INS ---- */
+    function renderDashCheckins() {
+      const today = dateOffset(0);
+      const needle = dash.ciSearch.trim().toLowerCase();
+      const needleDigits = digitsOnly(dash.ciSearch);
+      const matches = needle ? data.members.filter(m => { const hay = `${m.name} ${m.email} ${m.phone}`.toLowerCase(); return hay.includes(needle) || (needleDigits && digitsOnly(m.phone).includes(needleDigits)); }).slice(0, 8) : [];
+      const picked = dash.ciPick ? memberById(dash.ciPick) : null;
+      const alreadyToday = picked ? data.attendance.some(a => a.memberId === picked.id && a.date === today) : false;
+      const todayList = [...data.attendance].filter(a => a.date === today).sort((a, b) => b.time.localeCompare(a.time));
+      const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(toISO(d)); }
+      const series = days.map(iso => ({ label: formatDate(iso), short: String(Number(iso.slice(8, 10))), value: data.attendance.filter(a => a.date === iso).length }));
+      return `${dashHead("Front desk", "الاستقبال", "Check-ins", "الحضور", tr("Record attendance as members walk in.", "سجل حضور الأعضاء عند دخولهم."), `<button type="button" class="dash-btn" data-action="export-attendance">${tr("Download CSV", "تنزيل CSV")}</button>`)}
+      <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Check in a member", "تسجيل حضور عضو")}</h3><p>${tr("Search, pick, record", "ابحث ثم اختر ثم سجل")}</p></div>
+        <input id="dash-ci-search" type="search" placeholder="${tr("Search by name or phone", "ابحث بالاسم أو الهاتف")}" value="${escapeHTML(dash.ciSearch)}" autocomplete="off" style="min-height:56px;font-size:15px">
+        ${needle && !matches.length ? `<p class="dash-empty">${tr("No member matches that search.", "لا يوجد عضو يطابق هذا البحث.")}</p>` : ""}
+        ${matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-ci-pick" data-id="${escapeHTML(m.id)}"><span class="dash-ava">${initials(m.name)}</span><span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("")}
+        ${picked ? `<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--panel-raised)"><span class="dash-ava lg">${initials(picked.name)}</span><div style="flex:1"><strong style="font-size:16px">${escapeHTML(picked.name)}</strong><span style="display:block;color:var(--muted);font-size:12px">${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span></div><button type="button" class="dash-btn dash-btn-primary" data-action="dash-ci-now" data-id="${escapeHTML(picked.id)}" ${alreadyToday ? "disabled" : ""}>${alreadyToday ? tr("Already checked in today", "تم تسجيل حضوره اليوم") : tr("Record check-in now", "سجل الحضور الآن")}</button></div>` : ""}
+      </section>
+      <div class="dash-grid-2" style="margin-top:20px">
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Today's check-ins", "حضور اليوم")}</h3><p>${todayList.length} ${tr("so far", "حتى الآن")}</p></div>${todayList.length ? `<ul class="dash-list">${todayList.map(a => { const m = memberById(a.memberId); return `<li><span class="dash-ava">${initials(m?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${escapeHTML(m?.email || "")}</span></div><span class="dash-list-amount" style="font-size:16px">${escapeHTML(a.time)}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No check-ins recorded yet today.", "لم يتم تسجيل أي حضور اليوم بعد.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Check-ins per day", "الحضور اليومي")}</h3><p>${tr("Last 14 days", "آخر 14 يوماً")}</p></div>${dashBarChart(series, tr("Check-ins per day, last 14 days", "الحضور اليومي خلال آخر 14 يوماً"))}</section>
+      </div>`;
     }
-    function renderAdminCoaches() {
-      const content = `<div class="table-wrap"><table><thead><tr><th>${tr("Coach", "المدرب")}</th><th>${tr("Specialty", "التخصص")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Actions", "الإجراءات")}</th></tr></thead><tbody>${data.coaches.map(coach => `<tr><td>${escapeHTML(coach.name)}</td><td>${tr(escapeHTML(coach.roleEn || "Coach"), escapeHTML(coach.roleAr || coach.roleEn || "مدرب"))}</td><td><span class="status-label">${tr("Listed", "معروض")}</span></td><td>${String(coach.id).startsWith("custom-") ? `<button class="table-button danger" type="button" data-action="remove-coach" data-id="${escapeHTML(coach.id)}">${tr("Remove", "إزالة")}</button>` : `<span class="fine-print">${tr("Core team", "الفريق الأساسي")}</span>`}</td></tr>`).join("")}</tbody></table></div><form class="admin-form" id="coach-form"><h3>${tr("Add a coach", "إضافة مدرب")}</h3><div class="field-grid"><div class="field"><label for="coach-name">${tr("Name", "الاسم")}</label><input id="coach-name" name="name" required></div><div class="field"><label for="coach-role">${tr("Specialty", "التخصص")}</label><input id="coach-role" name="role" required></div></div><div class="field"><label for="coach-bio">${tr("Short introduction", "نبذة قصيرة")}</label><textarea id="coach-bio" name="bio" minlength="15" required></textarea></div><button class="btn btn-primary btn-small" type="submit">${tr("Add to coaches page", "أضف إلى صفحة المدربين")}</button><p class="fine-print">${tr("New coach copy is displayed in English. Add a translated description before a bilingual public launch.", "تظهر نبذة المدرب الجديد بالإنجليزية. أضف ترجمة قبل النشر للجمهور باللغتين.")}</p></form>`;
-      return adminFrame("coaches", "Coaches", "المدربون", "Manage the people shown on the public coaching page.", "أدر بيانات الفريق الظاهرة في صفحة المدربين.", content);
+
+    /* ---- CLASSES ---- */
+    function renderDashClasses() {
+      const classes = allClasses();
+      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const times = [...new Set(classes.map(c => c.time))].sort();
+      const today = dateOffset(0);
+      return `${dashHead("Weekly training", "التدريب الأسبوعي", "Classes", "الحصص", `${classes.length} ${tr("classes on the weekly schedule", "حصة في الجدول الأسبوعي")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-class">${tr("Add class", "إضافة حصة")}</button>`)}
+      <div class="dash-class-grid"><div class="dash-class-head"></div>${dayNamesEn.map((d, i) => `<div class="dash-class-head">${tr(d, dayNamesAr[i])}</div>`).join("")}${times.map((t, ti) => `<div class="dash-class-time">${t}</div>${dayNamesEn.map((_, d) => { const dayClasses = classes.filter(c => c.day === d && c.time === t); return `<div>${dayClasses.map(c => { const coach = coachById(c.coach); const booked = data.bookings.filter(b => b.classId === c.id && b.status === "booked" && b.date >= today).length; const cap = Number(c.capacity || 20); return `<div class="dash-class-card"><strong>${escapeHTML(tr(c.titleEn, c.titleAr))}</strong><span>${escapeHTML(coach?.name || tr("Power Gym coach", "مدرب باور جيم"))} · ${c.duration} ${tr("min", "دقيقة")}</span><span>${booked} / ${cap} ${tr("booked", "محجوز")}</span><span class="dash-class-actions"><button type="button" data-action="dash-open-class" data-id="${escapeHTML(c.id)}">${tr("Edit", "تعديل")}</button></span></div>`; }).join("") || `<span style="color:var(--quiet);font-size:11px">—</span>`}</div>`; }).join("")}`).join("")}</div>
+      <p class="dash-note">${tr("Classes edited here appear on the public schedule immediately. Booked counts count upcoming bookings.", "تظهر الحصص المعدلة هنا في الجدول العام فوراً. عدد المحجوزين يحسب الحجوزات القادمة.")}</p>`;
     }
-    function renderAdminMessages() {
-      const messages = [...data.messages].sort((a, b) => b.created.localeCompare(a.created));
-      const content = `<div class="admin-section-head"><div><h3>${tr("Contact inbox", "رسائل التواصل")}</h3><p>${tr("Messages saved by the contact form in this browser.", "الرسائل التي حفظها نموذج التواصل في هذا المتصفح.")}</p></div><p>${messages.length} ${tr("messages", "رسالة")}</p></div>${messages.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("From", "من")}</th><th>${tr("Subject", "الموضوع")}</th><th>${tr("Message", "الرسالة")}</th><th>${tr("Received", "تاريخ الاستلام")}</th><th>${tr("Action", "الإجراء")}</th></tr></thead><tbody>${messages.map(message => `<tr><td>${escapeHTML(message.name)}<small>${escapeHTML(message.email)}</small></td><td>${escapeHTML(message.subject)}</td><td style="min-width:230px;white-space:normal">${escapeHTML(message.message)}</td><td>${formatDate(message.created)}</td><td><button class="table-button danger" type="button" data-action="delete-message" data-id="${escapeHTML(message.id)}">${tr("Delete", "حذف")}</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("Your inbox is clear. Contact-form messages submitted in this browser will appear here.", "صندوق الرسائل فارغ. ستظهر هنا الرسائل التي ترسل من هذا المتصفح.")}</p>`}<p class="info-note">${tr("This inbox is not shared across devices and does not send a reply. Connect a secure form service before launch.", "لا تتم مشاركة هذا الصندوق بين الأجهزة ولا يرسل رداً. اربط خدمة نماذج آمنة قبل النشر.")}</p>`;
-      return adminFrame("messages", "Messages", "الرسائل", "Review contact requests saved in the local demo.", "راجع طلبات التواصل المحفوظة في النسخة المحلية.", content);
+
+    /* ---- TRAINERS ---- */
+    function renderDashTrainers() {
+      const today = dateOffset(0);
+      const cards = data.coaches.map(coach => {
+        const coachClasses = allClasses().filter(c => c.coach === coach.id);
+        const classIds = new Set(coachClasses.map(c => c.id));
+        const assigned = new Set(data.bookings.filter(b => classIds.has(b.classId) && b.status === "booked").map(b => b.memberId)).size;
+        return `<article class="dash-trainer-card"><span class="dash-ava lg">${initials(coach.name)}</span><h3>${escapeHTML(coach.name)}</h3><p class="dash-trainer-role">${escapeHTML(tr(coach.roleEn || "Coach", coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${escapeHTML(tr(coach.bioEn || "", coach.bioAr || coach.bioEn || ""))}</p><div class="dash-trainer-stats"><div><strong>${assigned}</strong><span>${tr("Assigned members", "الأعضاء المعينون")}</span></div><div><strong>${coachClasses.length}</strong><span>${tr("Classes", "الحصص")}</span></div></div><div style="margin-top:16px"><button type="button" class="dash-btn dash-btn-sm" data-action="dash-open-trainer" data-id="${escapeHTML(coach.id)}">${tr("Edit", "تعديل")}</button></div></article>`;
+      }).join("");
+      return `${dashHead("The coaching team", "فريق التدريب", "Trainers", "المدربون", `${data.coaches.length} ${tr("coaches on the team", "مدرب في الفريق")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-trainer">${tr("Add trainer", "إضافة مدرب")}</button>`)}
+      <div class="dash-trainer-grid">${cards}</div>`;
     }
-    function renderAdminSettings() {
-      const settings = data.settings;
-      const content = `<form class="admin-form" id="settings-form"><h3>${tr("Club details", "تفاصيل النادي")}</h3><div class="field"><label for="setting-location">${tr("Location shown on site", "الموقع المعروض على الموقع")}</label><input id="setting-location" name="location" value="${escapeHTML(settings.location)}" required></div><div class="field"><label for="setting-weekdays">${tr("Sunday to Thursday", "من الأحد إلى الخميس")}</label><input id="setting-weekdays" name="sundayThursday" value="${escapeHTML(settings.sundayThursday)}" required></div><div class="field-grid"><div class="field"><label for="setting-friday">${tr("Friday", "الجمعة")}</label><input id="setting-friday" name="friday" value="${escapeHTML(settings.friday)}" required></div><div class="field"><label for="setting-saturday">${tr("Saturday", "السبت")}</label><input id="setting-saturday" name="saturday" value="${escapeHTML(settings.saturday)}" required></div></div><button class="btn btn-primary btn-small" type="submit">${tr("Save club details", "حفظ تفاصيل النادي")}</button></form><div class="settings-reset"><h3>${tr("Demo data", "البيانات التجريبية")}</h3><p>${tr("Resetting removes changes saved in this browser and restores the sample members, payments, prices, attendance and discount codes.", "تؤدي إعادة الضبط إلى إزالة التغييرات المحفوظة في هذا المتصفح واستعادة الأعضاء والمدفوعات والأسعار والحضور وأكواد الخصم التجريبية.")}</p><button class="btn btn-outline" type="button" data-action="reset-demo">${tr("Reset demo data", "إعادة ضبط البيانات التجريبية")}</button></div><p class="info-note">${tr("A static site has no shared database. Each browser has its own local demo data. Staff authentication and records must move to a secure backend before real-world use.", "لا يملك الموقع الثابت قاعدة بيانات مشتركة. لكل متصفح بياناته التجريبية. يجب نقل دخول الموظفين والسجلات إلى خادم آمن قبل الاستخدام الفعلي.")}</p>`;
-      return adminFrame("settings", "Settings", "الإعدادات", "Update public location details or reset the browser demo.", "حدّث بيانات الموقع أو أعد ضبط النسخة التجريبية.", content);
+
+    /* ---- SETTINGS ---- */
+    function renderDashSettings() {
+      const s = data.settings;
+      return `${dashHead("Club", "النادي", "Settings", "الإعدادات", tr("Location, hours and demo data.", "الموقع والمواعيد والبيانات التجريبية."), "")}
+      <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Club details", "تفاصيل النادي")}</h3></div>
+        <form id="dash-settings-form">
+          <div class="dash-field"><label for="dash-set-location">${tr("Location shown on site", "الموقع المعروض على الموقع")}</label><input id="dash-set-location" name="location" value="${escapeHTML(s.location)}" required><p class="dash-field-error" data-err="location"></p></div>
+          <div class="dash-field"><label for="dash-set-weekdays">${tr("Sunday to Thursday", "من الأحد إلى الخميس")}</label><input id="dash-set-weekdays" name="sundayThursday" value="${escapeHTML(s.sundayThursday)}" required><p class="dash-field-error" data-err="sundayThursday"></p></div>
+          <div class="dash-field-grid">
+            <div class="dash-field"><label for="dash-set-friday">${tr("Friday", "الجمعة")}</label><input id="dash-set-friday" name="friday" value="${escapeHTML(s.friday)}" required><p class="dash-field-error" data-err="friday"></p></div>
+            <div class="dash-field"><label for="dash-set-saturday">${tr("Saturday", "السبت")}</label><input id="dash-set-saturday" name="saturday" value="${escapeHTML(s.saturday)}" required><p class="dash-field-error" data-err="saturday"></p></div>
+          </div>
+          <div class="dash-field"><label>${tr("Currency", "العملة")}</label><input value="EGP — ${tr("Egyptian pound (fixed)", "الجنيه المصري (ثابتة)")}" disabled><p class="dash-field-error"></p></div>
+          <div class="dash-modal-actions" style="justify-content:flex-start"><button class="dash-btn dash-btn-primary" type="submit">${tr("Save club details", "حفظ تفاصيل النادي")}</button></div>
+        </form>
+      </section>
+      <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Contact messages", "رسائل التواصل")}</h3><p>${data.messages.length} ${tr("messages", "رسالة")}</p></div>
+        ${data.messages.length ? data.messages.map(msg => `<div class="dash-msg"><strong>${escapeHTML(msg.name)}</strong><small>${escapeHTML(msg.email)} · ${formatDate(msg.created)} · ${escapeHTML(msg.subject)}</small><p>${escapeHTML(msg.message)}</p><button type="button" class="dash-btn dash-btn-sm dash-btn-danger" data-action="dash-delete-message" data-id="${escapeHTML(msg.id)}">${tr("Delete", "حذف")}</button></div>`).join("") : `<p class="dash-empty">${tr("Your inbox is clear. Contact-form messages submitted in this browser will appear here.", "صندوق الرسائل فارغ. ستظهر هنا الرسائل التي ترسل من هذا المتصفح.")}</p>`}
+      </section>
+      <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Demo data", "البيانات التجريبية")}</h3></div>
+        <p style="margin:0 0 16px;color:var(--muted);font-size:12px">${tr("Resetting removes changes saved in this browser and restores the sample members, payments, prices, attendance and discount codes.", "تؤدي إعادة الضبط إلى إزالة التغييرات المحفوظة في هذا المتصفح واستعادة الأعضاء والمدفوعات والأسعار والحضور وأكواد الخصم التجريبية.")}</p>
+        <button type="button" class="dash-btn dash-btn-danger" data-action="dash-reset-demo">${tr("Reset demo data", "إعادة ضبط البيانات التجريبية")}</button>
+        <p class="dash-note">${tr("Demo data is stored in this browser only, under the localStorage key powergym-static-demo-v1. It does not sync to a server or another device.", "تحفظ البيانات التجريبية في هذا المتصفح فقط، تحت مفتاح التخزين المحلي powergym-static-demo-v1. ولا تتزامن مع خادم أو جهاز آخر.")}</p>
+      </section>`;
+    }
+
+    /* ---- modal + form helpers ---- */
+    function openDashModal(html, wide) {
+      const root = document.getElementById("dash-modal-root");
+      if (!root) return;
+      root.innerHTML = `<div class="dash-modal" data-action="dash-close-modal"><div class="dash-modal-card${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div></div>`;
+      document.body.classList.add("modal-open");
+      const first = root.querySelector("input, select, textarea, button");
+      if (first) first.focus();
+    }
+    function closeDashModal() {
+      const root = document.getElementById("dash-modal-root");
+      if (root) root.innerHTML = "";
+      document.body.classList.remove("modal-open");
+      dashPendingConfirm = null;
+    }
+    function dashConfirm(titleEn, titleAr, bodyEn, bodyAr, confirmEn, confirmAr, fn) {
+      dashPendingConfirm = fn;
+      openDashModal(`<h2>${tr(titleEn, titleAr)}</h2><p>${tr(bodyEn, bodyAr)}</p><div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button type="button" class="dash-btn dash-btn-danger" data-action="dash-confirm-yes">${tr(confirmEn, confirmAr)}</button></div>`);
+    }
+    function dashSetError(form, field, message) {
+      const input = form.querySelector(`[name="${field}"]`);
+      const err = form.querySelector(`[data-err="${field}"]`);
+      if (input) input.setAttribute("aria-invalid", message ? "true" : "false");
+      if (err) err.textContent = message || "";
+      return !message;
+    }
+    function dashField(form, id, labelEn, labelAr, inner, errName) {
+      return `<div class="dash-field"><label for="${id}">${tr(labelEn, labelAr)}</label>${inner}<p class="dash-field-error" data-err="${errName || id}"></p></div>`;
+    }
+    function planOptions(selected) {
+      return allPlans().map(p => `<option value="${p.id}" ${p.id === selected ? "selected" : ""}>${escapeHTML(planTitle(p))}</option>`).join("");
+    }
+
+    /* ---- member add / edit / panel ---- */
+    function openMemberModal(memberId) {
+      const member = memberId ? memberById(memberId) : null;
+      const membership = member ? membershipFor(member.id) : null;
+      const planId = membership?.duration || "monthly";
+      const track = membership?.track || "all";
+      const start = membership?.start || dateOffset(0);
+      openDashModal(`<h2>${member ? tr("Edit member", "تعديل عضو") : tr("Add member", "إضافة عضو")}</h2><p>${member ? tr("Update the member and their current membership.", "حدّث بيانات العضو واشتراكه الحالي.") : tr("A membership and a pending payment are created with the member.", "يتم إنشاء اشتراك ودفعة معلقة مع العضو.")}</p>
+      <form id="dash-member-form" data-id="${member ? escapeHTML(member.id) : ""}">
+        ${dashField(null, "dash-m-name", "Full name", "الاسم بالكامل", `<input id="dash-m-name" name="name" value="${escapeHTML(member?.name || "")}" autocomplete="name">`, "name")}
+        ${dashField(null, "dash-m-phone", "Mobile number", "رقم الهاتف", `<input id="dash-m-phone" name="phone" type="tel" value="${escapeHTML(member?.phone || "")}" placeholder="01XXXXXXXXX" autocomplete="tel">`, "phone")}
+        ${dashField(null, "dash-m-email", "Email address", "البريد الإلكتروني", `<input id="dash-m-email" name="email" type="email" value="${escapeHTML(member?.email || "")}" autocomplete="email">`, "email")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-m-plan", "Plan", "الاشتراك", `<select id="dash-m-plan" name="plan">${planOptions(planId)}</select>`, "plan")}
+          ${dashField(null, "dash-m-track", "Access track", "نوع الدخول", `<select id="dash-m-track" name="track"><option value="all" ${track === "all" ? "selected" : ""}>${tr("All equipment", "كل الأجهزة")}</option><option value="weights" ${track === "weights" ? "selected" : ""}>${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
+        </div>
+        ${dashField(null, "dash-m-start", "Start date", "تاريخ البدء", `<input id="dash-m-start" name="start" type="date" value="${escapeHTML(start)}">`, "start")}
+        <p class="dash-note">${tr("New members get the temporary demo password power2026. Share it securely and ask the member to change it in a real system.", "يحصل الأعضاء الجدد على كلمة المرور التجريبية المؤقتة power2026. شاركها بأمان واطلب من العضو تغييرها في النظام الفعلي.")}</p>
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${member ? tr("Save changes", "حفظ التغييرات") : tr("Add member", "إضافة عضو")}</button></div>
+      </form>`);
+    }
+    function saveMemberForm(form) {
+      const id = form.dataset.id || "";
+      const values = new FormData(form);
+      const name = String(values.get("name") || "").trim();
+      const phoneRaw = String(values.get("phone") || "").trim();
+      const phone = digitsOnly(phoneRaw);
+      const email = String(values.get("email") || "").trim().toLowerCase();
+      const planId = String(values.get("plan") || "monthly");
+      const track = String(values.get("track") || "all") === "weights" ? "weights" : "all";
+      const start = String(values.get("start") || "");
+      let ok = true;
+      ok = dashSetError(form, "name", !name ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "phone", !phoneRaw ? tr("Phone is required.", "رقم الهاتف مطلوب.") : phone.length !== 11 ? tr("Phone must be exactly 11 digits.", "يجب أن يتكون رقم الهاتف من 11 رقماً بالظبط.") : "") && ok;
+      ok = dashSetError(form, "email", !email ? tr("Email is required.", "البريد الإلكتروني مطلوب.") : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? tr("Enter a valid email address.", "أدخل بريداً إلكترونياً صحيحاً.") : data.members.some(m => m.email.toLowerCase() === email && m.id !== id) ? tr("A member already uses this email.", "يوجد عضو يستخدم هذا البريد بالفعل.") : "") && ok;
+      const plan = planById(planId);
+      const end = start ? addMonths(start, plan.months) : "";
+      ok = dashSetError(form, "start", !start ? tr("Start date is required.", "تاريخ البدء مطلوب.") : end <= start ? tr("End date must be after the start date.", "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.") : "") && ok;
+      if (!ok) return;
+      const amount = planAmount(planId, track);
+      if (!id) {
+        const member = { id: makeId("m"), name, email, phone, passHash: hashPass("power2026"), joined: dateOffset(0) };
+        data.members.push(member);
+        const membershipId = makeId("sub");
+        data.memberships.push({ id: membershipId, memberId: member.id, duration: planId, track, start, end, status: "pending", amount, created: start });
+        data.payments.push({ id: makeId("pay"), memberId: member.id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "" });
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(`${tr("Member added. Temporary password:", "تمت إضافة العضو. كلمة المرور المؤقتة:")} power2026`);
+      } else {
+        const member = memberById(id);
+        if (!member) return;
+        member.name = name; member.email = email; member.phone = phone;
+        const membership = membershipFor(id);
+        if (membership) { membership.duration = planId; membership.track = track; membership.start = start; membership.end = end; membership.amount = amount; }
+        else { const membershipId = makeId("sub"); data.memberships.push({ id: membershipId, memberId: id, duration: planId, track, start, end, status: "pending", amount, created: start }); data.payments.push({ id: makeId("pay"), memberId: id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "" }); }
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Member updated.", "تم تحديث بيانات العضو."));
+      }
+    }
+    function openMemberPanel(memberId) {
+      const member = memberById(memberId);
+      if (!member) return;
+      const membership = membershipFor(memberId);
+      const plan = membership ? planById(membership.duration) : null;
+      const payments = data.payments.filter(p => p.memberId === memberId).sort((a, b) => b.date.localeCompare(a.date));
+      const checkins = data.attendance.filter(a => a.memberId === memberId);
+      const lastCheckin = [...checkins].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))[0];
+      openDashModal(`<div class="dash-member-head"><span class="dash-ava lg">${initials(member.name)}</span><div><strong>${escapeHTML(member.name)}</strong><span>${escapeHTML(member.email)} · ${escapeHTML(member.phone || "")}</span></div></div>
+      <div class="dash-detail-grid">
+        <div><span>${tr("Joined", "انضم")}</span><strong>${formatDate(member.joined)}</strong></div>
+        <div><span>${tr("Check-ins", "مرات الحضور")}</span><strong>${checkins.length}${lastCheckin ? ` · ${tr("last", "آخرها")} ${formatDate(lastCheckin.date)} ${escapeHTML(lastCheckin.time)}` : ""}</strong></div>
+        ${membership ? `<div><span>${tr("Membership", "الاشتراك")}</span><strong>${escapeHTML(planTitle(plan))} / ${escapeHTML(trackLabel(membership.track))}</strong></div>
+        <div><span>${tr("Status", "الحالة")}</span><strong>${dashChip(derivedStatus(membership))}</strong></div>
+        <div><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div>
+        <div><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)} · ${daysLeft(membership)} ${tr("days left", "يوم متبق")}</strong></div>
+        <div><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div>` : `<div><span>${tr("Membership", "الاشتراك")}</span><strong>${tr("None", "لا يوجد")}</strong></div>`}
+      </div>
+      <h3 class="dash-section-title">${tr("Payment history", "سجل المدفوعات")}</h3>
+      ${payments.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Date", "التاريخ")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Ref", "المرجع")}</th></tr></thead><tbody>${payments.map(p => `<tr><td>${formatDate(p.date)}</td><td><bdi>${formatMoney(p.amount)}</bdi></td><td>${escapeHTML(p.method)}</td><td>${dashChip(p.status)}</td><td>${escapeHTML(p.reference || p.id)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="dash-empty">${tr("No payments for this member yet.", "لا توجد مدفوعات لهذا العضو بعد.")}</p>`}
+      <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-reset-member-pass" data-id="${escapeHTML(member.id)}">${tr("Reset password", "إعادة كلمة المرور")}</button><button type="button" class="dash-btn" data-action="dash-edit-member" data-id="${escapeHTML(member.id)}">${tr("Edit", "تعديل")}</button><button type="button" class="dash-btn dash-btn-primary" data-action="dash-close-modal">${tr("Close", "إغلاق")}</button></div>`, true);
+    }
+    function deleteMember(id) {
+      const member = memberById(id);
+      if (!member) return;
+      dashConfirm("Delete member?", "حذف العضو؟", `This removes ${member.name}, their memberships, payments, bookings and attendance. This cannot be undone.`, `سيؤدي هذا إلى حذف ${member.name} واشتراكاته ومدفوعاته وحجوزاته وحضوره. لا يمكن التراجع عن ذلك.`, "Delete member", "حذف العضو", () => {
+        data.members = data.members.filter(m => m.id !== id);
+        data.memberships = data.memberships.filter(m => m.memberId !== id);
+        data.payments = data.payments.filter(p => p.memberId !== id);
+        data.bookings = data.bookings.filter(b => b.memberId !== id);
+        data.attendance = data.attendance.filter(a => a.memberId !== id);
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Member deleted.", "تم حذف العضو."));
+      });
+    }
+
+    /* ---- plans ---- */
+    function openPlanModal(planId) {
+      const plan = planId ? allPlans().find(p => p.id === planId) : null;
+      const prices = plan ? data.prices[plan.id] || { all: 0, weights: 0 } : { all: 0, weights: 0 };
+      openDashModal(`<h2>${plan ? tr("Edit plan", "تعديل الاشتراك") : tr("Add plan", "إضافة اشتراك")}</h2><p>${tr("Prices saved here appear on the public plans page immediately.", "الأسعار المحفوظة هنا تظهر في صفحة الاشتراكات العامة فوراً.")}</p>
+      <form id="dash-plan-form" data-id="${plan ? escapeHTML(plan.id) : ""}">
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-p-title-en", "Name (English)", "الاسم (إنجليزي)", `<input id="dash-p-title-en" name="titleEn" value="${escapeHTML(plan?.titleEn || "")}">`, "titleEn")}
+          ${dashField(null, "dash-p-title-ar", "Name (Arabic)", "الاسم (عربي)", `<input id="dash-p-title-ar" name="titleAr" value="${escapeHTML(plan?.titleAr || "")}">`, "titleAr")}
+        </div>
+        ${dashField(null, "dash-p-months", "Duration (months)", "المدة (بالأشهر)", `<input id="dash-p-months" name="months" type="number" min="1" step="1" value="${plan?.months || 1}">`, "months")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-p-all", "Price — All equipment (EGP)", "السعر — كل الأجهزة (جنيه)", `<input id="dash-p-all" name="priceAll" type="number" min="1" step="1" value="${Number(prices.all || 0)}">`, "priceAll")}
+          ${dashField(null, "dash-p-weights", "Price — Weights only (EGP)", "السعر — الأوزان فقط (جنيه)", `<input id="dash-p-weights" name="priceWeights" type="number" min="1" step="1" value="${Number(prices.weights || 0)}">`, "priceWeights")}
+        </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-p-best-en", "Highlight (English)", "السطر المميز (إنجليزي)", `<input id="dash-p-best-en" name="bestEn" value="${escapeHTML(plan?.bestEn || "")}">`, "bestEn")}
+          ${dashField(null, "dash-p-best-ar", "Highlight (Arabic)", "السطر المميز (عربي)", `<input id="dash-p-best-ar" name="bestAr" value="${escapeHTML(plan?.bestAr || "")}">`, "bestAr")}
+        </div>
+        ${dashField(null, "dash-p-feat-en", "Features (English, one per line)", "المميزات (إنجليزي، كل ميزة في سطر)", `<textarea id="dash-p-feat-en" name="featuresEn">${escapeHTML((plan?.featuresEn || []).join("\n"))}</textarea>`, "featuresEn")}
+        ${dashField(null, "dash-p-feat-ar", "Features (Arabic, one per line)", "المميزات (عربي، كل ميزة في سطر)", `<textarea id="dash-p-feat-ar" name="featuresAr">${escapeHTML((plan?.featuresAr || []).join("\n"))}</textarea>`, "featuresAr")}
+        <div class="dash-modal-actions">${plan ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-plan" data-id="${escapeHTML(plan.id)}" style="margin-inline-end:auto">${tr("Delete plan", "حذف الاشتراك")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save plan", "حفظ الاشتراك")}</button></div>
+      </form>`);
+    }
+    function savePlanForm(form) {
+      const id = form.dataset.id || "";
+      const values = new FormData(form);
+      const titleEn = String(values.get("titleEn") || "").trim();
+      const titleAr = String(values.get("titleAr") || "").trim() || titleEn;
+      const months = Number(values.get("months"));
+      const priceAll = Number(values.get("priceAll"));
+      const priceWeights = Number(values.get("priceWeights"));
+      let ok = true;
+      ok = dashSetError(form, "titleEn", !titleEn ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "months", !(months >= 1) ? tr("Duration must be at least 1 month.", "يجب أن تكون المدة شهراً واحداً على الأقل.") : "") && ok;
+      ok = dashSetError(form, "priceAll", !(priceAll > 0) ? tr("Price must be more than 0.", "يجب أن يكون السعر أكبر من صفر.") : "") && ok;
+      ok = dashSetError(form, "priceWeights", !(priceWeights > 0) ? tr("Price must be more than 0.", "يجب أن يكون السعر أكبر من صفر.") : "") && ok;
+      if (!ok) return;
+      const featuresEn = String(values.get("featuresEn") || "").split("\n").map(s => s.trim()).filter(Boolean);
+      const featuresAr = String(values.get("featuresAr") || "").split("\n").map(s => s.trim()).filter(Boolean);
+      const bestEn = String(values.get("bestEn") || "").trim();
+      const bestAr = String(values.get("bestAr") || "").trim() || bestEn;
+      if (!data.plans) data.plans = defaultPlans();
+      if (!id) {
+        let slug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `plan-${Date.now().toString(36)}`;
+        if (data.plans.some(p => p.id === slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        data.plans.push({ id: slug, months, titleEn, titleAr, shortEn: bestEn, shortAr: bestAr, bestEn, bestAr, featuresEn, featuresAr });
+        data.prices[slug] = { all: priceAll, weights: priceWeights };
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Plan added. The public plans page shows it now.", "تمت إضافة الاشتراك. تظهر الآن في صفحة الاشتراكات العامة."));
+      } else {
+        const plan = data.plans.find(p => p.id === id);
+        if (!plan) return;
+        plan.months = months; plan.titleEn = titleEn; plan.titleAr = titleAr; plan.bestEn = bestEn; plan.bestAr = bestAr; plan.shortEn = bestEn; plan.shortAr = bestAr; plan.featuresEn = featuresEn; plan.featuresAr = featuresAr;
+        data.prices[id] = { all: priceAll, weights: priceWeights };
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Plan saved. The public plans page shows the new price now.", "تم حفظ الاشتراك. تظهر الأسعار الجديدة في صفحة الاشتراكات العامة الآن."));
+      }
+    }
+    function deletePlan(id) {
+      const plan = allPlans().find(p => p.id === id);
+      if (!plan) return;
+      if (data.memberships.some(m => m.duration === id)) { showToast(tr("This plan still has subscriptions. Move those members first.", "ما زال لهذا الاشتراك مشتركون. انقل هؤلاء الأعضاء أولاً."), "error"); return; }
+      dashConfirm("Delete plan?", "حذف الاشتراك؟", `This removes the ${planTitle(plan)} plan and its prices. This cannot be undone.`, `سيؤدي هذا إلى حذف اشتراك ${planTitle(plan)} وأسعاره. لا يمكن التراجع عن ذلك.`, "Delete plan", "حذف الاشتراك", () => {
+        data.plans = data.plans.filter(p => p.id !== id);
+        delete data.prices[id];
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Plan deleted.", "تم حذف الاشتراك."));
+      });
+    }
+    function renewSubscription(id) {
+      const m = data.memberships.find(item => item.id === id);
+      if (!m) return;
+      const plan = planById(m.duration);
+      const base = m.end >= dateOffset(0) ? m.end : dateOffset(0);
+      const newEnd = addMonths(base, plan.months);
+      const amount = planAmount(m.duration, m.track);
+      m.end = newEnd; m.frozen = false; m.status = "active"; m.amount = amount;
+      data.payments.push({ id: makeId("pay"), memberId: m.memberId, membershipId: m.id, amount, status: "paid", method: "Cash", date: dateOffset(0), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "" });
+      saveData(); renderApp(false);
+      showToast(`${tr("Renewed until", "تم التجديد حتى")} ${formatDate(newEnd)} · ${formatMoney(amount)} ${tr("paid", "مدفوعة")}.`);
+    }
+    function toggleFreeze(id) {
+      const m = data.memberships.find(item => item.id === id);
+      if (!m) return;
+      m.frozen = !m.frozen;
+      saveData(); renderApp(false);
+      showToast(m.frozen ? tr("Membership frozen.", "تم تجميد الاشتراك.") : tr("Membership resumed.", "تم استئناف الاشتراك."));
+    }
+
+    /* ---- payments ---- */
+    function openPaymentModal() {
+      openDashModal(`<h2>${tr("Add payment", "إضافة دفعة")}</h2><p>${tr("Record a payment against a member's membership.", "سجل دفعة على اشتراك أحد الأعضاء.")}</p>
+      <form id="dash-payment-form">
+        ${dashField(null, "dash-pay-member", "Member", "العضو", `<select id="dash-pay-member" name="memberId">${data.members.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} · ${escapeHTML(m.phone || "")}</option>`).join("")}</select>`, "memberId")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-pay-amount", "Amount (EGP)", "المبلغ (جنيه)", `<input id="dash-pay-amount" name="amount" type="number" min="1" step="1">`, "amount")}
+          ${dashField(null, "dash-pay-date", "Date", "التاريخ", `<input id="dash-pay-date" name="date" type="date" value="${dateOffset(0)}">`, "date")}
+        </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-pay-method", "Method", "الطريقة", `<select id="dash-pay-method" name="method"><option>Cash</option><option>Wallet</option><option>Card</option><option>Transfer</option><option>Demo card</option></select>`, "method")}
+          ${dashField(null, "dash-pay-status", "Status", "الحالة", `<select id="dash-pay-status" name="status"><option value="paid">${dashStatusLabel("paid")}</option><option value="pending">${dashStatusLabel("pending")}</option><option value="refunded">${dashStatusLabel("refunded")}</option><option value="failed">${dashStatusLabel("failed")}</option></select>`, "status")}
+        </div>
+        ${dashField(null, "dash-pay-ref", "Reference (optional)", "المرجع (اختياري)", `<input id="dash-pay-ref" name="reference" placeholder="PG-0000">`, "reference")}
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save payment", "حفظ الدفعة")}</button></div>
+      </form>`);
+      const sel = document.getElementById("dash-pay-member");
+      const amt = document.getElementById("dash-pay-amount");
+      const fillAmount = () => { const ms = membershipFor(sel.value); amt.value = ms ? ms.amount : ""; };
+      sel.addEventListener("change", fillAmount); fillAmount();
+    }
+    function savePaymentForm(form) {
+      const values = new FormData(form);
+      const memberId = String(values.get("memberId") || "");
+      const amount = Number(values.get("amount"));
+      const date = String(values.get("date") || "");
+      let ok = true;
+      ok = dashSetError(form, "memberId", !memberById(memberId) ? tr("Choose a member.", "اختر عضواً.") : "") && ok;
+      ok = dashSetError(form, "amount", !(amount > 0) ? tr("Amount must be more than 0.", "يجب أن يكون المبلغ أكبر من صفر.") : "") && ok;
+      ok = dashSetError(form, "date", !date ? tr("Date is required.", "التاريخ مطلوب.") : "") && ok;
+      if (!ok) return;
+      const membership = membershipFor(memberId);
+      const reference = String(values.get("reference") || "").trim() || `PG-${Date.now().toString().slice(-6)}`;
+      data.payments.push({ id: makeId("pay"), memberId, membershipId: membership?.id || null, amount, status: String(values.get("status") || "paid"), method: String(values.get("method") || "Cash"), date, reference, discountCode: "" });
+      saveData(); closeDashModal(); renderApp(false);
+      showToast(tr("Payment recorded.", "تم تسجيل الدفعة."));
+    }
+
+    /* ---- classes ---- */
+    function openClassModal(classId) {
+      const item = classId ? allClasses().find(c => c.id === classId) : null;
+      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      openDashModal(`<h2>${item ? tr("Edit class", "تعديل الحصة") : tr("Add class", "إضافة حصة")}</h2><p>${tr("Classes saved here appear on the public schedule immediately.", "الحصص المحفوظة هنا تظهر في الجدول العام فوراً.")}</p>
+      <form id="dash-class-form" data-id="${item ? escapeHTML(item.id) : ""}">
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-c-title-en", "Name (English)", "الاسم (إنجليزي)", `<input id="dash-c-title-en" name="titleEn" value="${escapeHTML(item?.titleEn || "")}">`, "titleEn")}
+          ${dashField(null, "dash-c-title-ar", "Name (Arabic)", "الاسم (عربي)", `<input id="dash-c-title-ar" name="titleAr" value="${escapeHTML(item?.titleAr || "")}">`, "titleAr")}
+        </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-c-day", "Day", "اليوم", `<select id="dash-c-day" name="day">${dayNamesEn.map((d, i) => `<option value="${i}" ${item?.day === i ? "selected" : ""}>${tr(d, dayNamesAr[i])}</option>`).join("")}</select>`, "day")}
+          ${dashField(null, "dash-c-time", "Time", "الوقت", `<input id="dash-c-time" name="time" type="time" value="${escapeHTML(item?.time || "18:00")}">`, "time")}
+        </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-c-duration", "Duration (minutes)", "المدة (بالدقائق)", `<input id="dash-c-duration" name="duration" type="number" min="5" step="5" value="${item?.duration || 45}">`, "duration")}
+          ${dashField(null, "dash-c-capacity", "Capacity", "السعة", `<input id="dash-c-capacity" name="capacity" type="number" min="1" step="1" value="${item?.capacity || 20}">`, "capacity")}
+        </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-c-category", "Category", "الفئة", `<select id="dash-c-category" name="category">${["strength", "conditioning", "boxing", "mobility"].map(c => `<option ${item?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select>`, "category")}
+          ${dashField(null, "dash-c-coach", "Coach", "المدرب", `<select id="dash-c-coach" name="coach">${data.coaches.map(c => `<option value="${escapeHTML(c.id)}" ${item?.coach === c.id ? "selected" : ""}>${escapeHTML(c.name)}</option>`).join("")}</select>`, "coach")}
+        </div>
+        ${dashField(null, "dash-c-desc-en", "Description (English)", "الوصف (إنجليزي)", `<textarea id="dash-c-desc-en" name="descEn">${escapeHTML(item?.descEn || "")}</textarea>`, "descEn")}
+        ${dashField(null, "dash-c-desc-ar", "Description (Arabic)", "الوصف (عربي)", `<textarea id="dash-c-desc-ar" name="descAr">${escapeHTML(item?.descAr || "")}</textarea>`, "descAr")}
+        <div class="dash-modal-actions">${item ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-class" data-id="${escapeHTML(item.id)}" style="margin-inline-end:auto">${tr("Delete class", "حذف الحصة")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save class", "حفظ الحصة")}</button></div>
+      </form>`);
+    }
+    function saveClassForm(form) {
+      const id = form.dataset.id || "";
+      const values = new FormData(form);
+      const titleEn = String(values.get("titleEn") || "").trim();
+      const titleAr = String(values.get("titleAr") || "").trim() || titleEn;
+      const duration = Number(values.get("duration"));
+      const capacity = Number(values.get("capacity"));
+      let ok = true;
+      ok = dashSetError(form, "titleEn", !titleEn ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "duration", !(duration > 0) ? tr("Duration must be more than 0.", "يجب أن تكون المدة أكبر من صفر.") : "") && ok;
+      ok = dashSetError(form, "capacity", !(capacity >= 1) ? tr("Capacity must be at least 1.", "يجب أن تكون السعة شخصاً واحداً على الأقل.") : "") && ok;
+      if (!ok) return;
+      if (!data.classes) data.classes = defaultClasses();
+      const record = { day: Number(values.get("day")), time: String(values.get("time") || "18:00"), duration, titleEn, titleAr, category: String(values.get("category") || "strength"), coach: String(values.get("coach") || ""), descEn: String(values.get("descEn") || "").trim(), descAr: String(values.get("descAr") || "").trim() || String(values.get("descEn") || "").trim(), capacity };
+      if (!id) {
+        let slug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `class-${Date.now().toString(36)}`;
+        if (data.classes.some(c => c.id === slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        data.classes.push({ id: slug, ...record });
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Class added to the weekly schedule.", "تمت إضافة الحصة إلى الجدول الأسبوعي."));
+      } else {
+        const item = data.classes.find(c => c.id === id);
+        if (!item) return;
+        Object.assign(item, record);
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Class updated.", "تم تحديث الحصة."));
+      }
+    }
+    function deleteClass(id) {
+      if (data.bookings.some(b => b.classId === id && b.status === "booked")) { showToast(tr("This class still has bookings. Cancel them first.", "ما زالت لهذه الحصة حجوزات. ألغِها أولاً."), "error"); return; }
+      dashConfirm("Delete class?", "حذف الحصة؟", "This removes the class from the weekly schedule. This cannot be undone.", "سيؤدي هذا إلى حذف الحصة من الجدول الأسبوعي. لا يمكن التراجع عن ذلك.", "Delete class", "حذف الحصة", () => {
+        data.classes = data.classes.filter(c => c.id !== id);
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Class deleted.", "تم حذف الحصة."));
+      });
+    }
+
+    /* ---- trainers ---- */
+    function openTrainerModal(coachId) {
+      const coach = coachId ? coachById(coachId) : null;
+      openDashModal(`<h2>${coach ? tr("Edit trainer", "تعديل المدرب") : tr("Add trainer", "إضافة مدرب")}</h2><p>${tr("Trainers saved here appear on the public coaches page immediately.", "المدربون المحفوظون هنا يظهرون في صفحة المدربين العامة فوراً.")}</p>
+      <form id="dash-trainer-form" data-id="${coach ? escapeHTML(coach.id) : ""}">
+        ${dashField(null, "dash-t-name", "Name", "الاسم", `<input id="dash-t-name" name="name" value="${escapeHTML(coach?.name || "")}">`, "name")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-t-role-en", "Specialty (English)", "التخصص (إنجليزي)", `<input id="dash-t-role-en" name="roleEn" value="${escapeHTML(coach?.roleEn || "")}">`, "roleEn")}
+          ${dashField(null, "dash-t-role-ar", "Specialty (Arabic)", "التخصص (عربي)", `<input id="dash-t-role-ar" name="roleAr" value="${escapeHTML(coach?.roleAr || "")}">`, "roleAr")}
+        </div>
+        ${dashField(null, "dash-t-bio-en", "Short introduction (English)", "نبذة قصيرة (إنجليزي)", `<textarea id="dash-t-bio-en" name="bioEn">${escapeHTML(coach?.bioEn || "")}</textarea>`, "bioEn")}
+        ${dashField(null, "dash-t-bio-ar", "Short introduction (Arabic)", "نبذة قصيرة (عربي)", `<textarea id="dash-t-bio-ar" name="bioAr">${escapeHTML(coach?.bioAr || "")}</textarea>`, "bioAr")}
+        ${dashField(null, "dash-t-photo", "Photo URL (optional)", "رابط الصورة (اختياري)", `<input id="dash-t-photo" name="photo" type="url" value="${escapeHTML(coach?.photo || "")}" placeholder="https://…">`, "photo")}
+        <div class="dash-modal-actions">${coach ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-trainer" data-id="${escapeHTML(coach.id)}" style="margin-inline-end:auto">${tr("Delete trainer", "حذف المدرب")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save trainer", "حفظ المدرب")}</button></div>
+      </form>`);
+    }
+    function saveTrainerForm(form) {
+      const id = form.dataset.id || "";
+      const values = new FormData(form);
+      const name = String(values.get("name") || "").trim();
+      const roleEn = String(values.get("roleEn") || "").trim();
+      let ok = true;
+      ok = dashSetError(form, "name", !name ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "roleEn", !roleEn ? tr("Specialty is required.", "التخصص مطلوب.") : "") && ok;
+      if (!ok) return;
+      const record = { name, roleEn, roleAr: String(values.get("roleAr") || "").trim() || roleEn, bioEn: String(values.get("bioEn") || "").trim(), bioAr: String(values.get("bioAr") || "").trim() || String(values.get("bioEn") || "").trim(), photo: String(values.get("photo") || "").trim() };
+      if (!id) {
+        data.coaches.push({ id: makeId("custom"), ...record });
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Trainer added to the public page.", "تمت إضافة المدرب إلى الصفحة العامة."));
+      } else {
+        const coach = coachById(id);
+        if (!coach) return;
+        Object.assign(coach, record);
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Trainer updated.", "تم تحديث بيانات المدرب."));
+      }
+    }
+    function deleteTrainer(id) {
+      if (allClasses().some(c => c.coach === id)) { showToast(tr("This trainer still teaches classes. Reassign them first.", "ما زال هذا المدرب يدرّس حصصاً. أعد إسنادها أولاً."), "error"); return; }
+      const coach = coachById(id);
+      dashConfirm("Delete trainer?", "حذف المدرب؟", `This removes ${coach?.name || ""} from the team page. This cannot be undone.`, `سيؤدي هذا إلى حذف ${coach?.name || ""} من صفحة الفريق. لا يمكن التراجع عن ذلك.`, "Delete trainer", "حذف المدرب", () => {
+        data.coaches = data.coaches.filter(c => c.id !== id);
+        saveData(); closeDashModal(); renderApp(false);
+        showToast(tr("Trainer removed.", "تم حذف المدرب."));
+      });
+    }
+    function recordCheckin(memberId) {
+      const today = dateOffset(0);
+      if (data.attendance.some(a => a.memberId === memberId && a.date === today)) { showToast(tr("This member already has a check-in today.", "تم تسجيل حضور هذا العضو اليوم بالفعل."), "error"); return; }
+      data.attendance.unshift({ id: makeId("att"), memberId, date: today, time: timeNow() });
+      saveData(); dash.ciPick = null; dash.ciSearch = ""; renderApp(false);
+      showToast(tr("Check-in recorded.", "تم تسجيل الحضور."));
+    }
+
+    /* ---- new subscription (existing member) ---- */
+    function openSubscriptionModal() {
+      openDashModal(`<h2>${tr("New subscription", "اشتراك جديد")}</h2><p>${tr("Give an existing member a new membership. A pending payment is created with it.", "امنح عضواً حالياً اشتراكاً جديداً. يتم إنشاء دفعة معلقة معه.")}</p>
+      <form id="dash-subscription-form">
+        ${dashField(null, "dash-s-member", "Member", "العضو", `<select id="dash-s-member" name="memberId">${data.members.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} · ${escapeHTML(m.phone || "")}</option>`).join("")}</select>`, "memberId")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-s-plan", "Plan", "الاشتراك", `<select id="dash-s-plan" name="plan">${planOptions("monthly")}</select>`, "plan")}
+          ${dashField(null, "dash-s-track", "Access track", "نوع الدخول", `<select id="dash-s-track" name="track"><option value="all">${tr("All equipment", "كل الأجهزة")}</option><option value="weights">${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
+        </div>
+        ${dashField(null, "dash-s-start", "Start date", "تاريخ البدء", `<input id="dash-s-start" name="start" type="date" value="${dateOffset(0)}">`, "start")}
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Create subscription", "إنشاء الاشتراك")}</button></div>
+      </form>`);
+    }
+    function saveSubscriptionForm(form) {
+      const values = new FormData(form);
+      const memberId = String(values.get("memberId") || "");
+      const planId = String(values.get("plan") || "monthly");
+      const track = String(values.get("track") || "all") === "weights" ? "weights" : "all";
+      const start = String(values.get("start") || "");
+      let ok = true;
+      ok = dashSetError(form, "memberId", !memberById(memberId) ? tr("Choose a member.", "اختر عضواً.") : "") && ok;
+      const plan = planById(planId);
+      const end = start ? addMonths(start, plan.months) : "";
+      ok = dashSetError(form, "start", !start ? tr("Start date is required.", "تاريخ البدء مطلوب.") : end <= start ? tr("End date must be after the start date.", "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.") : "") && ok;
+      if (!ok) return;
+      const amount = planAmount(planId, track);
+      const membershipId = makeId("sub");
+      data.memberships.push({ id: membershipId, memberId, duration: planId, track, start, end, status: "pending", amount, created: start });
+      data.payments.push({ id: makeId("pay"), memberId, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "" });
+      saveData(); closeDashModal(); renderApp(false);
+      showToast(tr("Subscription created.", "تم إنشاء الاشتراك."));
     }
 
     function renderFooter() {
-      return `<div class="footer-inner"><div class="footer-main"><div class="footer-about"><a class="brand" href="#home"><svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span class="brand-name">POWER<span>GYM</span></span></a><p>${tr("Focused strength training, thoughtful coaching and a welcoming local floor in El Mahalla El Kubra.", "تدريب قوة مركز، ومدربون مهتمون ومساحة محلية ترحب بك في المحلة الكبرى.")}</p></div><div class="footer-col"><h2>${tr("Explore", "اكتشف")}</h2><a href="#plans">${tr("Plans & pricing", "الاشتراكات والأسعار")}</a><a href="#coaches">${tr("Coaches", "المدربون")}</a><a href="#schedule">${tr("Schedule & classes", "الجدول والحصص")}</a><a href="#gallery">${tr("Gallery", "معرض الصور")}</a></div><div class="footer-col"><h2>${tr("The club", "النادي")}</h2><a href="#testimonials">${tr("Member stories", "حكايات الأعضاء")}</a><a href="#faq">${tr("FAQ", "الأسئلة الشائعة")}</a><a href="#contact">${tr("Contact & location", "التواصل والموقع")}</a><a href="#member/login">${tr("Member area", "منطقة الأعضاء")}</a></div><div class="footer-col"><h2>${tr("Policies & access", "السياسات والدخول")}</h2><a href="#legal/terms">${tr("Membership terms", "شروط العضوية")}</a><a href="#legal/privacy">${tr("Privacy notice", "إشعار الخصوصية")}</a><a href="#admin/login">${tr("Staff sign in", "دخول الموظفين")}</a></div></div><div class="footer-bottom"><p>© ${new Date().getFullYear()} Power Gym, El Mahalla. ${tr("Static site demo.", "نسخة موقع ثابتة تجريبية.")}</p><div class="footer-credit"><a href="#legal/terms">${tr("Terms", "الشروط")}</a><a href="#legal/privacy">${tr("Privacy", "الخصوصية")}</a></div></div></div>`;
+      return `<div class="footer-inner"><div class="footer-main"><div class="footer-about"><a class="brand" href="#home"><svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span class="brand-name">POWER<span>GYM</span></span></a><p>${tr("Focused strength training, thoughtful coaching and a welcoming local floor in El Mahalla El Kubra.", "تدريب قوة مركز، ومدربون مهتمون ومساحة محلية ترحب بك في المحلة الكبرى.")}</p></div><div class="footer-col"><h2>${tr("Explore", "اكتشف")}</h2><a href="#plans">${tr("Plans & pricing", "الاشتراكات والأسعار")}</a><a href="#coaches">${tr("Coaches", "المدربون")}</a><a href="#schedule">${tr("Schedule & classes", "الجدول والحصص")}</a><a href="#gallery">${tr("Gallery", "معرض الصور")}</a></div><div class="footer-col"><h2>${tr("The club", "النادي")}</h2><a href="#testimonials">${tr("Member stories", "حكايات الأعضاء")}</a><a href="#faq">${tr("FAQ", "الأسئلة الشائعة")}</a><a href="#contact">${tr("Contact & location", "التواصل والموقع")}</a><a href="#member/login">${tr("Member area", "منطقة الأعضاء")}</a></div><div class="footer-col"><h2>${tr("Policies & access", "السياسات والدخول")}</h2><a href="#legal/terms">${tr("Membership terms", "شروط العضوية")}</a><a href="#legal/privacy">${tr("Privacy notice", "إشعار الخصوصية")}</a><a href="#admin/overview">${tr("Staff dashboard", "لوحة الموظفين")}</a></div></div><div class="footer-bottom"><p>© ${new Date().getFullYear()} Power Gym, El Mahalla. ${tr("Static site demo.", "نسخة موقع ثابتة تجريبية.")}</p><div class="footer-credit"><a href="#legal/terms">${tr("Terms", "الشروط")}</a><a href="#legal/privacy">${tr("Privacy", "الخصوصية")}</a></div></div></div>`;
     }
 
     function routeInfo() {
@@ -1040,6 +1893,7 @@
     }
     function renderApp(shouldScroll = true) {
       const route = routeInfo();
+      document.body.classList.toggle("dash-mode", route.page === "admin");
       const main = document.getElementById("main");
       document.documentElement.lang = currentLanguage === "ar" ? "ar" : "en";
       document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
@@ -1067,12 +1921,10 @@
         else if (currentMember()) output = renderMemberPage(sub);
         else output = renderMemberLogin();
       } else if (route.page === "admin") {
-        if (route.sub === "login" && !isAdmin()) output = renderAdminLogin();
-        else if (!isAdmin()) output = renderAdminLogin();
-        else {
-          const pages = { dashboard: renderAdminDashboard, members: renderAdminMembers, attendance: renderAdminAttendance, plans: renderAdminPlans, payments: renderAdminPayments, discounts: renderAdminDiscounts, coaches: renderAdminCoaches, messages: renderAdminMessages, settings: renderAdminSettings };
-          output = (pages[route.sub] || renderAdminDashboard)();
-        }
+        const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", plans: "subscriptions", coaches: "trainers", discounts: "settings", messages: "settings" };
+        const dashSub = dashMap[route.sub] || route.sub;
+        dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "classes", "trainers", "settings"].includes(dashSub) ? dashSub : "overview";
+        output = renderDash();
       } else output = renderHome();
       main.innerHTML = output;
       document.getElementById("siteFooter").innerHTML = renderFooter();
@@ -1084,7 +1936,7 @@
       const memberLink = document.querySelector(".member-link");
       document.querySelectorAll(".brand").forEach(brand => brand.setAttribute("aria-label", tr("Power Gym home", "الصفحة الرئيسية لباور جيم")));
       if (memberLink) {
-        if (isAdmin()) { memberLink.href = "#admin/dashboard"; memberLink.textContent = tr("Staff dashboard", "لوحة الموظفين"); }
+        if (isAdmin()) { memberLink.href = "#admin/overview"; memberLink.textContent = tr("Staff dashboard", "لوحة الموظفين"); }
         else if (currentMember()) { memberLink.href = "#member/membership"; memberLink.textContent = tr("My account", "حسابي"); }
         else { memberLink.href = "#member/login"; memberLink.textContent = tr("Member login", "دخول الأعضاء"); }
       }
@@ -1243,6 +2095,8 @@
         document.getElementById("siteHeader").classList.remove("menu-open");
         document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
       }
+      const dashRow = event.target.closest("[data-dash-member-row]");
+      if (dashRow && !event.target.closest("[data-action]") && !event.target.closest("a")) { openMemberPanel(dashRow.dataset.dashMemberRow); return; }
       const button = event.target.closest("[data-action]");
       if (!button) return;
       const action = button.dataset.action;
@@ -1255,29 +2109,12 @@
       else if (action === "set-plan-track") goTo(`plans?track=${button.dataset.track}`);
       else if (action === "choose-checkout-track") { currentCheckoutSelection.track = button.dataset.track; appliedPromoCode = ""; const feedback = document.getElementById("promo-feedback"); if (feedback) { feedback.textContent = ""; feedback.className = "promo-feedback"; } updateCheckoutTotal(); }
       else if (action === "fill-demo-member") { document.getElementById("member-email").value = "mariam@powergym.eg"; document.getElementById("member-password").value = "power2026"; }
-      else if (action === "fill-demo-admin") { document.getElementById("admin-email").value = "admin@powergym.eg"; document.getElementById("admin-password").value = "poweradmin"; }
       else if (action === "logout") { session = null; saveSession(); goTo("home"); showToast(tr("You have signed out.", "تم تسجيل خروجك.")); }
       else if (action === "book-class") bookClass(button.dataset.id);
       else if (action === "cancel-booking") cancelBooking(button.dataset.id);
       else if (action === "mark-payment") markPaymentPaid(button.dataset.id);
       else if (action === "export-attendance") downloadAttendance();
-      else if (action === "reset-member-pass") {
-        const member = memberById(button.dataset.id);
-        if (member) { member.passHash = hashPass("power2026"); saveData(); showToast(`${tr("Temporary demo password reset to", "تمت إعادة كلمة المرور التجريبية إلى")} power2026`); }
-      } else if (action === "toggle-discount") {
-        const discount = data.discounts.find(item => item.id === button.dataset.id);
-        if (discount) { discount.active = !discount.active; saveData(); renderApp(false); showToast(tr("Discount status updated.", "تم تحديث حالة الخصم.")); }
-      } else if (action === "delete-discount") {
-        data.discounts = data.discounts.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Discount deleted.", "تم حذف الخصم."));
-      } else if (action === "remove-coach") {
-        data.coaches = data.coaches.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Coach removed from the public list.", "تمت إزالة المدرب من القائمة العامة."));
-      } else if (action === "delete-message") {
-        data.messages = data.messages.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Message deleted.", "تم حذف الرسالة."));
-      } else if (action === "reset-demo") {
-        if (window.confirm(tr("Reset all Power Gym demo data in this browser?", "هل تريد إعادة ضبط كل بيانات باور جيم التجريبية في هذا المتصفح؟"))) {
-          data = freshData(); session = null; pendingClass = null; saveData(); saveSession(); savePending(); goTo("home"); showToast(tr("Demo data restored.", "تمت استعادة البيانات التجريبية."));
-        }
-      } else if (action === "schedule-filter") {
+      else if (action === "schedule-filter") {
         activeScheduleFilter = button.dataset.day;
         document.querySelectorAll("[data-action='schedule-filter']").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
         document.querySelectorAll("[data-class-row]").forEach(row => row.classList.toggle("class-hidden", activeScheduleFilter !== "all" && row.dataset.day !== activeScheduleFilter));
@@ -1287,8 +2124,51 @@
         document.querySelectorAll("[data-gallery-item]").forEach(item => item.classList.toggle("class-hidden", activeGalleryFilter !== "all" && item.dataset.filter !== activeGalleryFilter));
       } else if (action === "gallery-open") openGallery(button.dataset.src, button.dataset.caption);
       else if (action === "close-modal") { if (event.target.classList.contains("gallery-modal") || button.classList.contains("modal-close")) closeGallery(); }
+      else if (action === "dash-close-modal") closeDashModal();
+      else if (action === "dash-confirm-yes") { const fn = dashPendingConfirm; dashPendingConfirm = null; closeDashModal(); if (typeof fn === "function") fn(); }
+      else if (action === "dash-add-member") openMemberModal(null);
+      else if (action === "dash-edit-member") { closeDashModal(); openMemberModal(button.dataset.id); }
+      else if (action === "dash-delete-member") deleteMember(button.dataset.id);
+      else if (action === "dash-open-member") openMemberPanel(button.dataset.id);
+      else if (action === "dash-reset-member-pass") { const member = memberById(button.dataset.id); if (member) { member.passHash = hashPass("power2026"); saveData(); showToast(`${tr("Temporary demo password reset to", "تمت إعادة كلمة المرور التجريبية إلى")} power2026`); } }
+      else if (action === "dash-add-plan") openPlanModal(null);
+      else if (action === "dash-edit-plan") openPlanModal(button.dataset.id);
+      else if (action === "dash-delete-plan") deletePlan(button.dataset.id);
+      else if (action === "dash-sub-tab") { dash.subTab = button.dataset.tab; renderApp(false); }
+      else if (action === "dash-add-subscription") openSubscriptionModal();
+      else if (action === "dash-renew") renewSubscription(button.dataset.id);
+      else if (action === "dash-freeze") toggleFreeze(button.dataset.id);
+      else if (action === "dash-add-payment") openPaymentModal();
+      else if (action === "dash-mark-paid") markPaymentPaid(button.dataset.id);
+      else if (action === "dash-refund-payment") { const payment = data.payments.find(item => item.id === button.dataset.id); if (payment && payment.status === "paid") { payment.status = "refunded"; saveData(); renderApp(false); showToast(tr("Payment refunded.", "تم استرداد الدفعة.")); } }
+      else if (action === "dash-ci-focus") goTo("admin/checkins");
+      else if (action === "dash-ci-pick") { dash.ciPick = button.dataset.id; renderApp(false); }
+      else if (action === "dash-ci-now") recordCheckin(button.dataset.id);
+      else if (action === "dash-add-class") openClassModal(null);
+      else if (action === "dash-open-class") openClassModal(button.dataset.id);
+      else if (action === "dash-delete-class") deleteClass(button.dataset.id);
+      else if (action === "dash-add-trainer") openTrainerModal(null);
+      else if (action === "dash-open-trainer") openTrainerModal(button.dataset.id);
+      else if (action === "dash-delete-trainer") deleteTrainer(button.dataset.id);
+      else if (action === "dash-sort") {
+        const sortMap = { members: "mSort", subscriptions: "subSort", payments: "paySort" };
+        const state = dash[sortMap[button.dataset.screen]];
+        if (state) { if (state.key === button.dataset.key) state.dir *= -1; else { state.key = button.dataset.key; state.dir = 1; } renderApp(false); }
+      } else if (action === "dash-page") { dash.mPage = Math.max(1, Number(button.dataset.page) || 1); renderApp(false); }
+      else if (action === "dash-clear") {
+        if (button.dataset.screen === "members") { dash.mSearch = ""; dash.mStatus = "all"; dash.mPlan = "all"; dash.mPage = 1; }
+        else if (button.dataset.screen === "subscriptions") { dash.subPlan = "all"; dash.subStatus = "all"; }
+        else if (button.dataset.screen === "payments") { dash.payMethod = "all"; dash.payStatus = "all"; }
+        renderApp(false);
+      } else if (action === "dash-reset-demo") {
+        dashConfirm("Reset demo data?", "إعادة ضبط البيانات التجريبية؟", "This clears every change saved in this browser and restores the sample data.", "سيؤدي هذا إلى مسح كل التغييرات المحفوظة في هذا المتصفح واستعادة البيانات التجريبية.", "Reset data", "إعادة الضبط", () => {
+          data = freshData(); session = null; pendingClass = null; dash.screen = "overview"; dash.mPage = 1; dash.mSearch = ""; dash.mStatus = "all"; dash.mPlan = "all"; dash.subTab = "plans"; dash.ciSearch = ""; dash.ciPick = null;
+          saveData(); saveSession(); savePending(); closeDashModal(); goTo("admin/overview"); showToast(tr("Demo data restored.", "تمت استعادة البيانات التجريبية."));
+        });
+      } else if (action === "dash-delete-message") {
+        data.messages = data.messages.filter(item => item.id !== button.dataset.id); saveData(); renderApp(false); showToast(tr("Message deleted.", "تم حذف الرسالة."));
+      }
     });
-
     document.addEventListener("change", event => {
       if (event.target.id === "checkout-duration") {
         currentCheckoutSelection.duration = event.target.value;
@@ -1296,12 +2176,20 @@
         const feedback = document.getElementById("promo-feedback");
         if (feedback) { feedback.textContent = ""; feedback.className = "promo-feedback"; }
         updateCheckoutTotal();
+      } else if (event.target.hasAttribute("data-dash-state")) {
+        const key = event.target.dataset.dashState;
+        dash[key] = event.target.value;
+        if (key === "mStatus" || key === "mPlan") dash.mPage = 1;
+        renderApp(false);
       }
     });
     document.addEventListener("input", event => {
-      if (event.target.id === "member-search") {
-        const needle = event.target.value.trim().toLowerCase();
-        document.querySelectorAll("[data-member-row]").forEach(row => row.hidden = !row.dataset.search.includes(needle));
+      if (event.target.id === "dash-member-search") {
+        dash.mSearch = event.target.value; dash.mPage = 1;
+        clearTimeout(dash._searchTimer); dash._searchTimer = setTimeout(() => rerenderDash("dash-member-search"), 250);
+      } else if (event.target.id === "dash-ci-search") {
+        dash.ciSearch = event.target.value;
+        clearTimeout(dash._searchTimer); dash._searchTimer = setTimeout(() => rerenderDash("dash-ci-search"), 250);
       }
     });
     document.addEventListener("submit", event => {
@@ -1320,11 +2208,6 @@
         goTo(waitingClass ? "member/bookings" : "member/membership");
         if (waitingClass) setTimeout(() => bookClass(waitingClass), 60);
         showToast(tr("Welcome back.", "أهلاً بعودتك."));
-      } else if (form.id === "admin-login-form") {
-        const email = String(values.get("email") || "").trim().toLowerCase();
-        const password = String(values.get("password") || "");
-        if (email !== "admin@powergym.eg" || hashPass(password) !== hashPass("poweradmin")) { showToast(tr("Staff credentials did not match the demo account.", "بيانات الموظف لا تطابق الحساب التجريبي."), "error"); return; }
-        session = { role: "admin", id: "staff-demo" }; saveSession(); goTo("admin/dashboard"); showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين."));
       } else if (form.id === "signup-form") {
         const current = currentMember();
         const email = String(values.get("email") || "").trim().toLowerCase();
@@ -1360,36 +2243,19 @@
       } else if (form.id === "profile-form") {
         const member = currentMember();
         if (member) { member.name = String(values.get("name")).trim(); member.phone = String(values.get("phone")).trim(); saveData(); showToast(tr("Profile saved.", "تم حفظ البيانات.")); renderApp(false); }
-      } else if (form.id === "member-create-form") {
-        const email = String(values.get("email") || "").trim().toLowerCase();
-        if (data.members.some(member => member.email.toLowerCase() === email)) { showToast(tr("A member already uses this email.", "يوجد عضو يستخدم هذا البريد بالفعل."), "error"); return; }
-        const password = String(values.get("password") || "");
-        if (password.length < 8) { showToast(tr("Temporary password must be at least 8 characters.", "يجب أن تتكون كلمة المرور المؤقتة من ٨ أحرف على الأقل."), "error"); return; }
-        data.members.push({ id: makeId("m"), name: String(values.get("name")).trim(), email, phone: String(values.get("phone")).trim(), passHash: hashPass(password), joined: dateOffset(0) });
-        saveData(); renderApp(false); showToast(tr("Member record created.", "تم إنشاء سجل العضو."));
-      } else if (form.id === "attendance-form") {
-        const memberId = String(values.get("memberId"));
-        const existing = data.attendance.find(item => item.memberId === memberId && item.date === dateOffset(0));
-        if (existing) { showToast(tr("This member already has a check-in today.", "تم تسجيل حضور هذا العضو اليوم بالفعل."), "error"); return; }
-        data.attendance.unshift({ id: makeId("att"), memberId, date: dateOffset(0), time: timeNow() });
-        saveData(); renderApp(false); showToast(tr("Attendance recorded.", "تم تسجيل الحضور."));
-      } else if (form.id === "plan-price-form") {
-        PLANS.forEach(plan => {
-          const all = Number(values.get(`${plan.id}-all`));
-          const weights = Number(values.get(`${plan.id}-weights`));
-          if (all > 0 && weights > 0) data.prices[plan.id] = { all, weights };
-        });
-        saveData(); renderApp(false); showToast(tr("Plan prices saved in this browser.", "تم حفظ أسعار الاشتراك في هذا المتصفح."));
-      } else if (form.id === "discount-form") {
-        const code = String(values.get("code") || "").trim().toUpperCase();
-        if (data.discounts.some(item => item.code.toUpperCase() === code)) { showToast(tr("That discount code already exists.", "كود الخصم موجود بالفعل."), "error"); return; }
-        data.discounts.push({ id: makeId("disc"), code, percent: Number(values.get("percent")), expires: String(values.get("expires")), active: true });
-        saveData(); renderApp(false); showToast(tr("Discount code created.", "تم إنشاء كود الخصم."));
-      } else if (form.id === "coach-form") {
-        const name = String(values.get("name")).trim();
-        data.coaches.push({ id: makeId("custom"), name, roleEn: String(values.get("role")).trim(), roleAr: "", bioEn: String(values.get("bio")).trim(), bioAr: "", photo: "" });
-        saveData(); renderApp(false); showToast(tr("Coach added to the public page.", "تمت إضافة المدرب إلى الصفحة العامة."));
-      } else if (form.id === "settings-form") {
+      } else if (form.id === "dash-member-form") saveMemberForm(form);
+      else if (form.id === "dash-plan-form") savePlanForm(form);
+      else if (form.id === "dash-payment-form") savePaymentForm(form);
+      else if (form.id === "dash-class-form") saveClassForm(form);
+      else if (form.id === "dash-trainer-form") saveTrainerForm(form);
+      else if (form.id === "dash-subscription-form") saveSubscriptionForm(form);
+      else if (form.id === "dash-settings-form") {
+        let ok = true;
+        ok = dashSetError(form, "location", !String(values.get("location") || "").trim() ? tr("Location is required.", "الموقع مطلوب.") : "") && ok;
+        ok = dashSetError(form, "sundayThursday", !String(values.get("sundayThursday") || "").trim() ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
+        ok = dashSetError(form, "friday", !String(values.get("friday") || "").trim() ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
+        ok = dashSetError(form, "saturday", !String(values.get("saturday") || "").trim() ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
+        if (!ok) return;
         data.settings.location = String(values.get("location")).trim();
         data.settings.sundayThursday = String(values.get("sundayThursday")).trim();
         data.settings.friday = String(values.get("friday")).trim();
@@ -1398,7 +2264,11 @@
       }
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.getElementById("modal-root").innerHTML) closeGallery();
+      if (event.key === "Escape") {
+        const dashRoot = document.getElementById("dash-modal-root");
+        if (dashRoot && dashRoot.innerHTML) closeDashModal();
+        else if (document.getElementById("modal-root").innerHTML) closeGallery();
+      }
     });
     window.addEventListener("hashchange", () => renderApp(true));
     window.addEventListener("scroll", () => document.getElementById("siteHeader").classList.toggle("is-scrolled", window.scrollY > 18), { passive: true });
