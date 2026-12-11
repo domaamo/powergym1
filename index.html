@@ -1759,7 +1759,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
          or Staff for a non-admin) can never render — not even by typing its
          hash directly. Fall back to Overview so the sidebar highlight and
          the screen always agree. */
-      if (!staffCanSee(dash.screen)) dash.screen = "overview";
+      if (!staffCanSee(dash.screen)) {
+        const firstVisible = SECTIONS.find(sec => staffCanSee(sec.id));
+        dash.screen = firstVisible ? firstVisible.id : "members";
+      }
       const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, plans: renderDashPlans, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, archive: renderDashArchive, settings: renderDashSettings };
       return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
     }
@@ -3523,7 +3526,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (error) { showToast(tr("Email or password did not match.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."), "error"); return; }
       try { await sb.rpc("link_member", { p_email: email }); } catch (e) {}
       await refreshAuthAndData();
-      if (isStaff()) { goTo("admin/overview"); showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين.")); return; }
+      if (isStaff()) { goTo("admin/" + (SECTIONS.find(sec => staffCanSee(sec.id))?.id || "members")); showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين.")); return; }
       goTo("member/membership");
       showToast(tr("Welcome back.", "أهلاً بعودتك."));
     }
@@ -3542,7 +3545,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         return;
       }
       await refreshAuthAndData();
-      goTo("admin/overview");
+      goTo("admin/" + (SECTIONS.find(sec => staffCanSee(sec.id))?.id || "members"));
       showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين."));
     }
     async function handleSignup(form) {
