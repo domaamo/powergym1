@@ -540,7 +540,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     /* ---- Supabase build: public additions (announcement bar, boot, barcode, proofs) ---- */
     .announcement-bar { background: var(--lime); color: var(--lime-ink); text-align: center; padding: 12px var(--gutter); font-size: 13px; font-weight: 700; line-height: 1.5; }
-    .boot-screen { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 140px 20px 60px; text-align: center; }
+    .boot-screen { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 140px 20px 60px; text-align: center; --lime: #ff3b30; --lime-ink: #ffffff; }
     .boot-card { max-width: 520px; }
     .boot-title { margin: 0 0 14px; font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.02em; line-height: .9; text-transform: uppercase; }
     .boot-title span { color: var(--lime); }
@@ -3079,7 +3079,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       feedback.textContent = `${item.code} ${tr("applied. You save", "تم تطبيقه. وفرت")} ${formatMoney(saveAmount)}.`;
       updateCheckoutTotal();
     }
-    function goTo(route) { window.location.hash = route; }
+    function goTo(route) { if (window.location.hash.replace(/^#\/?/, "") === route) { renderApp(true); return; } window.location.hash = route; }
     function setLanguage(language) {
       currentLanguage = language === "ar" ? "ar" : "en";
       writeJSON(STORAGE_LANG, currentLanguage);
