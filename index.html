@@ -315,7 +315,7 @@ body:not(.dash-mode) .nav-join:hover { background: #e0352b; }
 body.dash-mode .site-header, body.dash-mode .site-footer { display: none; }
 body.dash-mode #main { min-height: 0; }
 .dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: var(--ink); color: var(--paper); }
-.dash :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.dash :focus-visible, #dash-modal-root :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .dash-side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; border-inline-end: 1px solid var(--line); background: var(--ink-soft); }
 .dash-brand { display: flex; align-items: center; gap: 11px; padding: 26px 24px 22px; border-bottom: 1px solid var(--line); direction: ltr; }
 .dash-brand svg { width: 26px; height: 26px; flex: 0 0 auto; color: var(--red); }
@@ -396,11 +396,24 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 [dir="rtl"] .dash-strip span { letter-spacing: 0; }
 .dash-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
 .dash-toolbar .dash-search { flex: 1 1 260px; }
-.dash input, .dash select, .dash textarea { width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--ink-soft); color: var(--paper); font-size: 13px; padding: 10px 12px; }
-.dash textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
-.dash input:focus, .dash select:focus, .dash textarea:focus { border-color: var(--red); outline: none; }
-.dash input[aria-invalid="true"], .dash select[aria-invalid="true"], .dash textarea[aria-invalid="true"] { border-color: var(--danger); }
-.dash select { width: auto; min-width: 170px; }
+/* Dashboard inputs must read as distinct boxes at a glance (v6 fix): the old
+   --line border (#2a332d) on --ink-soft (#101412) was nearly identical to the
+   panel (#141917), so fields looked like flat dark areas — invisible on a
+   phone. Text inputs, selects and textareas now get a clearly lighter
+   background and a mid-tone visible border. NOTE: #dash-modal-root is a
+   SIBLING of .dash (see renderDash), so modal fields never matched
+   ".dash input" at all — every rule here must list both scopes, or modals
+   fall back to the browser's default styling. Checkboxes/radios are
+   EXCLUDED (the .checkline rule lays them out at 16px and must not break). */
+.dash input:not([type="checkbox"]):not([type="radio"]), #dash-modal-root input:not([type="checkbox"]):not([type="radio"]), .dash select, #dash-modal-root select, .dash textarea, #dash-modal-root textarea { width: 100%; min-height: 44px; border: 1px solid #55665c; background: #232d27; color: var(--paper); font-size: 13px; padding: 10px 12px; }
+.dash textarea, #dash-modal-root textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.dash input:focus, #dash-modal-root input:focus, .dash select:focus, #dash-modal-root select:focus, .dash textarea:focus, #dash-modal-root textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 59, 48, .25); outline: none; }
+/* NOTE: the focus / invalid rules must repeat the :not() exclusions — the
+   base rule carries two :not()s, so a plain ":focus" selector loses the
+   specificity fight and the border never changes (the ring still shows). */
+.dash input:not([type="checkbox"]):not([type="radio"]):focus, #dash-modal-root input:not([type="checkbox"]):not([type="radio"]):focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 59, 48, .25); outline: none; }
+.dash input:not([type="checkbox"]):not([type="radio"])[aria-invalid="true"], #dash-modal-root input:not([type="checkbox"]):not([type="radio"])[aria-invalid="true"], .dash select[aria-invalid="true"], #dash-modal-root select[aria-invalid="true"], .dash textarea[aria-invalid="true"], #dash-modal-root textarea[aria-invalid="true"] { border-color: var(--danger); }
+.dash select, #dash-modal-root select { width: auto; min-width: 170px; }
 .dash-field { margin-bottom: 16px; }
 .dash-field label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 [dir="rtl"] .dash-field label { letter-spacing: 0; }
@@ -571,6 +584,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     .dash-image-actions { display: flex; gap: 10px; }
     @media (max-width: 1100px) { .dash-image-grid { grid-template-columns: 1fr; } }
     @media (max-width: 650px) { .dash-image-card { flex-direction: column; } .dash-image-thumb { width: 100%; height: 180px; } }
+
+    /* ---- New-subscription choice step (v6): two big option buttons ---- */
+    .dash-choice-grid { display: grid; gap: 12px; }
+    .dash-choice-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 18px; border: 1px solid var(--line); background: transparent; color: var(--paper); text-align: start; cursor: pointer; }
+    .dash-choice-btn strong { font-size: 15px; }
+    .dash-choice-btn span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dash-choice-btn:hover { border-color: var(--paper); }
+    /* ---- Picked member summary at the top of the existing-member renew form ---- */
+    .dash-sub-picked { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 16px; border: 1px solid var(--line); background: var(--panel-raised); }
+    .dash-sub-picked strong { display: block; font-size: 16px; }
+    .dash-sub-picked span { display: block; color: var(--muted); font-size: 12px; }
 
     /* ---- FAQs section ---- */
     .dash-faq-list { border: 1px solid var(--line); background: var(--panel); }
@@ -810,6 +834,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       { id: "overview", en: "Overview", ar: "نظرة عامة" },
       { id: "members", en: "Members", ar: "الأعضاء" },
       { id: "subscriptions", en: "Subscriptions", ar: "الاشتراكات" },
+      { id: "plans", en: "Plans", ar: "الباقات" },
       { id: "payments", en: "Payments", ar: "المدفوعات" },
       { id: "checkins", en: "Check-ins", ar: "الحضور" },
       { id: "trainers", en: "Trainers", ar: "المدربون" },
@@ -818,7 +843,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       { id: "settings", en: "Settings", ar: "الإعدادات" }
     ];
     /* Default visible sections for a new Reception account (owner-adjustable
-       per user in the Staff section). A new Admin sees all 9. */
+       per user in the Staff section). A new Admin sees all 10. Plans is NOT
+       in the reception defaults — the owner ticks it in the Staff section
+       when a reception user should manage plans. */
     const RECEPTION_DEFAULT_SECTIONS = ["overview", "members", "subscriptions", "payments", "checkins", "trainers"];
     const PLANS = [
       { id: "monthly", months: 1, titleEn: "One month", titleAr: "شهر واحد", shortEn: "A focused month. Start when you are ready.", shortAr: "شهر من التدريب المركز. ابدأ وقتما تكون مستعداً.", bestEn: "Flexible start", bestAr: "بداية مرنة" },
@@ -1606,7 +1633,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function allClasses() { return Array.isArray(data.classes) && data.classes.length ? data.classes : defaultClasses(); }
 
     /* ---- dashboard state (in memory only; the data itself lives in Supabase) ---- */
-    let dash = { screen: "overview", mPage: 1, mSort: { key: "name", dir: 1 }, mSearch: "", mStatus: "all", mPlan: "all", subTab: "plans", subPlan: "all", subStatus: "all", subSort: { key: "end", dir: 1 }, payMethod: "all", payStatus: "all", payProof: "all", paySort: { key: "date", dir: -1 }, ciSearch: "", ciPick: null };
+    let dash = { screen: "overview", mPage: 1, mSort: { key: "name", dir: 1 }, mSearch: "", mStatus: "all", mPlan: "all", subSearch: "", subPlan: "all", subStatus: "all", subSort: { key: "end", dir: 1 }, payMethod: "all", payStatus: "all", payProof: "all", paySort: { key: "date", dir: -1 }, ciSearch: "", ciPick: null };
     let dashPendingConfirm = null;
 
     /* ---- small helpers ---- */
@@ -1690,6 +1717,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         overview: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
         members: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 15.4c2.6.3 4.7 1.7 5.5 4.6"/>',
         subscriptions: '<rect x="2.5" y="5" width="19" height="14"/><path d="M2.5 9.5h19M6 15h4"/>',
+        plans: '<rect x="2.5" y="5" width="19" height="14"/><path d="M2.5 9.5h19M6 15h4"/><path d="M14 12.5h5M14 16h3.5"/>',
         payments: '<rect x="2.5" y="6" width="19" height="12"/><path d="M2.5 10h19M6.5 15h4"/>',
         checkins: '<path d="M4 12.5 9.5 18 20 6.5"/>',
         trainers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/>',
@@ -1720,7 +1748,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
          hash directly. Fall back to Overview so the sidebar highlight and
          the screen always agree. */
       if (!staffCanSee(dash.screen)) dash.screen = "overview";
-      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
+      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, plans: renderDashPlans, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
       return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
     }
     function dashHead(kickerEn, kickerAr, titleEn, titleAr, sub, actions) {
@@ -1828,31 +1856,35 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         : `<p class="dash-empty">${tr("No members match these filters.", "لا يوجد أعضاء يطابقون هذه التصفية.")}</p>`}`;
     }
 
+    /* ---- PLANS (own sidebar section since v6; was the Plans tab of Subscriptions) ---- */
+    function renderDashPlans() {
+      const head = dashHead("Plans", "الباقات", "Plans", "الباقات", tr("Prices saved here appear on the public plans page immediately.", "الأسعار المحفوظة هنا تظهر في صفحة الاشتراكات العامة فوراً."), `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-plan">${tr("Add plan", "إضافة اشتراك")}</button>`);
+      const cards = allPlans().map((plan, i, arr) => {
+        const active = new Set(data.memberships.filter(m => m.duration === plan.id && isActiveMembership(m)).map(m => m.memberId)).size;
+        const feats = currentLanguage === "ar" ? plan.featuresAr : plan.featuresEn;
+        const badgeText = planBadgeLabel(plan.badge) || tr("No badge", "بدون شارة");
+        const moveBtns = isAdmin() ? `<button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="${tr("Move up", "نقل لأعلى")}">↑</button><button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="1" ${i === arr.length - 1 ? "disabled" : ""} aria-label="${tr("Move down", "نقل لأسفل")}">↓</button>` : "";
+        return `<article class="dash-plan-card"><h3>${escapeHTML(planTitle(plan))}</h3><div class="dash-plan-price">${moneyNum(planAmount(plan.id, "all"))}<small>EGP</small></div><p class="dash-plan-price-alt">${tr("All equipment", "كل الأجهزة")} · ${tr("Weights only", "الأوزان فقط")} ${moneyNum(planAmount(plan.id, "weights"))} EGP</p><p class="dash-plan-meta">${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")} · ${escapeHTML(badgeText)}</p><ul class="dash-plan-features">${(feats || []).map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul><div class="dash-plan-foot"><span>${active} ${tr("active", "نشط")}</span><span class="table-actions">${moveBtns}<button type="button" class="dash-btn dash-btn-sm" data-action="dash-edit-plan" data-id="${escapeHTML(plan.id)}">${tr("Edit", "تعديل")}</button></span></div></article>`;
+      }).join("");
+      return `${head}<div class="dash-plan-grid">${cards}</div>`;
+    }
+
     /* ---- SUBSCRIPTIONS ---- */
     function renderDashSubscriptions() {
-      const plansTab = dash.subTab === "plans";
-      const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), plansTab ? `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-plan">${tr("Add plan", "إضافة اشتراك")}</button>` : `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button>`);
-      const tabs = `<div class="dash-tabs" role="tablist"><button type="button" role="tab" data-action="dash-sub-tab" data-tab="plans" aria-pressed="${plansTab}">${tr("Plans", "الباقات")}</button><button type="button" role="tab" data-action="dash-sub-tab" data-tab="subscriptions" aria-pressed="${!plansTab}">${tr("Subscriptions", "الاشتراكات")}</button></div>`;
-      if (plansTab) {
-        const cards = allPlans().map((plan, i, arr) => {
-          const active = new Set(data.memberships.filter(m => m.duration === plan.id && isActiveMembership(m)).map(m => m.memberId)).size;
-          const feats = currentLanguage === "ar" ? plan.featuresAr : plan.featuresEn;
-          const badgeText = planBadgeLabel(plan.badge) || tr("No badge", "بدون شارة");
-          const moveBtns = isAdmin() ? `<button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="${tr("Move up", "نقل لأعلى")}">↑</button><button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="1" ${i === arr.length - 1 ? "disabled" : ""} aria-label="${tr("Move down", "نقل لأسفل")}">↓</button>` : "";
-          return `<article class="dash-plan-card"><h3>${escapeHTML(planTitle(plan))}</h3><div class="dash-plan-price">${moneyNum(planAmount(plan.id, "all"))}<small>EGP</small></div><p class="dash-plan-price-alt">${tr("All equipment", "كل الأجهزة")} · ${tr("Weights only", "الأوزان فقط")} ${moneyNum(planAmount(plan.id, "weights"))} EGP</p><p class="dash-plan-meta">${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")} · ${escapeHTML(badgeText)}</p><ul class="dash-plan-features">${(feats || []).map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul><div class="dash-plan-foot"><span>${active} ${tr("active", "نشط")}</span><span class="table-actions">${moveBtns}<button type="button" class="dash-btn dash-btn-sm" data-action="dash-edit-plan" data-id="${escapeHTML(plan.id)}">${tr("Edit", "تعديل")}</button></span></div></article>`;
-        }).join("");
-        return `${head}${tabs}<div class="dash-plan-grid">${cards}</div>`;
-      }
+      const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button>`);
+      const needle = dash.subSearch.trim();
       let rows = data.memberships.map(m => ({ m, member: memberById(m.memberId), plan: planById(m.duration), status: derivedStatus(m) })).filter(r => {
         if (dash.subPlan !== "all" && r.m.duration !== dash.subPlan) return false;
         if (dash.subStatus !== "all" && r.status !== dash.subStatus) return false;
+        if (needle && !(r.member && memberMatchesQuery(r.member, dash.subSearch))) return false;
         return true;
       });
       const sortVal = r => ({ member: r.member?.name.toLowerCase() || "", plan: r.plan ? planTitle(r.plan) : "", start: r.m.start, end: r.m.end, days: daysLeft(r.m), status: r.status }[dash.subSort.key] || "");
       rows.sort((a, b) => { const v = String(sortVal(a)).localeCompare(String(sortVal(b)), currentLanguage === "ar" ? "ar" : "en"); return v * dash.subSort.dir; });
       const sortTh = (key, en, ar) => `<th><button type="button" class="dash-sort" data-action="dash-sort" data-screen="subscriptions" data-key="${key}">${tr(en, ar)}${dash.subSort.key === key ? `<span class="dash-sort-ind">${dash.subSort.dir === 1 ? "▲" : "▼"}</span>` : ""}</button></th>`;
-      return `${head}${tabs}
+      return `${head}
       <div class="dash-toolbar">
+        <input class="dash-search" id="dash-sub-search" type="search" placeholder="${tr("Search by name, phone or member number", "ابحث بالاسم أو الهاتف أو رقم العضو")}" value="${escapeHTML(dash.subSearch)}" autocomplete="off">
         <select data-dash-state="subPlan" aria-label="${tr("Filter by plan", "تصفية حسب الاشتراك")}"><option value="all">${tr("All plans", "كل الاشتراكات")}</option>${allPlans().map(p => `<option value="${p.id}" ${dash.subPlan === p.id ? "selected" : ""}>${escapeHTML(planTitle(p))}</option>`).join("")}</select>
         <select data-dash-state="subStatus" aria-label="${tr("Filter by status", "تصفية حسب الحالة")}"><option value="all">${tr("All statuses", "كل الحالات")}</option>${["active", "expiring", "expired", "frozen"].map(s => `<option value="${s}" ${dash.subStatus === s ? "selected" : ""}>${dashStatusLabel(s)}</option>`).join("")}</select>
         <button type="button" class="dash-btn" data-action="dash-clear" data-screen="subscriptions">${tr("Clear", "مسح")}</button>
@@ -2436,6 +2468,32 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${member ? tr("Save changes", "حفظ التغييرات") : tr("Add member", "إضافة عضو")}</button></div>
       </form>`);
     }
+    /* Shared by "Add member" and the new-member path of "New subscription":
+       create the member, then a membership + a pending payment for them.
+       Returns { ok, member } — ok is false (after a toast) when a write fails. */
+    async function createMemberWithMembership({ name, phone, email, planId, track, start }) {
+      const plan = planById(planId);
+      const end = addMonths(start, plan.months);
+      const amount = planAmount(planId, track);
+      const member = { id: makeId("m"), name, email, phone, joined: dateOffset(0), memberNumber: null, authUserId: null };
+      const res = await dbInsert("members", memberRow(member));
+      if (res.error) { showToast(dbErrorMessage(res), "error"); return { ok: false, member: null }; }
+      if (res.data) member.memberNumber = res.data.member_number ?? null;
+      if (member.memberNumber == null && sb) {
+        try { const sel = await sb.from("members").select("*").eq("id", member.id).maybeSingle(); if (sel && sel.data) member.memberNumber = sel.data.member_number ?? null; } catch (e) {}
+      }
+      data.members.push(member);
+      const membershipId = makeId("sub");
+      const membership = { id: membershipId, memberId: member.id, duration: planId, track, start, end, status: "pending", amount, created: start, frozen: false };
+      const mres = await dbInsert("memberships", membershipRow(membership));
+      if (mres.error) { showToast(dbErrorMessage(mres), "error"); return { ok: false, member }; }
+      data.memberships.push(membership);
+      const payment = { id: makeId("pay"), memberId: member.id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+      const pres = await dbInsert("payments", paymentRow(payment));
+      if (pres.error) { showToast(dbErrorMessage(pres), "error"); return { ok: false, member }; }
+      data.payments.push(payment);
+      return { ok: true, member };
+    }
     async function saveMemberForm(form) {
       const id = form.dataset.id || "";
       const values = new FormData(form);
@@ -2456,25 +2514,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (!ok) return;
       const amount = planAmount(planId, track);
       if (!id) {
-        const member = { id: makeId("m"), name, email, phone, joined: dateOffset(0), memberNumber: null, authUserId: null };
-        const res = await dbInsert("members", memberRow(member));
-        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        if (res.data) member.memberNumber = res.data.member_number ?? null;
-        if (member.memberNumber == null && sb) {
-          try { const sel = await sb.from("members").select("*").eq("id", member.id).maybeSingle(); if (sel && sel.data) member.memberNumber = sel.data.member_number ?? null; } catch (e) {}
-        }
-        data.members.push(member);
-        const membershipId = makeId("sub");
-        const membership = { id: membershipId, memberId: member.id, duration: planId, track, start, end, status: "pending", amount, created: start, frozen: false };
-        const mres = await dbInsert("memberships", membershipRow(membership));
-        if (mres.error) { showToast(dbErrorMessage(mres), "error"); return; }
-        data.memberships.push(membership);
-        const payment = { id: makeId("pay"), memberId: member.id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
-        const pres = await dbInsert("payments", paymentRow(payment));
-        if (pres.error) { showToast(dbErrorMessage(pres), "error"); return; }
-        data.payments.push(payment);
+        const created = await createMemberWithMembership({ name, phone, email, planId, track, start });
+        if (!created.ok) return;
         closeDashModal(); renderApp(false);
-        showToast(member.memberNumber != null ? `${tr("Member added. Member number", "تمت إضافة العضو. رقم العضو")} #${member.memberNumber}.` : tr("Member added.", "تمت إضافة العضو."));
+        showToast(created.member.memberNumber != null ? `${tr("Member added. Member number", "تمت إضافة العضو. رقم العضو")} #${created.member.memberNumber}.` : tr("Member added.", "تمت إضافة العضو."));
       } else {
         const member = memberById(id);
         if (!member) return;
@@ -2840,31 +2883,137 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       showToast(tr("Check-in recorded.", "تم تسجيل الحضور."));
     }
 
-    /* ---- new subscription (existing member) ---- */
+    /* ---- new subscription: two paths in one modal ----
+       Step 1 (choice): New member / Existing member.
+       New member: the same fields as "Add member" + plan/track/start; saving
+       creates the member, then the membership + pending payment, and the new
+       member appears in Members.
+       Existing member: search (the same member-matching rules) → pick →
+       renew right away. The plan dropdown is pre-filled with the member's
+       CURRENT plan (changeable in the same step), and so is the track. The
+       start is always derived — no start-date field in this path. On save:
+       - plan AND track unchanged → exactly renewSubscription: extend the
+         CURRENT membership's end date by the plan's months (from the current
+         end date, or today if already expired) and record a paid / Cash
+         payment — the same as the list's Renew button.
+       - plan or track changed → a NEW membership with the new plan/track,
+         starting the day the current one ends (or today if expired, so no
+         days are lost), end = start + new plan's months, with a PENDING
+         payment for the new plan's amount. The old membership stays. */
+    let subModal = { step: "choice", picked: null, search: "" };
     function openSubscriptionModal() {
-      openDashModal(`<h2>${tr("New subscription", "اشتراك جديد")}</h2><p>${tr("Give an existing member a new membership. A pending payment is created with it.", "امنح عضواً حالياً اشتراكاً جديداً. يتم إنشاء دفعة معلقة معه.")}</p>
-      <form id="dash-subscription-form">
-        ${dashField(null, "dash-s-member", "Member", "العضو", `<select id="dash-s-member" name="memberId">${data.members.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} · ${escapeHTML(m.phone || "")}</option>`).join("")}</select>`, "memberId")}
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-s-plan", "Plan", "الاشتراك", `<select id="dash-s-plan" name="plan">${planOptions("monthly")}</select>`, "plan")}
-          ${dashField(null, "dash-s-track", "Access track", "نوع الدخول", `<select id="dash-s-track" name="track"><option value="all">${tr("All equipment", "كل الأجهزة")}</option><option value="weights">${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
-        </div>
-        ${dashField(null, "dash-s-start", "Start date", "تاريخ البدء", `<input id="dash-s-start" name="start" type="date" value="${dateOffset(0)}">`, "start")}
-        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Create subscription", "إنشاء الاشتراك")}</button></div>
-      </form>`);
+      subModal = { step: "choice", picked: null, search: "" };
+      openDashModal(subChoiceHtml(), true);
     }
-    async function saveSubscriptionForm(form) {
+    function subChoiceHtml() {
+      return `<h2>${tr("New subscription", "اشتراك جديد")}</h2><p>${tr("Add a new member with a subscription, or renew an existing member.", "أضف عضواً جديداً مع اشتراك، أو جدّد اشتراك عضو حالي.")}</p>
+      <div class="dash-choice-grid">
+        <button type="button" class="dash-choice-btn" data-action="dash-sub-choice" data-path="new"><strong>${tr("New member", "عضو جديد")}</strong><span>${tr("Create the member and their first subscription in one step.", "أنشئ العضو واشتراكه الأول في خطوة واحدة.")}</span></button>
+        <button type="button" class="dash-choice-btn" data-action="dash-sub-choice" data-path="existing"><strong>${tr("Existing member", "عضو قديم")}</strong><span>${tr("Search, pick the member, renew right away.", "ابحث ثم اختر العضو وجدّد فوراً.")}</span></button>
+      </div>
+      <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button></div>`;
+    }
+    function subNewMemberHtml() {
+      return `<h2>${tr("New member", "عضو جديد")}</h2><p>${tr("A membership and a pending payment are created with the member.", "يتم إنشاء اشتراك ودفعة معلقة مع العضو.")}</p>
+      <form id="dash-subscription-new-form">
+        ${dashField(null, "dash-sn-name", "Full name", "الاسم بالكامل", `<input id="dash-sn-name" name="name" autocomplete="name">`, "name")}
+        ${dashField(null, "dash-sn-phone", "Mobile number", "رقم الهاتف", `<input id="dash-sn-phone" name="phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel">`, "phone")}
+        ${dashField(null, "dash-sn-email", "Email address", "البريد الإلكتروني", `<input id="dash-sn-email" name="email" type="email" autocomplete="email">`, "email")}
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-sn-plan", "Plan", "الاشتراك", `<select id="dash-sn-plan" name="plan">${planOptions("monthly")}</select>`, "plan")}
+          ${dashField(null, "dash-sn-track", "Access track", "نوع الدخول", `<select id="dash-sn-track" name="track"><option value="all">${tr("All equipment", "كل الأجهزة")}</option><option value="weights">${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
+        </div>
+        ${dashField(null, "dash-sn-start", "Start date", "تاريخ البدء", `<input id="dash-sn-start" name="start" type="date" value="${dateOffset(0)}">`, "start")}
+        <p class="dash-note">${tr("The member activates online access by signing up on the site with this email address.", "يفعّل العضو الدخول الإلكتروني بالتسجيل في الموقع بهذا البريد الإلكتروني.")}</p>
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-sub-back">${tr("Back", "رجوع")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Add member", "إضافة عضو")}</button></div>
+      </form>`;
+    }
+    function subPickListHtml(query) {
+      const q = String(query || "").trim();
+      if (!q) return "";
+      const matches = searchMembers(q).slice(0, 8);
+      if (!matches.length) return `<p class="dash-empty">${tr("No member matches that search.", "لا يوجد عضو يطابق هذا البحث.")}</p>`;
+      return matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-sub-pick" data-id="${escapeHTML(m.id)}"><span class="dash-ava">${initials(m.name)}</span><span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${m.memberNumber != null ? `#${m.memberNumber} · ` : ""}${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("");
+    }
+    function subExistingHtml() {
+      const picked = subModal.picked ? memberById(subModal.picked) : null;
+      const current = picked ? membershipFor(picked.id) : null;
+      const today = dateOffset(0);
+      const base = current && current.end >= today ? current.end : today;
+      const baseNote = picked ? (current
+        ? (current.end >= today
+          ? `${tr("Current membership ends", "ينتهي الاشتراك الحالي")} ${formatDate(current.end)} — ${tr("the new period starts that day, so no days are lost", "تبدأ الفترة الجديدة في ذلك اليوم، فلا تضيع أيام")}`
+          : `${tr("Current membership ended", "انتهى الاشتراك الحالي")} ${formatDate(current.end)} — ${tr("the new period starts today", "تبدأ الفترة الجديدة اليوم")}`)
+        : tr("No current membership — the new one starts today.", "لا يوجد اشتراك حالي — يبدأ الاشتراك الجديد اليوم.")) : "";
+      const pickedBlock = picked ? `
+      <div class="dash-sub-picked"><span class="dash-ava lg">${initials(picked.name)}</span><div style="flex:1;min-width:0"><strong>${escapeHTML(picked.name)}</strong><span>${picked.memberNumber != null ? `#${picked.memberNumber} · ` : ""}${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span><span>${current ? `${escapeHTML(planTitle(planById(current.duration)))} · ${escapeHTML(trackLabel(current.track))} · ${tr("ends", "ينتهي")} ${formatDate(current.end)}` : tr("No current membership", "لا يوجد اشتراك حالي")}</span></div></div>
+      <form id="dash-subscription-form">
+        <input type="hidden" name="memberId" value="${escapeHTML(picked.id)}">
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-se-plan", "Plan", "الاشتراك", `<select id="dash-se-plan" name="plan">${planOptions(current?.duration || "monthly")}</select>`, "plan")}
+          ${dashField(null, "dash-se-track", "Access track", "نوع الدخول", `<select id="dash-se-track" name="track"><option value="all" ${(current?.track || "all") === "all" ? "selected" : ""}>${tr("All equipment", "كل الأجهزة")}</option><option value="weights" ${current?.track === "weights" ? "selected" : ""}>${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
+        </div>
+        <p class="dash-field-error" data-err="memberId"></p>
+        <p class="dash-note">${escapeHTML(baseNote)}</p>
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-sub-back">${tr("Back", "رجوع")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Renew", "تجديد")}</button></div>
+      </form>` : "";
+      return `<h2>${tr("Existing member", "عضو قديم")}</h2><p>${tr("Search, pick the member, renew right away.", "ابحث ثم اختر العضو وجدّد فوراً.")}</p>
+      <div class="dash-field"><label for="dash-sub-search-member">${tr("Search member", "ابحث عن عضو")}</label><input id="dash-sub-search-member" type="search" placeholder="${tr("Search by name, phone or member number", "ابحث بالاسم أو الهاتف أو رقم العضو")}" value="${escapeHTML(subModal.search)}" autocomplete="off"></div>
+      <div id="dash-sub-pick-list">${subPickListHtml(subModal.search)}</div>
+      ${pickedBlock}
+      ${picked ? "" : `<div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-sub-back">${tr("Back", "رجوع")}</button><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button></div>`}`;
+    }
+    function showSubExisting() {
+      subModal.step = "existing";
+      openDashModal(subExistingHtml(), true);
+      const planSel = document.getElementById("dash-se-plan");
+      if (planSel) planSel.focus();
+    }
+    async function saveNewMemberSubscriptionForm(form) {
       const values = new FormData(form);
-      const memberId = String(values.get("memberId") || "");
+      const name = String(values.get("name") || "").trim();
+      const phoneRaw = String(values.get("phone") || "").trim();
+      const phone = digitsOnly(phoneRaw);
+      const email = String(values.get("email") || "").trim().toLowerCase();
       const planId = String(values.get("plan") || "monthly");
       const track = String(values.get("track") || "all") === "weights" ? "weights" : "all";
       const start = String(values.get("start") || "");
       let ok = true;
-      ok = dashSetError(form, "memberId", !memberById(memberId) ? tr("Choose a member.", "اختر عضواً.") : "") && ok;
+      ok = dashSetError(form, "name", !name ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "phone", !phoneRaw ? tr("Phone is required.", "رقم الهاتف مطلوب.") : phone.length !== 11 ? tr("Phone must be exactly 11 digits.", "يجب أن يتكون رقم الهاتف من 11 رقماً بالظبط.") : "") && ok;
+      ok = dashSetError(form, "email", !email ? tr("Email is required.", "البريد الإلكتروني مطلوب.") : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? tr("Enter a valid email address.", "أدخل بريداً إلكترونياً صحيحاً.") : data.members.some(m => m.email.toLowerCase() === email) ? tr("A member already uses this email.", "يوجد عضو يستخدم هذا البريد بالفعل.") : "") && ok;
       const plan = planById(planId);
       const end = start ? addMonths(start, plan.months) : "";
       ok = dashSetError(form, "start", !start ? tr("Start date is required.", "تاريخ البدء مطلوب.") : end <= start ? tr("End date must be after the start date.", "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.") : "") && ok;
       if (!ok) return;
+      const created = await createMemberWithMembership({ name, phone, email, planId, track, start });
+      if (!created.ok) return;
+      closeDashModal(); renderApp(false);
+      showToast(created.member.memberNumber != null ? `${tr("Member added. Member number", "تمت إضافة العضو. رقم العضو")} #${created.member.memberNumber}.` : tr("Member added.", "تمت إضافة العضو."));
+    }
+    async function saveSubscriptionForm(form) {
+      const values = new FormData(form);
+      const memberId = String(values.get("memberId") || subModal.picked || "");
+      const planId = String(values.get("plan") || "monthly");
+      const track = String(values.get("track") || "all") === "weights" ? "weights" : "all";
+      let ok = true;
+      ok = dashSetError(form, "memberId", !memberById(memberId) ? tr("Choose a member.", "اختر عضواً.") : "") && ok;
+      if (!ok) return;
+      const current = membershipFor(memberId);
+      const today = dateOffset(0);
+      const base = current && current.end >= today ? current.end : today;
+      if (current && planId === current.duration && track === current.track) {
+        /* Same plan, same track: exactly the Renew button — extend the
+           CURRENT membership and record a paid / Cash payment. */
+        await renewSubscription(current.id);
+        return;
+      }
+      /* Switched plan or track (or no current membership): a NEW membership
+         starting the day the current one ends (or today if expired), so no
+         days are lost. The old membership stays as history. */
+      const plan = planById(planId);
+      const start = base;
+      const end = addMonths(start, plan.months);
       const amount = planAmount(planId, track);
       const membershipId = makeId("sub");
       const membership = { id: membershipId, memberId, duration: planId, track, start, end, status: "pending", amount, created: start, frozen: false };
@@ -2991,9 +3140,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else if (route.page === "admin") {
         if (!isStaff()) output = renderDashLogin();
         else {
-          const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", plans: "subscriptions", coaches: "trainers", discounts: "settings", messages: "settings" };
+          const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", coaches: "trainers", discounts: "settings", messages: "settings" };
           const dashSub = dashMap[route.sub] || route.sub;
-          dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "trainers", "staff", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
+          dash.screen = ["overview", "members", "subscriptions", "plans", "payments", "checkins", "trainers", "staff", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
           output = renderDash();
         }
       } else output = renderHome();
@@ -3208,8 +3357,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (action === "dash-add-plan") openPlanModal(null);
       else if (action === "dash-edit-plan") openPlanModal(button.dataset.id);
       else if (action === "dash-delete-plan") deletePlan(button.dataset.id);
-      else if (action === "dash-sub-tab") { dash.subTab = button.dataset.tab; renderApp(false); }
       else if (action === "dash-add-subscription") openSubscriptionModal();
+      else if (action === "dash-sub-choice") {
+        if (button.dataset.path === "new") { subModal.step = "new"; openDashModal(subNewMemberHtml(), true); }
+        else if (button.dataset.path === "existing") showSubExisting();
+      }
+      else if (action === "dash-sub-back") { subModal = { step: "choice", picked: null, search: "" }; openDashModal(subChoiceHtml(), true); }
+      else if (action === "dash-sub-pick") { subModal.picked = button.dataset.id; subModal.search = ""; showSubExisting(); }
       else if (action === "dash-renew") renewSubscription(button.dataset.id);
       else if (action === "dash-freeze") toggleFreeze(button.dataset.id);
       else if (action === "dash-add-payment") openPaymentModal();
@@ -3262,7 +3416,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else if (action === "dash-page") { dash.mPage = Math.max(1, Number(button.dataset.page) || 1); renderApp(false); }
       else if (action === "dash-clear") {
         if (button.dataset.screen === "members") { dash.mSearch = ""; dash.mStatus = "all"; dash.mPlan = "all"; dash.mPage = 1; }
-        else if (button.dataset.screen === "subscriptions") { dash.subPlan = "all"; dash.subStatus = "all"; }
+        else if (button.dataset.screen === "subscriptions") { dash.subSearch = ""; dash.subPlan = "all"; dash.subStatus = "all"; }
         else if (button.dataset.screen === "payments") { dash.payMethod = "all"; dash.payStatus = "all"; dash.payProof = "all"; }
         renderApp(false);
       } else if (action === "dash-reset-demo") {
@@ -3271,7 +3425,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           if (!sb) return;
           const { error } = await sb.rpc("reset_demo_data");
           if (error) { showToast(error.message || tr("Reset failed.", "فشلت إعادة الضبط."), "error"); return; }
-          dash.screen = "overview"; dash.mPage = 1; dash.mSearch = ""; dash.mStatus = "all"; dash.mPlan = "all"; dash.subTab = "plans"; dash.ciSearch = ""; dash.ciPick = null;
+          dash.screen = "overview"; dash.mPage = 1; dash.mSearch = ""; dash.mStatus = "all"; dash.mPlan = "all"; dash.subSearch = ""; dash.ciSearch = ""; dash.ciPick = null;
           await loadAllData(); closeDashModal(); goTo("admin/overview"); showToast(tr("Demo data restored.", "تمت استعادة البيانات التجريبية."));
         });
       } else if (action === "dash-delete-message") {
@@ -3303,6 +3457,15 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (event.target.id === "dash-member-search") {
         dash.mSearch = event.target.value; dash.mPage = 1;
         clearTimeout(dash._searchTimer); dash._searchTimer = setTimeout(() => rerenderDash("dash-member-search"), 250);
+      } else if (event.target.id === "dash-sub-search") {
+        dash.subSearch = event.target.value;
+        clearTimeout(dash._searchTimer); dash._searchTimer = setTimeout(() => rerenderDash("dash-sub-search"), 250);
+      } else if (event.target.id === "dash-sub-search-member") {
+        /* Existing-member pick list inside the modal: update the list in
+           place so the search box never loses focus while typing. */
+        subModal.search = event.target.value;
+        const list = document.getElementById("dash-sub-pick-list");
+        if (list) list.innerHTML = subPickListHtml(subModal.search);
       } else if (event.target.id === "dash-ci-search") {
         dash.ciSearch = event.target.value;
         clearTimeout(dash._searchTimer); dash._searchTimer = setTimeout(() => rerenderDash("dash-ci-search"), 250);
@@ -3471,6 +3634,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (form.id === "dash-payment-form") savePaymentForm(form);
       else if (form.id === "dash-trainer-form") saveTrainerForm(form);
       else if (form.id === "dash-subscription-form") saveSubscriptionForm(form);
+      else if (form.id === "dash-subscription-new-form") saveNewMemberSubscriptionForm(form);
       else if (form.id === "dash-discount-form") saveDiscountForm(form);
       else if (form.id === "dash-faq-form") saveFaqForm(form);
       else if (form.id === "dash-staff-form") saveStaffForm(form);
