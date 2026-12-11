@@ -380,8 +380,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 .dash-list .dash-list-main span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
 .dash-list .dash-list-amount { font-family: var(--font-display); font-size: 20px; font-weight: 700; white-space: nowrap; }
 .dash-list .dash-list-amount small { font-size: 11px; color: var(--muted); margin-inline-start: 3px; }
-.dash-ava { display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); background: var(--panel-raised); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.dash-ava { position: relative; overflow: hidden; display: grid; flex: 0 0 auto; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); background: var(--panel-raised); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
 .dash-ava.lg { width: 64px; height: 64px; font-size: 24px; }
+.dash-ava.xl { width: 96px; height: 96px; font-size: 34px; }
+.dash-ava-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dash-ava svg { width: 55%; height: 55%; }
 .dash-chip { display: inline-block; padding: 4px 8px; border: 1px solid currentColor; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 [dir="rtl"] .dash-chip { letter-spacing: 0; }
 .dash-chip.st-active, .dash-chip.st-paid, .dash-chip.st-booked { color: var(--ok); }
@@ -607,6 +610,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     .dash-faq-main { flex: 1; min-width: 0; }
     .dash-faq-main strong { display: block; font-size: 14px; font-weight: 700; }
     .dash-faq-main p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    /* ---- member profile photos (v9): signup picker, member area, staff modal ---- */
+    .photo-picker, .profile-photo-row, .dash-photo-field { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .photo-picker .fine-print, .profile-photo-row .fine-print { margin: 8px 0 0; }
+    .profile-photo-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .dash-photo-field .dash-note { margin-top: 8px; }
+    .dash-photo-field input[type="file"] { max-width: 100%; }
     .site-footer { padding: 60px var(--gutter) 24px; border-top: 1px solid var(--line); background: #080a09; }
     .footer-inner { width: min(100%, 1540px); margin-inline: auto; }
     .footer-main { display: grid; grid-template-columns: minmax(200px, 1.15fr) repeat(3, minmax(130px, .6fr)); gap: 38px; padding-bottom: 51px; }
@@ -990,7 +1000,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     let revealObserver;
 
     /* ---- snake_case (Supabase) <-> camelCase (page) mapping ---- */
-    function mapMember(r) { return { id: r.id, name: r.name, email: r.email, phone: r.phone, joined: r.joined, memberNumber: r.member_number ?? null, authUserId: r.auth_user_id || null }; }
+    function mapMember(r) { return { id: r.id, name: r.name, email: r.email, phone: r.phone, joined: r.joined, memberNumber: r.member_number ?? null, authUserId: r.auth_user_id || null, photoUrl: r.photo_url || "" }; }
     function mapMembership(r) { return { id: r.id, memberId: r.member_id, duration: r.duration, track: r.track, start: r.start_date, end: r.end_date, status: r.status, amount: Number(r.amount || 0), created: r.created, frozen: !!r.frozen }; }
     function mapPayment(r) { return { id: r.id, memberId: r.member_id, membershipId: r.membership_id || null, guestName: r.guest_name || "", amount: Number(r.amount || 0), status: r.status, method: r.method, date: r.payment_date, reference: r.reference || "", discountCode: r.discount_code || "", proofRef: r.proof_ref || "", proofUrl: r.proof_url || "", proofStatus: r.proof_status || "none", proofNote: r.proof_note || "", proofUploadedAt: r.proof_uploaded_at || "" }; }
     function mapBooking(r) { return { id: r.id, memberId: r.member_id, classId: r.class_id, date: r.booking_date, status: r.status, created: r.created }; }
@@ -1038,7 +1048,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function hoursWorkingText() { const s = data.settings; return (currentLanguage === "ar" && s.sundayThursdayAr) ? s.sundayThursdayAr : s.sundayThursday; }
     function hoursFridayText() { const s = data.settings; return (currentLanguage === "ar" && s.fridayAr) ? s.fridayAr : s.friday; }
     function clean(obj) { const out = {}; Object.keys(obj).forEach(k => { if (obj[k] !== undefined) out[k] = obj[k]; }); return out; }
-    function memberRow(m) { return clean({ id: m.id, name: m.name, email: m.email, phone: m.phone, joined: m.joined, auth_user_id: m.authUserId || null }); }
+    /* photo_url is sent only when set, so member inserts keep working even
+       before the v9 column exists. */
+    function memberRow(m) { return clean({ id: m.id, name: m.name, email: m.email, phone: m.phone, joined: m.joined, auth_user_id: m.authUserId || null, photo_url: m.photoUrl || undefined }); }
     function membershipRow(m) { return clean({ id: m.id, member_id: m.memberId, duration: m.duration, track: m.track, start_date: m.start, end_date: m.end, status: m.status, amount: m.amount, created: m.created, frozen: !!m.frozen }); }
     function paymentRow(p) { return clean({ id: p.id, member_id: p.memberId, membership_id: p.membershipId || null, guest_name: p.guestName || null, amount: p.amount, status: p.status, method: p.method, payment_date: p.date, reference: p.reference || "", discount_code: p.discountCode || "", proof_ref: p.proofRef || null, proof_url: p.proofUrl || null, proof_status: p.proofStatus || "none", proof_note: p.proofNote || null, proof_uploaded_at: p.proofUploadedAt || null }); }
     function planRow(p) { return clean({ id: p.id, months: p.months, title_en: p.titleEn, title_ar: p.titleAr, short_en: p.shortEn, short_ar: p.shortAr, best_en: p.bestEn, best_ar: p.bestAr, price_all: p.priceAll, price_weights: p.priceWeights, features_en: p.featuresEn || [], features_ar: p.featuresAr || [], sort_order: p.sortOrder || 0, badge: p.badge || null }); }
@@ -1097,6 +1109,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (siteImagesRows) {
         siteImagesRows.forEach(r => { if (r && r.key && r.url) { data.siteImages[r.key] = r.url; if (PHOTO[r.key]) PHOTO[r.key] = r.url; } });
       }
+      /* Sign member photo URLs for display (staff see all members, a member
+         sees only their own row; anon has no members and signs nothing). */
+      await signMemberPhotos();
     }
     async function dbInsert(table, row) {
       if (!sb) return { data: null, error: { message: tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي.") } };
@@ -1381,6 +1396,72 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         return (res.data && res.data.signedUrl) || null;
       } catch (e) { return null; }
     }
+
+    /* ---- member profile photos (v9) ----
+       Private bucket "member-photos"; members.photo_url stores the storage
+       PATH (<member_id>/<random>.jpg), never a URL. Display uses signed
+       URLs batch-created after data load and cached in memory; anything
+       missing, expired or broken falls back to the initials avatar. The
+       8-hour lifetime (proofs use 1 hour) keeps photos visible through a
+       full front-desk day without a reload. */
+    const memberPhotoUrls = new Map();
+    function compressMemberPhoto(file) { return compressImage(file, 800); }
+    async function uploadMemberPhoto(memberId, file) {
+      if (!sb) throw new Error(tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي."));
+      const blob = await compressMemberPhoto(file);
+      const path = `${memberId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const res = await sb.storage.from("member-photos").upload(path, blob, { contentType: "image/jpeg" });
+      if (res.error) throw new Error(res.error.message || tr("Photo upload failed.", "فشل رفع الصورة."));
+      return path;
+    }
+    async function deleteMemberPhotoFile(path) {
+      if (!path || !sb) return;
+      memberPhotoUrls.delete(path);
+      try { await sb.storage.from("member-photos").remove([path]); } catch (e) { /* best effort */ }
+    }
+    /* Upload + point the member row at the new file; the old file is deleted
+       best-effort. Throws on upload/update failure (callers decide whether
+       that blocks — signup and staff save must not be blocked). */
+    async function setMemberPhoto(member, file) {
+      const oldPath = member.photoUrl || "";
+      const path = await uploadMemberPhoto(member.id, file);
+      const res = await dbUpdate("members", member.id, { photo_url: path });
+      if (res.error) { await deleteMemberPhotoFile(path); throw new Error(dbErrorMessage(res)); }
+      member.photoUrl = path;
+      if (oldPath && oldPath !== path) await deleteMemberPhotoFile(oldPath);
+      await signMemberPhotos();
+      return path;
+    }
+    async function removeMemberPhoto(member) {
+      const oldPath = member.photoUrl || "";
+      const res = await dbUpdate("members", member.id, { photo_url: null });
+      if (res.error) throw new Error(dbErrorMessage(res));
+      member.photoUrl = "";
+      if (oldPath) await deleteMemberPhotoFile(oldPath);
+    }
+    function memberPhotoSignedUrl(path) { return (path && memberPhotoUrls.get(path)) || ""; }
+    /* Batch-sign every member photo path not already cached (one request).
+       Failures are swallowed: those avatars simply show initials. */
+    async function signMemberPhotos() {
+      if (!sb) return;
+      const paths = [...new Set(data.members.map(m => m.photoUrl).filter(p => p && !memberPhotoUrls.has(p)))];
+      if (!paths.length) return;
+      try {
+        const res = await sb.storage.from("member-photos").createSignedUrls(paths, 28800);
+        if (res.error || !Array.isArray(res.data)) return;
+        res.data.forEach(item => { if (item && item.path && item.signedUrl) memberPhotoUrls.set(item.path, item.signedUrl); });
+      } catch (e) { /* initials fallback */ }
+    }
+    /* Avatar span: photo (when a signed URL is cached) over the initials, so
+       a broken/expired image reveals the initials instead of a blank box. */
+    function memberAvatarHtml(member, cls) {
+      const url = member && member.photoUrl ? memberPhotoSignedUrl(member.photoUrl) : "";
+      return `<span class="dash-ava${cls ? " " + cls : ""}">${initials(member?.name)}${url ? `<img class="dash-ava-img" src="${escapeHTML(url)}" alt="" loading="lazy">` : ""}</span>`;
+    }
+    if (typeof document !== "undefined") document.addEventListener("error", event => {
+      const el = event.target;
+      if (el && el.classList && el.classList.contains("dash-ava-img")) el.remove();
+    }, true);
     function openProofUploadModal(paymentId) {
       const p = data.payments.find(x => x.id === paymentId);
       if (!p) return;
@@ -1513,6 +1594,16 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
               </div>
                 <div class="field"><label for="signup-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="signup-email" name="email" type="email" autocomplete="email" value="${escapeHTML(current?.email || "")}" ${current ? "readonly" : ""} required></div>
               ${current ? "" : `<div class="field"><label for="signup-password">${tr("Create a password", "أنشئ كلمة مرور")}</label><input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="fine-print">${tr("Use at least 8 characters. Your account is secured by Supabase Auth.", "استخدم ٨ أحرف على الأقل. حسابك محمي عبر Supabase Auth.")}</span></div>`}
+              <div class="field"><span class="field-label">${tr("Profile photo (optional)", "صورة شخصية (اختيارية)")}</span>
+                <div class="photo-picker">
+                  <span id="signup-photo-preview">${current ? memberAvatarHtml(current, "lg") : `<span class="dash-ava lg">${dashIcon("members")}</span>`}</span>
+                  <div>
+                    <label class="btn btn-outline btn-small" for="signup-photo">${current?.photoUrl ? tr("Change photo", "تغيير الصورة") : tr("Choose a photo", "اختر صورة")}</label>
+                    <input id="signup-photo" name="photo" type="file" accept="image/*" hidden>
+                    <p class="fine-print">${tr("Shown to club staff in the dashboard and at check-in. You can change or remove it later from your account.", "تظهر لفريق النادي في لوحة الإدارة وعند تسجيل الحضور. يمكنك تغييرها أو حذفها لاحقاً من حسابك.")}</p>
+                  </div>
+                </div>
+              </div>
               <div class="field"><label for="payment-method">${tr("Payment method", "طريقة الدفع")}</label><select id="payment-method" name="paymentMethod" required>${paymentMethodOptions()}</select></div>
               <div class="info-note" id="wallet-info" hidden>
                 <p><strong>${tr("Pay to the club wallet, then attach your proof below.", "حوّل إلى محفظة النادي، ثم أرفق الإثبات أدناه.")}</strong></p>
@@ -1616,7 +1707,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         const status = membership ? derivedStatus(membership) : "expired";
         content = `<h2>${tr("My membership", "اشتراكي")}</h2><p class="account-intro">${tr("Welcome, ", "أهلاً، ")}${escapeHTML(member.name)}. ${tr("Your access and profile details are here.", "تفاصيل دخولك وبياناتك هنا.")}</p>
         <div class="account-summary"><div class="summary-item"><span>${tr("Member number", "رقم العضو")}</span><strong>${member.memberNumber != null ? `#${member.memberNumber}` : "—"}</strong></div><div class="summary-item"><span>${tr("Member card", "بطاقة العضو")}</span>${member.memberNumber != null ? `<span class="member-barcode"><svg data-barcode="${member.memberNumber}" role="img" aria-label="${tr("Member barcode", "باركود العضو")} ${member.memberNumber}"></svg></span>` : "<strong>—</strong>"}</div></div>
-        ${membership ? `<div class="account-summary"><div class="summary-item"><span>${tr("Membership", "الاشتراك")}</span><strong>${tr(plan.titleEn, plan.titleAr)} / ${tr(track.en, track.ar)}</strong></div><div class="summary-item"><span>${tr("Status", "الحالة")}</span><strong><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></strong></div><div class="summary-item"><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div><div class="summary-item"><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)}</strong></div><div class="summary-item"><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div></div>` : `<p class="empty-state">${tr("No membership is linked to this account yet.", "لا يوجد اشتراك مرتبط بهذا الحساب حتى الآن.")}</p>`}<div class="form-actions"><a class="btn btn-primary" href="#plans">${activeMembership ? tr("Renew or change plan", "جدد الاشتراك أو غيره") : tr("Choose a plan", "اختر اشتراكاً")}</a><button class="btn btn-outline" type="button" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div><div class="admin-section"><h3>${tr("Profile details", "بيانات الحساب")}</h3><form class="admin-form" id="profile-form"><div class="field-grid"><div class="field"><label for="profile-name">${tr("Full name", "الاسم بالكامل")}</label><input id="profile-name" name="name" value="${escapeHTML(member.name)}" required></div><div class="field"><label for="profile-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="profile-phone" name="phone" value="${escapeHTML(member.phone || "")}" required></div></div><div class="field"><label for="profile-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="profile-email" value="${escapeHTML(member.email)}" disabled></div><button class="btn btn-outline btn-small" type="submit">${tr("Save profile", "حفظ البيانات")}</button></form></div>`;
+        ${membership ? `<div class="account-summary"><div class="summary-item"><span>${tr("Membership", "الاشتراك")}</span><strong>${tr(plan.titleEn, plan.titleAr)} / ${tr(track.en, track.ar)}</strong></div><div class="summary-item"><span>${tr("Status", "الحالة")}</span><strong><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></strong></div><div class="summary-item"><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div><div class="summary-item"><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)}</strong></div><div class="summary-item"><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div></div>` : `<p class="empty-state">${tr("No membership is linked to this account yet.", "لا يوجد اشتراك مرتبط بهذا الحساب حتى الآن.")}</p>`}<div class="form-actions"><a class="btn btn-primary" href="#plans">${activeMembership ? tr("Renew or change plan", "جدد الاشتراك أو غيره") : tr("Choose a plan", "اختر اشتراكاً")}</a><button class="btn btn-outline" type="button" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div><div class="admin-section"><h3>${tr("Profile photo", "الصورة الشخصية")}</h3><div class="profile-photo-row">${memberAvatarHtml(member, "xl")}<div><div class="profile-photo-actions"><label class="btn btn-outline btn-small" for="member-photo-file">${member.photoUrl ? tr("Change photo", "تغيير الصورة") : tr("Add a photo", "إضافة صورة")}</label><input id="member-photo-file" type="file" accept="image/*" hidden>${member.photoUrl ? `<button class="btn btn-outline btn-small" type="button" data-action="member-remove-photo">${tr("Remove photo", "حذف الصورة")}</button>` : ""}</div><p class="fine-print">${tr("Shown to club staff in the dashboard and at check-in. Only you and club staff can see it.", "تظهر لفريق النادي في لوحة الإدارة وعند تسجيل الحضور. لا يراها إلا أنت وفريق النادي.")}</p></div></div></div><div class="admin-section"><h3>${tr("Profile details", "بيانات الحساب")}</h3><form class="admin-form" id="profile-form"><div class="field-grid"><div class="field"><label for="profile-name">${tr("Full name", "الاسم بالكامل")}</label><input id="profile-name" name="name" value="${escapeHTML(member.name)}" required></div><div class="field"><label for="profile-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="profile-phone" name="phone" value="${escapeHTML(member.phone || "")}" required></div></div><div class="field"><label for="profile-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="profile-email" value="${escapeHTML(member.email)}" disabled></div><button class="btn btn-outline btn-small" type="submit">${tr("Save profile", "حفظ البيانات")}</button></form></div>`;
       }
       return `${pageIntro("Member area", "منطقة الأعضاء", "Your training, on track.", "تدريبك في مساره.", "Membership details and payment records.", "تفاصيل الاشتراك والمدفوعات.")}<section class="container account-layout">${nav}<div class="account-main">${content}</div></section>`;
     }
@@ -1833,8 +1924,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Member count", "عدد الأعضاء")}</h3><p>${tr("Total on the books", "إجمالي المسجلين")}</p></div>${dashLineChart(countSeries)}</section>
       </div>
       <div class="dash-grid-2 equal">
-        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { return `<li><span class="dash-ava">${initials(paymentDisplayName(p))}</span><div class="dash-list-main"><strong>${escapeHTML(paymentDisplayName(p))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
-        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Expiring soon", "تنتهي قريباً")}</h3><p>${tr("Next 7 days", "خلال 7 أيام")}</p></div>${expiring.length ? `<ul class="dash-list">${expiring.map(m => { const member = memberById(m.memberId); const left = daysLeft(m); return `<li><span class="dash-ava">${initials(member?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${planTitle(planById(m.duration))} · ${tr("ends", "ينتهي")} ${formatDate(m.end)}</span></div><span class="dash-chip st-expiring">${left}${tr("D left", " يوم متبق")}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No memberships expire in the next 7 days.", "لا توجد اشتراكات تنتهي خلال الأيام السبعة القادمة.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { return `<li>${paymentAvatarHtml(p)}<div class="dash-list-main"><strong>${escapeHTML(paymentDisplayName(p))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Expiring soon", "تنتهي قريباً")}</h3><p>${tr("Next 7 days", "خلال 7 أيام")}</p></div>${expiring.length ? `<ul class="dash-list">${expiring.map(m => { const member = memberById(m.memberId); const left = daysLeft(m); return `<li>${memberAvatarHtml(member)}<div class="dash-list-main"><strong>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${planTitle(planById(m.duration))} · ${tr("ends", "ينتهي")} ${formatDate(m.end)}</span></div><span class="dash-chip st-expiring">${left}${tr("D left", " يوم متبق")}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No memberships expire in the next 7 days.", "لا توجد اشتراكات تنتهي خلال الأيام السبعة القادمة.")}</p>`}</section>
       </div>
       <div class="dash-strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div><strong>${checkinsToday}</strong><span>${tr("Check-ins today", "حضور اليوم")}</span></div>
@@ -1875,7 +1966,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <button type="button" class="dash-btn" data-action="dash-clear" data-screen="members">${tr("Clear", "مسح")}</button>
       </div>
       ${total ? `<div class="table-wrap"><table><thead><tr>${sortTh("number", "No.", "رقم")}${sortTh("name", "Member", "العضو")}${sortTh("phone", "Phone", "الهاتف")}${sortTh("plan", "Plan", "الاشتراك")}${sortTh("start", "Start", "يبدأ")}${sortTh("end", "End", "ينتهي")}${sortTh("status", "Status", "الحالة")}<th><span class="dash-sort" style="cursor:default">${tr("Actions", "الإجراءات")}</span></th></tr></thead><tbody>
-        ${pageRows.map(r => `<tr data-dash-member-row="${escapeHTML(r.member.id)}"><td><strong>#${r.member.memberNumber != null ? r.member.memberNumber : "—"}</strong></td><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member.name)}<small>${r.lastPaid ? `${tr("Last paid", "آخر دفع")} ${formatDate(r.lastPaid)}` : tr("No payment yet", "لا يوجد دفع بعد")}</small></span></span></td><td><bdi>${escapeHTML(r.member.phone || "-")}</bdi></td><td>${r.plan ? `${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.membership.track))}</small>` : tr("None", "لا يوجد")}</td><td>${r.membership ? formatDate(r.membership.start) : "-"}</td><td>${r.membership ? formatDate(r.membership.end) : "-"}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-edit-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Edit", "تعديل")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16l-1 4Z"/><path d="M13.5 6.5l3 3"/></svg></button>${isAdmin() ? `<button type="button" class="table-button danger" data-action="dash-delete-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Delete", "حذف")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>` : ""}</span></td></tr>`).join("")}
+        ${pageRows.map(r => `<tr data-dash-member-row="${escapeHTML(r.member.id)}"><td><strong>#${r.member.memberNumber != null ? r.member.memberNumber : "—"}</strong></td><td><span style="display:flex;align-items:center;gap:12px">${memberAvatarHtml(r.member)}<span style="display:block;min-width:0">${escapeHTML(r.member.name)}<small>${r.lastPaid ? `${tr("Last paid", "آخر دفع")} ${formatDate(r.lastPaid)}` : tr("No payment yet", "لا يوجد دفع بعد")}</small></span></span></td><td><bdi>${escapeHTML(r.member.phone || "-")}</bdi></td><td>${r.plan ? `${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.membership.track))}</small>` : tr("None", "لا يوجد")}</td><td>${r.membership ? formatDate(r.membership.start) : "-"}</td><td>${r.membership ? formatDate(r.membership.end) : "-"}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-edit-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Edit", "تعديل")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16l-1 4Z"/><path d="M13.5 6.5l3 3"/></svg></button>${isAdmin() ? `<button type="button" class="table-button danger" data-action="dash-delete-member" data-id="${escapeHTML(r.member.id)}" aria-label="${tr("Delete", "حذف")} ${escapeHTML(r.member.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>` : ""}</span></td></tr>`).join("")}
       </tbody></table></div>
       <div class="dash-pages"><span>${tr("Showing", "عرض")} ${(dash.mPage - 1) * 10 + 1}–${Math.min(total, dash.mPage * 10)} ${tr("of", "من")} ${total} ${tr("members", "عضو")}</span><span class="dash-pages-nav"><button type="button" data-action="dash-page" data-screen="members" data-page="${dash.mPage - 1}" ${dash.mPage <= 1 ? "disabled" : ""}>${tr("Prev", "السابق")}</button>${Array.from({ length: pages }, (_, i) => `<button type="button" data-action="dash-page" data-screen="members" data-page="${i + 1}" ${dash.mPage === i + 1 ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}<button type="button" data-action="dash-page" data-screen="members" data-page="${dash.mPage + 1}" ${dash.mPage >= pages ? "disabled" : ""}>${tr("Next", "التالي")}</button></span></div>`
         : `<p class="dash-empty">${tr("No members match these filters.", "لا يوجد أعضاء يطابقون هذه التصفية.")}</p>`}`;
@@ -1915,7 +2006,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <button type="button" class="dash-btn" data-action="dash-clear" data-screen="subscriptions">${tr("Clear", "مسح")}</button>
       </div>
       ${rows.length ? `<div class="table-wrap"><table><thead><tr>${sortTh("member", "Member", "العضو")}${sortTh("plan", "Plan", "الاشتراك")}${sortTh("start", "Start", "يبدأ")}${sortTh("end", "End", "ينتهي")}${sortTh("days", "Days left", "الأيام المتبقية")}${sortTh("status", "Status", "الحالة")}<th><span class="dash-sort" style="cursor:default">${tr("Action", "الإجراء")}</span></th></tr></thead><tbody>
-        ${rows.map(r => `<tr><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member?.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(r.member?.phone || "")}</small></span></span></td><td>${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.m.track))}</small></td><td>${formatDate(r.m.start)}</td><td>${formatDate(r.m.end)}</td><td>${daysLeft(r.m)}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-renew" data-id="${escapeHTML(r.m.id)}">${tr("Renew", "تجديد")}</button><button type="button" class="table-button" data-action="dash-freeze" data-id="${escapeHTML(r.m.id)}">${r.m.frozen ? tr("Resume", "استئناف") : tr("Freeze", "تجميد")}</button>${r.member?.phone && r.status === "expiring" ? `<a class="table-button" href="${waExpiring(r.member, r.m)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`).join("")}
+        ${rows.map(r => `<tr><td><span style="display:flex;align-items:center;gap:12px">${memberAvatarHtml(r.member)}<span style="display:block;min-width:0">${escapeHTML(r.member?.name || tr("Removed member", "عضو محذوف"))}<small>${escapeHTML(r.member?.phone || "")}</small></span></span></td><td>${escapeHTML(planTitle(r.plan))}<small>${escapeHTML(trackLabel(r.m.track))}</small></td><td>${formatDate(r.m.start)}</td><td>${formatDate(r.m.end)}</td><td>${daysLeft(r.m)}</td><td>${dashChip(r.status)}</td><td><span class="table-actions"><button type="button" class="table-button" data-action="dash-renew" data-id="${escapeHTML(r.m.id)}">${tr("Renew", "تجديد")}</button><button type="button" class="table-button" data-action="dash-freeze" data-id="${escapeHTML(r.m.id)}">${r.m.frozen ? tr("Resume", "استئناف") : tr("Freeze", "تجميد")}</button>${r.member?.phone && r.status === "expiring" ? `<a class="table-button" href="${waExpiring(r.member, r.m)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`).join("")}
       </tbody></table></div><p class="dash-sub" style="margin-top:14px">${rows.length} ${tr("subscriptions shown", "اشتراك معروض")}</p>`
         : `<p class="dash-empty">${tr("No subscriptions match these filters.", "لا توجد اشتراكات تطابق هذه التصفية.")}</p>`}`;
     }
@@ -1925,6 +2016,12 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
        with a "Single session" label instead of a plan title. The "Removed
        member" fallback is only for a member row that no longer exists. */
     function paymentDisplayName(p) { const m = memberById(p.memberId); return m?.name || p.guestName || tr("Removed member", "عضو محذوف"); }
+    /* Payment rows: the member's photo when there is one; guest sessions and
+       removed members keep the initials avatar. */
+    function paymentAvatarHtml(p, cls) {
+      const m = memberById(p.memberId);
+      return m ? memberAvatarHtml(m, cls) : `<span class="dash-ava${cls ? " " + cls : ""}">${initials(paymentDisplayName(p))}</span>`;
+    }
     function paymentDisplaySub(p) { const m = memberById(p.memberId); const ms = m ? membershipFor(m.id) : null; return ms ? planTitle(planById(ms.duration)) : (p.guestName ? tr("Single session", "جلسة واحدة") : ""); }
     function paymentWaLink(r) {
       if (!r.member?.phone) return "";
@@ -1964,7 +2061,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <button type="button" class="dash-btn" data-action="dash-clear" data-screen="payments">${tr("Clear", "مسح")}</button>
       </div>
       ${rows.length ? `<div class="table-wrap"><table><thead><tr>${sortTh("date", "Date", "التاريخ")}${sortTh("member", "Member", "العضو")}${sortTh("amount", "Amount", "المبلغ")}${sortTh("method", "Method", "الطريقة")}${sortTh("status", "Status", "الحالة")}<th>${tr("Proof", "الإثبات")}</th><th>${tr("Ref", "المرجع")}</th><th><span class="dash-sort" style="cursor:default">${tr("Action", "الإجراء")}</span></th></tr></thead><tbody>
-        ${rows.map(r => { const wa = paymentWaLink(r); return `<tr><td>${formatDate(r.p.date)}</td><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(paymentDisplayName(r.p))}</span><span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(r.p))}<small>${escapeHTML(paymentDisplaySub(r.p))}</small></span></span></td><td><bdi>${moneyNum(r.p.amount)}</bdi></td><td>${escapeHTML(r.p.method)}</td><td>${dashChip(r.p.status)}</td><td>${proofChip(r.p.proofStatus || "none")}${r.p.proofUrl ? ` <button type="button" class="table-button" data-action="dash-open-proof" data-id="${escapeHTML(r.p.id)}">${tr("View", "عرض")}</button>` : ""}${r.p.proofRef ? `<small style="display:block;margin-top:3px">${escapeHTML(r.p.proofRef)}</small>` : ""}</td><td>${escapeHTML(r.p.reference || r.p.id)}</td><td><span class="table-actions">${r.p.status === "pending" ? `<button type="button" class="table-button" data-action="dash-mark-paid" data-id="${escapeHTML(r.p.id)}">${tr("Mark paid", "تأكيد الدفع")}</button>` : r.p.status === "paid" ? `<button type="button" class="table-button danger" data-action="dash-refund-payment" data-id="${escapeHTML(r.p.id)}">${tr("Refund", "استرداد")}</button>` : `<span class="dash-kpi-note">—</span>`}${wa ? `<a class="table-button" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`; }).join("")}
+        ${rows.map(r => { const wa = paymentWaLink(r); return `<tr><td>${formatDate(r.p.date)}</td><td><span style="display:flex;align-items:center;gap:12px">${paymentAvatarHtml(r.p)}<span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(r.p))}<small>${escapeHTML(paymentDisplaySub(r.p))}</small></span></span></td><td><bdi>${moneyNum(r.p.amount)}</bdi></td><td>${escapeHTML(r.p.method)}</td><td>${dashChip(r.p.status)}</td><td>${proofChip(r.p.proofStatus || "none")}${r.p.proofUrl ? ` <button type="button" class="table-button" data-action="dash-open-proof" data-id="${escapeHTML(r.p.id)}">${tr("View", "عرض")}</button>` : ""}${r.p.proofRef ? `<small style="display:block;margin-top:3px">${escapeHTML(r.p.proofRef)}</small>` : ""}</td><td>${escapeHTML(r.p.reference || r.p.id)}</td><td><span class="table-actions">${r.p.status === "pending" ? `<button type="button" class="table-button" data-action="dash-mark-paid" data-id="${escapeHTML(r.p.id)}">${tr("Mark paid", "تأكيد الدفع")}</button>` : r.p.status === "paid" ? `<button type="button" class="table-button danger" data-action="dash-refund-payment" data-id="${escapeHTML(r.p.id)}">${tr("Refund", "استرداد")}</button>` : `<span class="dash-kpi-note">—</span>`}${wa ? `<a class="table-button" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`; }).join("")}
       </tbody></table></div><p class="dash-sub" style="margin-top:14px">${tr("Showing", "عرض")} ${rows.length} ${tr("of", "من")} ${data.payments.length} ${tr("payments", "دفعة")}</p>`
         : `<p class="dash-empty">${tr("No payments match these filters.", "لا توجد مدفوعات تطابق هذه التصفية.")}</p>`}`;
     }
@@ -1998,7 +2095,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         ${byMethod.length ? `<ul class="dash-list">${byMethod.map(m => `<li><div class="dash-list-main"><strong>${escapeHTML(m.method)}</strong></div><span class="dash-list-amount">${moneyNum(m.total)}<small>EGP</small></span></li>`).join("")}</ul>` : `<p class="dash-empty">${tr("No paid payments that day.", "لا توجد دفعات مدفوعة في ذلك اليوم.")}</p>`}
       </section>
       ${dayPayments.length ? `<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Ref", "المرجع")}</th></tr></thead><tbody>
-        ${dayPayments.map(p => `<tr><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(paymentDisplayName(p))}</span><span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(p))}<small>${escapeHTML(paymentDisplaySub(p))}</small></span></span></td><td>${escapeHTML(p.method)}</td><td><bdi>${moneyNum(p.amount)}</bdi></td><td>${dashChip(p.status)}</td><td>${escapeHTML(p.reference || p.id)}</td></tr>`).join("")}
+        ${dayPayments.map(p => `<tr><td><span style="display:flex;align-items:center;gap:12px">${paymentAvatarHtml(p)}<span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(p))}<small>${escapeHTML(paymentDisplaySub(p))}</small></span></span></td><td>${escapeHTML(p.method)}</td><td><bdi>${moneyNum(p.amount)}</bdi></td><td>${dashChip(p.status)}</td><td>${escapeHTML(p.reference || p.id)}</td></tr>`).join("")}
       </tbody></table></div><p class="dash-sub" style="margin-top:14px">${dayPayments.length} ${tr("payments", "دفعة")}</p>`
         : `<p class="dash-empty">${tr("No payments on this day.", "لا توجد مدفوعات في هذا اليوم.")}</p>`}`;
     }
@@ -2026,11 +2123,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Check in a member", "تسجيل حضور عضو")}</h3><p>${tr("Search, pick, record", "ابحث ثم اختر ثم سجل")}</p></div>
         <input id="dash-ci-search" type="search" placeholder="${tr("Search by name, phone or member number", "ابحث بالاسم أو الهاتف أو رقم العضو")}" value="${escapeHTML(dash.ciSearch)}" autocomplete="off" style="min-height:56px;font-size:15px">
         ${needle && !matches.length ? `<p class="dash-empty">${tr("No member matches that search.", "لا يوجد عضو يطابق هذا البحث.")}</p>` : ""}
-        ${matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-ci-pick" data-id="${escapeHTML(m.id)}"><span class="dash-ava">${initials(m.name)}</span><span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${m.memberNumber != null ? `#${m.memberNumber} · ` : ""}${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("")}
-        ${picked ? `<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--panel-raised)"><span class="dash-ava lg">${initials(picked.name)}</span><div style="flex:1"><strong style="font-size:16px">${escapeHTML(picked.name)}</strong><span style="display:block;color:var(--muted);font-size:12px">${picked.memberNumber != null ? `#${picked.memberNumber} · ` : ""}${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span></div><button type="button" class="dash-btn dash-btn-primary" data-action="dash-ci-now" data-id="${escapeHTML(picked.id)}" ${alreadyToday ? "disabled" : ""}>${alreadyToday ? tr("Already checked in today", "تم تسجيل حضوره اليوم") : tr("Record check-in now", "سجل الحضور الآن")}</button></div>` : ""}
+        ${matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-ci-pick" data-id="${escapeHTML(m.id)}">${memberAvatarHtml(m)}<span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${m.memberNumber != null ? `#${m.memberNumber} · ` : ""}${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("")}
+        ${picked ? `<div style="display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--panel-raised)">${memberAvatarHtml(picked, "xl")}<div style="flex:1"><strong style="font-size:16px">${escapeHTML(picked.name)}</strong><span style="display:block;color:var(--muted);font-size:12px">${picked.memberNumber != null ? `#${picked.memberNumber} · ` : ""}${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span></div><button type="button" class="dash-btn dash-btn-primary" data-action="dash-ci-now" data-id="${escapeHTML(picked.id)}" ${alreadyToday ? "disabled" : ""}>${alreadyToday ? tr("Already checked in today", "تم تسجيل حضوره اليوم") : tr("Record check-in now", "سجل الحضور الآن")}</button></div>` : ""}
       </section>
       <div class="dash-grid-2" style="margin-top:20px">
-        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Today's check-ins", "حضور اليوم")}</h3><p>${todayList.length} ${tr("so far", "حتى الآن")}</p></div>${todayList.length ? `<ul class="dash-list">${todayList.map(a => { const m = memberById(a.memberId); return `<li><span class="dash-ava">${initials(m?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${escapeHTML(m?.email || "")}</span></div><span class="dash-list-amount" style="font-size:16px">${escapeHTML(a.time)}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No check-ins recorded yet today.", "لم يتم تسجيل أي حضور اليوم بعد.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Today's check-ins", "حضور اليوم")}</h3><p>${todayList.length} ${tr("so far", "حتى الآن")}</p></div>${todayList.length ? `<ul class="dash-list">${todayList.map(a => { const m = memberById(a.memberId); return `<li>${memberAvatarHtml(m)}<div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${escapeHTML(m?.email || "")}</span></div><span class="dash-list-amount" style="font-size:16px">${escapeHTML(a.time)}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No check-ins recorded yet today.", "لم يتم تسجيل أي حضور اليوم بعد.")}</p>`}</section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Check-ins per day", "الحضور اليومي")}</h3><p>${tr("Last 14 days", "آخر 14 يوماً")}</p></div>${dashBarChart(series, tr("Check-ins per day, last 14 days", "الحضور اليومي خلال آخر 14 يوماً"))}</section>
       </div>`;
     }
@@ -2531,6 +2628,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           ${dashField(null, "dash-m-track", "Access track", "نوع الدخول", `<select id="dash-m-track" name="track"><option value="all" ${track === "all" ? "selected" : ""}>${tr("All equipment", "كل الأجهزة")}</option><option value="weights" ${track === "weights" ? "selected" : ""}>${tr("Weights only", "الأوزان فقط")}</option></select>`, "track")}
         </div>
         ${dashField(null, "dash-m-start", "Start date", "تاريخ البدء", `<input id="dash-m-start" name="start" type="date" value="${escapeHTML(start)}">`, "start")}
+        ${dashField(null, "dash-m-photo", "Member photo (optional)", "صورة العضو (اختيارية)", `<div class="dash-photo-field">${member ? memberAvatarHtml(member, "lg") : `<span class="dash-ava lg">${dashIcon("members")}</span>`}<div><input id="dash-m-photo" name="photo" type="file" accept="image/*">${member?.photoUrl ? `<label class="checkline"><input type="checkbox" name="removePhoto" value="1"><span>${tr("Remove current photo", "حذف الصورة الحالية")}</span></label>` : ""}<p class="dash-note">${tr("Shown in the dashboard and at check-in. The member can change it from their account.", "تظهر في لوحة الإدارة وعند تسجيل الحضور. يمكن للعضو تغييرها من حسابه.")}</p></div></div>`, "photo")}
         <p class="dash-note">${tr("The member activates online access by signing up on the site with this email address.", "يفعّل العضو الدخول الإلكتروني بالتسجيل في الموقع بهذا البريد الإلكتروني.")}</p>
         <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${member ? tr("Save changes", "حفظ التغييرات") : tr("Add member", "إضافة عضو")}</button></div>
       </form>`);
@@ -2542,7 +2640,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const plan = planById(planId);
       const end = addMonths(start, plan.months);
       const amount = planAmount(planId, track);
-      const member = { id: makeId("m"), name, email, phone, joined: dateOffset(0), memberNumber: null, authUserId: null };
+      const member = { id: makeId("m"), name, email, phone, joined: dateOffset(0), memberNumber: null, authUserId: null, photoUrl: "" };
       const res = await dbInsert("members", memberRow(member));
       if (res.error) { showToast(dbErrorMessage(res), "error"); return { ok: false, member: null }; }
       if (res.data) member.memberNumber = res.data.member_number ?? null;
@@ -2580,11 +2678,24 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       ok = dashSetError(form, "start", !start ? tr("Start date is required.", "تاريخ البدء مطلوب.") : end <= start ? tr("End date must be after the start date.", "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.") : "") && ok;
       if (!ok) return;
       const amount = planAmount(planId, track);
+      /* Optional member photo: a failed upload never blocks the save. */
+      const photoFile = form.querySelector('#dash-m-photo')?.files?.[0] || null;
+      const removePhoto = !!values.get("removePhoto");
+      const applyPhoto = async member => {
+        try {
+          if (photoFile) await setMemberPhoto(member, photoFile);
+          else if (removePhoto && member.photoUrl) await removeMemberPhoto(member);
+          return "";
+        } catch (e) {
+          return " " + tr("The photo could not be saved.", "تعذر حفظ الصورة.");
+        }
+      };
       if (!id) {
         const created = await createMemberWithMembership({ name, phone, email, planId, track, start });
         if (!created.ok) return;
+        const photoNote = await applyPhoto(created.member);
         closeDashModal(); renderApp(false);
-        showToast(created.member.memberNumber != null ? `${tr("Member added. Member number", "تمت إضافة العضو. رقم العضو")} #${created.member.memberNumber}.` : tr("Member added.", "تمت إضافة العضو."));
+        showToast((created.member.memberNumber != null ? `${tr("Member added. Member number", "تمت إضافة العضو. رقم العضو")} #${created.member.memberNumber}.` : tr("Member added.", "تمت إضافة العضو.")) + photoNote);
       } else {
         const member = memberById(id);
         if (!member) return;
@@ -2606,8 +2717,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           const pres = await dbInsert("payments", paymentRow(payment));
           if (!pres.error) data.payments.push(payment);
         }
+        const photoNote = await applyPhoto(member);
         closeDashModal(); renderApp(false);
-        showToast(tr("Member updated.", "تم تحديث بيانات العضو."));
+        showToast(tr("Member updated.", "تم تحديث بيانات العضو.") + photoNote);
       }
     }
     function openMemberPanel(memberId) {
@@ -2623,7 +2735,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (latestPayment && latestPayment.proofStatus === "approved") waBtn = `<a class="dash-btn" href="${waProofApproved(member, latestPayment)}" target="_blank" rel="noopener noreferrer">WhatsApp · ${tr("Payment confirmed", "تم تأكيد الدفع")}</a>`;
       else if (latestPayment && latestPayment.proofStatus === "rejected") waBtn = `<a class="dash-btn" href="${waProofRejected(member, latestPayment, latestPayment.proofNote || "")}" target="_blank" rel="noopener noreferrer">WhatsApp · ${tr("Proof rejected", "تم رفض الإثبات")}</a>`;
       else if (membership && derivedStatus(membership) === "expiring") waBtn = `<a class="dash-btn" href="${waExpiring(member, membership)}" target="_blank" rel="noopener noreferrer">WhatsApp · ${tr("Expiring soon", "ينتهي قريباً")}</a>`;
-      openDashModal(`<div class="dash-member-head"><span class="dash-ava lg">${initials(member.name)}</span><div><strong>${escapeHTML(member.name)}</strong><span>${escapeHTML(member.email)} · ${escapeHTML(member.phone || "")}</span></div></div>
+      openDashModal(`<div class="dash-member-head">${memberAvatarHtml(member, "lg")}<div><strong>${escapeHTML(member.name)}</strong><span>${escapeHTML(member.email)} · ${escapeHTML(member.phone || "")}</span></div></div>
       <div class="dash-detail-grid">
         <div><span>${tr("Member number", "رقم العضو")}</span><strong>${member.memberNumber != null ? `#${member.memberNumber}` : "—"}</strong></div>
         <div><span>${tr("Member card", "بطاقة العضو")}</span>${member.memberNumber != null ? `<span class="member-barcode"><svg data-barcode="${member.memberNumber}" role="img" aria-label="${tr("Member barcode", "باركود العضو")} ${member.memberNumber}"></svg></span>` : "<strong>—</strong>"}</div>
@@ -2984,7 +3096,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (!q) return "";
       const matches = searchMembers(q).slice(0, 8);
       if (!matches.length) return `<p class="dash-empty">${tr("No member matches that search.", "لا يوجد عضو يطابق هذا البحث.")}</p>`;
-      return matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-sub-pick" data-id="${escapeHTML(m.id)}"><span class="dash-ava">${initials(m.name)}</span><span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${m.memberNumber != null ? `#${m.memberNumber} · ` : ""}${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("");
+      return matches.map(m => `<button type="button" class="dash-ci-pick" data-action="dash-sub-pick" data-id="${escapeHTML(m.id)}">${memberAvatarHtml(m)}<span style="flex:1;text-align:start"><strong>${escapeHTML(m.name)}</strong><span>${m.memberNumber != null ? `#${m.memberNumber} · ` : ""}${escapeHTML(m.phone || "")} · ${escapeHTML(m.email)}</span></span></button>`).join("");
     }
     function subExistingHtml() {
       const picked = subModal.picked ? memberById(subModal.picked) : null;
@@ -2997,7 +3109,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           : `${tr("Current membership ended", "انتهى الاشتراك الحالي")} ${formatDate(current.end)} — ${tr("the new period starts today", "تبدأ الفترة الجديدة اليوم")}`)
         : tr("No current membership — the new one starts today.", "لا يوجد اشتراك حالي — يبدأ الاشتراك الجديد اليوم.")) : "";
       const pickedBlock = picked ? `
-      <div class="dash-sub-picked"><span class="dash-ava lg">${initials(picked.name)}</span><div style="flex:1;min-width:0"><strong>${escapeHTML(picked.name)}</strong><span>${picked.memberNumber != null ? `#${picked.memberNumber} · ` : ""}${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span><span>${current ? `${escapeHTML(planTitle(planById(current.duration)))} · ${escapeHTML(trackLabel(current.track))} · ${tr("ends", "ينتهي")} ${formatDate(current.end)}` : tr("No current membership", "لا يوجد اشتراك حالي")}</span></div></div>
+      <div class="dash-sub-picked">${memberAvatarHtml(picked, "lg")}<div style="flex:1;min-width:0"><strong>${escapeHTML(picked.name)}</strong><span>${picked.memberNumber != null ? `#${picked.memberNumber} · ` : ""}${escapeHTML(picked.email)} · ${escapeHTML(picked.phone || "")}</span><span>${current ? `${escapeHTML(planTitle(planById(current.duration)))} · ${escapeHTML(trackLabel(current.track))} · ${tr("ends", "ينتهي")} ${formatDate(current.end)}` : tr("No current membership", "لا يوجد اشتراك حالي")}</span></div></div>
       <form id="dash-subscription-form">
         <input type="hidden" name="memberId" value="${escapeHTML(picked.id)}">
         <div class="dash-field-grid">
@@ -3371,6 +3483,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         else showToast(tr("Password-reset email sent. Check your inbox.", "تم إرسال بريد إعادة تعيين كلمة المرور. تحقق من بريدك."));
       }
       else if (action === "member-upload-proof") openProofUploadModal(button.dataset.id);
+      else if (action === "member-remove-photo") {
+        const member = currentMember();
+        if (!member) return;
+        try {
+          await removeMemberPhoto(member);
+          renderApp(false);
+          showToast(tr("Photo removed.", "تم حذف الصورة."));
+        } catch (e) {
+          showToast((e && e.message) || tr("Could not remove the photo.", "تعذر حذف الصورة."), "error");
+        }
+      }
       else if (action === "member-view-proof") {
         const payment = data.payments.find(p => p.id === button.dataset.id);
         const url = payment?.proofUrl ? await proofSignedUrl(payment.proofUrl) : null;
@@ -3495,6 +3618,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         updateCheckoutTotal();
       } else if (event.target.id === "payment-method") {
         updatePaymentMethodUI();
+      } else if (event.target.id === "signup-photo") {
+        const file = event.target.files && event.target.files[0];
+        const preview = document.getElementById("signup-photo-preview");
+        if (file && preview) preview.innerHTML = `<span class="dash-ava lg"><img class="dash-ava-img" src="${URL.createObjectURL(file)}" alt=""></span>`;
+      } else if (event.target.id === "member-photo-file") {
+        const file = event.target.files && event.target.files[0];
+        if (file) handleMemberPhotoChange(file);
       } else if (event.target.hasAttribute("data-dash-state")) {
         const key = event.target.dataset.dashState;
         dash[key] = event.target.value;
@@ -3568,6 +3698,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const methodValue = String(values.get("paymentMethod") || "cash");
       const method = methodValue === "demo-card" ? "Demo card" : methodValue === "wallet" ? "Wallet" : "Cash";
       const proofFile = form.querySelector('#proof-file')?.files?.[0] || null;
+      const photoFile = form.querySelector('#signup-photo')?.files?.[0] || null;
       const proofRef = String(values.get("proofRef") || "").trim();
       const proofErr = document.getElementById("proof-error");
       if (methodValue === "wallet" && data.settings.proofRequired && !proofFile) {
@@ -3629,9 +3760,27 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           showToast(tr("Membership created, but the proof upload failed. You can upload it later from My payments.", "تم إنشاء الاشتراك، لكن فشل رفع الإثبات. يمكنك رفعه لاحقاً من مدفوعاتي."), "error");
         }
       }
+      /* Optional profile photo: uploaded only now that the Auth account and
+         member row exist. A failure never blocks or undoes the signup. */
+      let photoNote = "";
+      if (photoFile) {
+        try { await setMemberPhoto(member, photoFile); }
+        catch (e) { photoNote = " " + tr("Your account was created, but the photo could not be uploaded. You can add it later from your account.", "تم إنشاء حسابك، لكن تعذر رفع الصورة. يمكنك إضافتها لاحقاً من حسابك."); }
+      }
       appliedPromoCode = "";
-      showToast(tr("Membership created. Staff must confirm the payment before access activates.", "تم إنشاء الاشتراك. يجب أن يؤكد فريق النادي الدفع قبل تفعيل الدخول."));
+      showToast(tr("Membership created. Staff must confirm the payment before access activates.", "تم إنشاء الاشتراك. يجب أن يؤكد فريق النادي الدفع قبل تفعيل الدخول.") + photoNote);
       goTo("member/membership");
+    }
+    async function handleMemberPhotoChange(file) {
+      const member = currentMember();
+      if (!member || !file) return;
+      try {
+        await setMemberPhoto(member, file);
+        renderApp(false);
+        showToast(tr("Photo updated.", "تم تحديث الصورة."));
+      } catch (e) {
+        showToast((e && e.message) || tr("Photo upload failed.", "فشل رفع الصورة."), "error");
+      }
     }
     async function handleMemberProof(form) {
       const paymentId = form.dataset.id || "";
