@@ -505,7 +505,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
   .dash-nav { display: flex; overflow-x: auto; padding: 0 8px; min-width: 0; }
   .dash-nav a { flex: 0 0 auto; padding: 12px; border-inline-start: 0; border-bottom: 2px solid transparent; }
   .dash-nav a[aria-current="page"] { border-bottom-color: var(--red); background: transparent; }
-  .dash-side-foot { display: none; }
+  .dash-side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 16px; }
+  .dash-side-foot strong { margin-top: 0; }
+  .dash-side-foot-actions { margin-top: 0; margin-inline-start: auto; }
+  .dash-side-foot-actions .table-button { flex: 0 0 auto; padding: 0 14px; }
   .dash-plan-grid, .dash-trainer-grid { grid-template-columns: 1fr; }
   .dash-field-grid, .dash-detail-grid { grid-template-columns: 1fr; }
 }
