@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.0.1/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.0.1/bin/browser/JsBarcode.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -297,6 +297,11 @@
    Uses only the site's existing variables plus --red / --red-ink / --ok, which
    the dashboard brief itself defines (--red #ff3b30, green #3ddc84). The public
    site keeps its lime accent; red is used only inside .dash. */
+
+/* ---- public site only: lime becomes the dashboard red (dashboard untouched,
+   because the dashboard always runs under body.dash-mode) ---- */
+body:not(.dash-mode) { --lime: #ff3b30; --lime-ink: #ffffff; }
+
 body.dash-mode .site-header, body.dash-mode .site-footer { display: none; }
 body.dash-mode #main { min-height: 0; }
 .dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: var(--ink); color: var(--paper); }
@@ -315,6 +320,8 @@ body.dash-mode #main { min-height: 0; }
 .dash-nav a[aria-current="page"] { border-inline-start-color: var(--red); background: rgba(255, 59, 48, .08); color: var(--red); }
 .dash-side-foot { padding: 18px 24px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .dash-side-foot strong { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.dash-side-foot-actions { display: flex; gap: 8px; margin-top: 12px; }
+.dash-side-foot-actions .table-button { flex: 1; min-height: 34px; }
 .dash-main { min-width: 0; padding: 36px clamp(20px, 3vw, 44px) 64px; }
 .dash-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
 .dash-kicker { margin: 0 0 8px; color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
@@ -500,9 +507,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     .table-button:hover { border-color: var(--lime); }
     .table-button.danger { color: var(--danger); }
     .table-button svg { width: 14px; height: 14px; vertical-align: -3px; }
-    .dash .table-button { color: var(--paper); }
+    .dash .table-button { display: inline-flex; align-items: center; justify-content: center; color: var(--paper); }
     .dash .table-button:hover { border-color: var(--paper); }
     .dash .table-button.danger { color: var(--danger); }
+    /* Payments settings checkboxes: small (~20px), vertically centred right
+       next to their labels. (The generic .dash input rule sets min-height
+       44px, which made them float oversized and centred before.) */
+    .dash .checkline { align-items: center; }
+    .dash .checkline input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: 0 0 auto; }
     .empty-state { padding: 23px 0; color: var(--muted); font-size: 12px; }
     .admin-form { max-width: 720px; margin-top: 23px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
     .admin-form h3 { margin: 0 0 19px; font-family: var(--font-display); font-size: 28px; font-weight: 600; text-transform: uppercase; }
@@ -528,6 +540,30 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     .gallery-modal .proof-modal h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 30px; font-weight: 700; text-transform: uppercase; }
     .gallery-modal .proof-modal > p { color: var(--muted); font-size: 13px; }
     .gallery-modal .proof-modal .modal-close { position: static; float: inline-end; }
+
+    /* ---- modal textareas span the full modal width ---- */
+    .dash-modal-card .dash-field { width: 100%; }
+    .dash-modal-card .dash-field > textarea { width: 100%; }
+
+    /* ---- Images section ---- */
+    .dash-image-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .dash-image-card { display: flex; gap: 18px; border: 1px solid var(--line); background: var(--panel); padding: 18px; }
+    .dash-image-thumb { width: 132px; height: 132px; flex: 0 0 auto; object-fit: cover; border: 1px solid var(--line); background: var(--ink-soft); }
+    .dash-image-body { flex: 1; min-width: 0; }
+    .dash-image-body h3 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+    .dash-image-body > p { margin: 5px 0 14px; color: var(--quiet); font-size: 11px; }
+    .dash-image-actions { display: flex; gap: 10px; }
+    @media (max-width: 1100px) { .dash-image-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 650px) { .dash-image-card { flex-direction: column; } .dash-image-thumb { width: 100%; height: 180px; } }
+
+    /* ---- FAQs section ---- */
+    .dash-faq-list { border: 1px solid var(--line); background: var(--panel); }
+    .dash-faq-row { display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px; border-top: 1px solid var(--line); }
+    .dash-faq-row:first-child { border-top: 0; }
+    .dash-faq-num { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel-raised); font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+    .dash-faq-main { flex: 1; min-width: 0; }
+    .dash-faq-main strong { display: block; font-size: 14px; font-weight: 700; }
+    .dash-faq-main p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .site-footer { padding: 60px var(--gutter) 24px; border-top: 1px solid var(--line); background: #080a09; }
     .footer-inner { width: min(100%, 1540px); margin-inline: auto; }
     .footer-main { display: grid; grid-template-columns: minmax(200px, 1.15fr) repeat(3, minmax(130px, .6fr)); gap: 38px; padding-bottom: 51px; }
@@ -707,7 +743,6 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <a href="#home" data-nav="home">Home</a>
         <a href="#plans" data-nav="plans">Plans</a>
         <a href="#coaches" data-nav="coaches">Coaches</a>
-        <a href="#schedule" data-nav="schedule">Schedule</a>
         <a href="#gallery" data-nav="gallery">Gallery</a>
       </nav>
       <div class="header-tools">
@@ -735,21 +770,31 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     const sb = (typeof window !== "undefined" && window.supabase && typeof window.supabase.createClient === "function")
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
     const PHOTO = {
-      woman: "https://images.pexels.com/photos/14524650/pexels-photo-14524650.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=2000",
-      man: "https://images.pexels.com/photos/5327456/pexels-photo-5327456.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
-      weights: "https://images.pexels.com/photos/19025674/pexels-photo-19025674.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
-      athlete: "https://images.pexels.com/photos/15549972/pexels-photo-15549972.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
-      kit: "https://images.pexels.com/photos/6628962/pexels-photo-6628962.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400",
-      stretch: "https://images.pexels.com/photos/12890895/pexels-photo-12890895.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400"
+      woman: "https://images.pexels.com/photos/14524650/pexels-photo-14524650.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1600",
+      man: "https://images.pexels.com/photos/5327456/pexels-photo-5327456.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200",
+      weights: "https://images.pexels.com/photos/19025674/pexels-photo-19025674.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200",
+      athlete: "https://images.pexels.com/photos/15549972/pexels-photo-15549972.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200",
+      kit: "https://images.pexels.com/photos/6628962/pexels-photo-6628962.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200",
+      stretch: "https://images.pexels.com/photos/12890895/pexels-photo-12890895.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1200"
     };
+    /* Site photo slots (Images dashboard section). The keys match PHOTO above;
+       site_images rows override the hardcoded URLs when the table has them. */
+    const SITE_IMAGE_SLOTS = [
+      { key: "woman", labelEn: "Hero photo", labelAr: "صورة الواجهة", useEn: "Home hero + gallery", useAr: "واجهة الرئيسية + المعرض" },
+      { key: "man", labelEn: "Home split photo", labelAr: "صورة قسم «ابدأ»", useEn: "Home “Show up” section + gallery", useAr: "قسم «ابدأ» في الرئيسية + المعرض" },
+      { key: "weights", labelEn: "Plan detail photo", labelAr: "صورة تفاصيل الاشتراك", useEn: "Plan detail page + gallery", useAr: "صفحة تفاصيل الاشتراك + المعرض" },
+      { key: "athlete", labelEn: "Home coach photo", labelAr: "صورة قسم المدربين", useEn: "Home coach section + gallery", useAr: "قسم المدربين في الرئيسية + المعرض" },
+      { key: "kit", labelEn: "CTA banner photo", labelAr: "صورة دعوة الاشتراك", useEn: "Home CTA banner + gallery", useAr: "بانر الدعوة في الرئيسية + المعرض" },
+      { key: "stretch", labelEn: "Gallery photo", labelAr: "صورة المعرض", useEn: "Gallery only", useAr: "المعرض فقط" }
+    ];
     const PLANS = [
       { id: "monthly", months: 1, titleEn: "One month", titleAr: "شهر واحد", shortEn: "A focused month. Start when you are ready.", shortAr: "شهر من التدريب المركز. ابدأ وقتما تكون مستعداً.", bestEn: "Flexible start", bestAr: "بداية مرنة" },
       { id: "quarterly", months: 3, titleEn: "Three months", titleAr: "ثلاثة أشهر", shortEn: "Enough time to build a rhythm that lasts.", shortAr: "وقت كافٍ لبناء روتين يستمر.", bestEn: "Most chosen", bestAr: "الخيار الأكثر طلباً" },
       { id: "annual", months: 12, titleEn: "Twelve months", titleAr: "اثنا عشر شهراً", shortEn: "A full year to make strength part of life.", shortAr: "عام كامل لتصبح القوة جزءاً من حياتك.", bestEn: "Best monthly rate", bestAr: "أفضل سعر شهري" }
     ];
     const TRACKS = {
-      all: { en: "All equipment", ar: "كل الأجهزة", descriptionEn: "Full access to strength and cardio equipment, plus group classes.", descriptionAr: "دخول كامل إلى أجهزة القوة والكارديو، بالإضافة إلى الحصص الجماعية.", featuresEn: ["Full strength and free-weight floor", "Cardio equipment access", "Group classes included", "A coach-led first-session orientation"], featuresAr: ["منطقة القوة والأوزان الحرة بالكامل", "استخدام أجهزة الكارديو", "الحصص الجماعية ضمن الاشتراك", "جلسة تعريفية أولى مع مدرب"] },
-      weights: { en: "Weights only", ar: "الأوزان فقط", descriptionEn: "A focused pass for the resistance and free-weight floor.", descriptionAr: "اشتراك مخصص لمنطقة المقاومة والأوزان الحرة.", featuresEn: ["Strength machines and free weights", "No cardio floor or group classes", "A coach-led first-session orientation", "Simple, focused access to the floor"], featuresAr: ["أجهزة القوة والأوزان الحرة", "لا يشمل الكارديو أو الحصص الجماعية", "جلسة تعريفية أولى مع مدرب", "دخول واضح ومخصص لمنطقة الأوزان"] }
+      all: { en: "All equipment", ar: "كل الأجهزة", descriptionEn: "Full access to strength and cardio equipment.", descriptionAr: "دخول كامل إلى أجهزة القوة والكارديو.", featuresEn: ["Full strength and free-weight floor", "Cardio equipment access", "A coach-led first-session orientation"], featuresAr: ["منطقة القوة والأوزان الحرة بالكامل", "استخدام أجهزة الكارديو", "جلسة تعريفية أولى مع مدرب"] },
+      weights: { en: "Weights only", ar: "الأوزان فقط", descriptionEn: "A focused pass for the resistance and free-weight floor.", descriptionAr: "اشتراك مخصص لمنطقة المقاومة والأوزان الحرة.", featuresEn: ["Strength machines and free weights", "No cardio floor", "A coach-led first-session orientation", "Simple, focused access to the floor"], featuresAr: ["أجهزة القوة والأوزان الحرة", "لا يشمل الكارديو", "جلسة تعريفية أولى مع مدرب", "دخول واضح ومخصص لمنطقة الأوزان"] }
     };
     const CLASS_DATA = [
       { id: "strength-lab", day: 0, time: "18:00", duration: 50, titleEn: "Strength lab", titleAr: "مختبر القوة", category: "strength", coach: "c-omar", descEn: "Compound lifts, clean technique and steady progress.", descAr: "تمارين مركبة، تكنيك سليم وتقدم ثابت." },
@@ -772,14 +817,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       { name: "Farah Mostafa", sinceEn: "Member since 2025", sinceAr: "عضوة منذ ٢٠٢٥", quoteEn: "I came in as a complete beginner. Nobody made me feel behind. I learned the movements at my pace, and that changed how I think about strength.", quoteAr: "بدأت كمبتدئة تماماً، ولم أشعر أنني متأخرة عن أحد. تعلمت الحركات على وتيرتي، وتغيرت نظرتي إلى القوة." }
     ];
     const FAQS = [
-      { qEn: "Which plan should I choose?", qAr: "أي اشتراك أختار؟", aEn: "Choose All equipment if you want the strength and cardio floor plus group classes. Choose Weights only if you plan to use the resistance and free-weight areas. Pick one, three or twelve months based on the commitment that feels realistic.", aAr: "اختر كل الأجهزة إذا كنت تريد استخدام أجهزة القوة والكارديو والحصص الجماعية. اختر الأوزان فقط إذا كان تدريبك في منطقة المقاومة والأوزان الحرة. حدد مدة شهر أو ثلاثة أو اثني عشر شهراً حسب التزامك المناسب." },
-      { qEn: "Can I visit before I sign up?", qAr: "هل يمكنني زيارة النادي قبل الاشتراك؟", aEn: "Yes. Use the contact form to tell us when you would like to stop by. A team member can walk you around the floor and help you choose the right access track.", aAr: "نعم. استخدم نموذج التواصل وأخبرنا بموعد زيارتك. يمكن لفريق النادي تعريفك بمناطق التدريب ومساعدتك في اختيار الاشتراك المناسب." },
-      { qEn: "Are group classes included?", qAr: "هل الحصص الجماعية ضمن الاشتراك؟", aEn: "Weekly group classes are included with All equipment. Weights only is for the strength and free-weight floor and does not include class bookings.", aAr: "الحصص الجماعية الأسبوعية ضمن اشتراك كل الأجهزة. اشتراك الأوزان فقط مخصص لمنطقة القوة والأوزان الحرة ولا يشمل حجز الحصص." },
-      { qEn: "How do class bookings work?", qAr: "كيف أحجز الحصص؟", aEn: "Sign in to your member area, open the weekly schedule and reserve a place. You can cancel a booking from My bookings. Places are limited so please cancel if your plans change.", aAr: "سجل الدخول إلى حسابك، وافتح الجدول الأسبوعي ثم احجز مكانك. يمكنك إلغاء الحجز من صفحة حجوزاتي. المقاعد محدودة، لذلك يرجى الإلغاء إذا تغيرت خططك." },
-      { qEn: "Can I pay online?", qAr: "هل يمكنني الدفع عبر الإنترنت؟", aEn: "Pay by cash at reception or by mobile wallet (Vodafone Cash / InstaPay) and attach a screenshot of the transfer. Staff confirm wallet payments in the dashboard before your membership activates.", aAr: "يمكنك الدفع نقداً في الاستقبال أو عبر المحفظة (فودافون كاش / إنستاباي) مع إرفاق لقطة من التحويل. يؤكد فريق النادي مدفوعات المحفظة من لوحة الإدارة قبل تفعيل اشتراكك." },
-      { qEn: "Can I pause or cancel my membership?", qAr: "هل يمكنني إيقاف الاشتراك مؤقتاً أو إلغاؤه؟", aEn: "Membership changes are handled by the club team. Send a message through the contact form with your account email and the change you need. Any pause or refund is subject to the membership terms.", aAr: "يتولى فريق النادي تعديلات الاشتراك. أرسل رسالة عبر نموذج التواصل مع بريد حسابك والتغيير المطلوب. يخضع الإيقاف أو الاسترداد لشروط العضوية." },
+      { qEn: "Which plan should I choose?", qAr: "أي اشتراك أختار؟", aEn: "Choose All equipment if you want the strength and cardio floor. Choose Weights only if you plan to use the resistance and free-weight areas. Pick one, three or twelve months based on the commitment that feels realistic.", aAr: "اختر كل الأجهزة إذا كنت تريد استخدام أجهزة القوة والكارديو. اختر الأوزان فقط إذا كان تدريبك في منطقة المقاومة والأوزان الحرة. حدد مدة شهر أو ثلاثة أو اثني عشر شهراً حسب التزامك المناسب." },
+      { qEn: "How do I pay?", qAr: "كيف أدفع؟", aEn: "Pay by cash at reception, or by mobile wallet (Vodafone Cash or InstaPay) and attach a screenshot of the transfer as proof. Staff confirm wallet payments in the dashboard before your membership activates.", aAr: "يمكنك الدفع نقداً في الاستقبال، أو عبر المحفظة (فودافون كاش أو إنستاباي) مع إرفاق لقطة من التحويل كإثبات. يؤكد فريق النادي مدفوعات المحفظة من لوحة الإدارة قبل تفعيل اشتراكك." },
+      { qEn: "Can I freeze my membership?", qAr: "هل يمكنني تجميد اشتراكي؟", aEn: "Freezing is not available at the moment. Your membership runs from its start date to its end date without pauses.", aAr: "التجميد غير متاح حالياً. يسري الاشتراك من تاريخ بدايته إلى تاريخ انتهائه دون إيقاف مؤقت." },
+      { qEn: "Can I cancel or get a refund?", qAr: "هل يمكنني الإلغاء أو استرداد المبلغ؟", aEn: "No. Memberships cannot be cancelled and payments are not refunded. Please choose your plan and dates carefully before you pay.", aAr: "لا. لا يمكن إلغاء الاشتراك ولا استرداد المدفوعات. يرجى اختيار الاشتراك والتواريخ بعناية قبل الدفع." },
+      { qEn: "Can I try the gym before joining?", qAr: "هل يمكنني تجربة النادي قبل الاشتراك؟", aEn: "There is no free trial. You can book one single paid session to try the gym before choosing a membership.", aAr: "لا توجد تجربة مجانية. يمكنك حجز حصة واحدة مدفوعة لتجربة النادي قبل اختيار الاشتراك." },
+      { qEn: "Is there an age limit?", qAr: "هل يوجد حد للعمر؟", aEn: "No. Members of all ages are welcome.", aAr: "لا. نرحب بالأعضاء من جميع الأعمار." },
+      { qEn: "What are the women's hours?", qAr: "ما مواعيد السيدات؟", aEn: "Women's hours are from 9:00 AM to 2:00 PM.", aAr: "مواعيد السيدات من 9:00 صباحاً إلى 2:00 ظهراً." },
+      { qEn: "Where is Power Gym, and when is it open?", qAr: "أين يقع باور جيم، ومتى يفتح؟", aEn: "Power Gym is in El Mahalla El Kubra, El-Tor'aa Street, in front of Tito for Computers. We are open Saturday to Thursday, 9:00 AM to 3:00 AM. Friday is closed.", aAr: "يقع باور جيم في المحلة الكبرى، شارع الطرعة، أمام تيتو للكمبيوتر. نفتح من السبت إلى الخميس من 9:00 صباحاً إلى 3:00 بعد منتصف الليل. الجمعة مغلق." },
+      { qEn: "Do you offer personal training?", qAr: "هل تقدمون تدريباً شخصياً؟", aEn: "There are no personal-training packages at the moment, but the floor coaches train and guide members during their sessions.", aAr: "لا توجد باقات تدريب شخصي حالياً، لكن مدربي الصالة يدربون الأعضاء ويرشدونهم أثناء حصصهم." },
       { qEn: "What should I bring for my first session?", qAr: "ماذا أحضر في أول حصة؟", aEn: "Wear comfortable training clothes and clean indoor shoes, bring water and arrive a few minutes early. A coach can help you get oriented before you start.", aAr: "ارتدِ ملابس تدريب مريحة وحذاءً نظيفاً للاستخدام الداخلي، وأحضر الماء وحاول الوصول قبل الموعد بدقائق. سيساعدك المدرب على التعرف إلى المكان قبل البدء." },
-      { qEn: "Where is Power Gym?", qAr: "أين يقع باور جيم؟", aEn: "Power Gym is in El Mahalla El Kubra, Gharbia Governorate, Egypt. Open the map search from our Contact & location page for the latest directions.", aAr: "يقع باور جيم في المحلة الكبرى بمحافظة الغربية في مصر. افتح البحث على الخريطة من صفحة التواصل والموقع للحصول على أحدث الاتجاهات." }
+      { qEn: "Can I visit before I sign up?", qAr: "هل يمكنني زيارة النادي قبل الاشتراك؟", aEn: "Yes. Use the contact form to tell us when you would like to stop by. A team member can walk you around the floor and help you choose the right membership.", aAr: "نعم. استخدم نموذج التواصل وأخبرنا بموعد زيارتك. يمكن لفريق النادي تعريفك بمناطق التدريب ومساعدتك في اختيار الاشتراك المناسب." }
     ];
 
     function tr(en, ar) { return currentLanguage === "ar" ? ar : en; }
@@ -836,10 +884,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     /* ---- in-memory cache (the only copy of business data in the page) ---- */
     function defaultSettings() {
       return {
-        location: "El Mahalla El Kubra, Gharbia Governorate, Egypt",
-        sundayThursday: "Sunday to Thursday, 6:00 AM to 12:00 AM",
-        friday: "Friday, 8:00 AM to 11:00 PM",
-        saturday: "Saturday, 8:00 AM to 12:00 AM",
+        location: "El Mahalla El Kubra, El-Tor'aa Street, in front of Tito for Computers",
+        locationAr: "المحلة الكبرى، شارع الترعة، أمام تيتو للكمبيوتر",
+        sundayThursday: "Saturday to Thursday, 9:00 AM to 3:00 AM",
+        sundayThursdayAr: "السبت إلى الخميس، من 9:00 صباحاً إلى 3:00 فجراً",
+        friday: "Friday: Closed",
+        fridayAr: "الجمعة: مغلق",
+        saturday: "Saturday to Thursday, 9:00 AM to 3:00 AM",
+        saturdayAr: "السبت إلى الخميس، من 9:00 صباحاً إلى 3:00 فجراً",
         phone: "", whatsapp: "", email: "", instagram: "", facebook: "",
         heroTitleEn: "Built for the work.", heroTitleAr: "مصمم للعمل الجاد.",
         heroSubEn: "A focused training space for real progress. Find your rhythm, learn your lifts and build strength that stays with you.",
@@ -855,17 +907,15 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return {
         members: [], memberships: [], payments: [], bookings: [], attendance: [],
         discounts: [], coaches: [], classes: [], plans: [], prices: {},
-        settings: defaultSettings(), messages: [], testimonials: [], faqs: []
+        settings: defaultSettings(), messages: [], testimonials: [], faqs: [], siteImages: {}
       };
     }
     let currentLanguage = readJSON(STORAGE_LANG, "en") === "ar" ? "ar" : "en";
     let data = emptyData();
     let authUser = null;
     let staffUser = null;
-    let pendingClass = null;
     let bootState = "loading";
     let bootErrorMsg = "";
-    let activeScheduleFilter = "all";
     let activeGalleryFilter = "all";
     let currentCheckoutSelection = { duration: "monthly", track: "all" };
     let appliedPromoCode = "";
@@ -889,8 +939,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const s = defaultSettings();
       if (!r) return s;
       return {
-        location: r.location ?? s.location, sundayThursday: r.hours_sun_thu ?? s.sundayThursday,
-        friday: r.hours_fri ?? s.friday, saturday: r.hours_sat ?? s.saturday,
+        location: r.location ?? s.location, locationAr: r.location_ar ?? s.locationAr,
+        sundayThursday: r.hours_sun_thu ?? s.sundayThursday, sundayThursdayAr: r.hours_sun_thu_ar ?? s.sundayThursdayAr,
+        friday: r.hours_fri ?? s.friday, fridayAr: r.hours_fri_ar ?? s.fridayAr,
+        saturday: r.hours_sat ?? s.saturday, saturdayAr: r.hours_sat_ar ?? s.saturdayAr,
         phone: r.phone || "", whatsapp: r.whatsapp || "", email: r.email || "",
         instagram: r.instagram || "", facebook: r.facebook || "",
         heroTitleEn: r.hero_title_en ?? s.heroTitleEn, heroTitleAr: r.hero_title_ar ?? s.heroTitleAr,
@@ -902,6 +954,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         methodsEnabled: (r.methods_enabled && typeof r.methods_enabled === "object") ? { cash: r.methods_enabled.cash !== false, wallet: r.methods_enabled.wallet !== false, demo_card: !!r.methods_enabled.demo_card } : { cash: true, wallet: true, demo_card: false }
       };
     }
+    /* ---- bilingual location / hours: Arabic field when the language is Arabic
+       and the Arabic text is set, otherwise the English field ---- */
+    function locText() { const s = data.settings; return (currentLanguage === "ar" && s.locationAr) ? s.locationAr : s.location; }
+    function hoursWorkingText() { const s = data.settings; return (currentLanguage === "ar" && s.sundayThursdayAr) ? s.sundayThursdayAr : s.sundayThursday; }
+    function hoursFridayText() { const s = data.settings; return (currentLanguage === "ar" && s.fridayAr) ? s.fridayAr : s.friday; }
     function clean(obj) { const out = {}; Object.keys(obj).forEach(k => { if (obj[k] !== undefined) out[k] = obj[k]; }); return out; }
     function memberRow(m) { return clean({ id: m.id, name: m.name, email: m.email, phone: m.phone, joined: m.joined, auth_user_id: m.authUserId || null }); }
     function membershipRow(m) { return clean({ id: m.id, member_id: m.memberId, duration: m.duration, track: m.track, start_date: m.start, end_date: m.end, status: m.status, amount: m.amount, created: m.created, frozen: !!m.frozen }); }
@@ -926,11 +983,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } catch (e) { return null; }
     }
     async function loadAllData() {
-      const [members, memberships, payments, bookings, attendance, discounts, coaches, classes, plans, testimonials, faqs, messages, settingsRows] = await Promise.all([
+      const [members, memberships, payments, bookings, attendance, discounts, coaches, classes, plans, testimonials, faqs, messages, settingsRows, siteImagesRows] = await Promise.all([
         fetchAll("members", "member_number"), fetchAll("memberships", "created"), fetchAll("payments", "payment_date"),
         fetchAll("bookings", "booking_date"), fetchAll("attendance", "attendance_date"), fetchAll("discounts", "code"),
         fetchAll("coaches", "name"), fetchAll("classes", "day_of_week"), fetchAll("plans", "months"),
-        fetchAll("testimonials", "id"), fetchAll("faqs", "sort_order"), fetchAll("messages", "created"), fetchAll("settings", "id")
+        fetchAll("testimonials", "id"), fetchAll("faqs", "sort_order"), fetchAll("messages", "created"), fetchAll("settings", "id"), fetchAll("site_images", "key")
       ]);
       if (members) data.members = members.map(mapMember);
       if (memberships) data.memberships = memberships.map(mapMembership);
@@ -952,6 +1009,12 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (faqs) data.faqs = FAQS.map((f, i) => ({ id: i + 1, ...f, sortOrder: i + 1 }));
       if (messages) data.messages = messages.map(mapMessage);
       data.settings = mapSettings(settingsRows && settingsRows[0]);
+      /* Site images: DB rows override the hardcoded PHOTO URLs. If the table
+         is missing or empty, the hardcoded URLs stay in place. */
+      data.siteImages = {};
+      if (siteImagesRows) {
+        siteImagesRows.forEach(r => { if (r && r.key && r.url) { data.siteImages[r.key] = r.url; if (PHOTO[r.key]) PHOTO[r.key] = r.url; } });
+      }
     }
     async function dbInsert(table, row) {
       if (!sb) return { data: null, error: { message: tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي.") } };
@@ -966,6 +1029,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     async function dbDelete(table, id) {
       if (!sb) return { data: null, error: { message: tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي.") } };
       try { return await sb.from(table).delete().eq("id", id); }
+      catch (e) { return { data: null, error: e }; }
+    }
+    async function dbUpsert(table, row) {
+      if (!sb) return { data: null, error: { message: tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي.") } };
+      try { return await sb.from(table).upsert(row); }
       catch (e) { return { data: null, error: e }; }
     }
     function dbErrorMessage(res) { return (res && res.error && (res.error.message || res.error)) || tr("Something went wrong. Please try again.", "حدث خطأ. يرجى المحاولة مجدداً."); }
@@ -1082,13 +1150,16 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     /* ---- payment proofs ---- */
     function proofStatusLabel(status) { return humanStatus(status); }
     function proofChip(status) { return `<span class="dash-chip st-${status === "approved" ? "approved" : status === "rejected" ? "rejected" : status === "pending" ? "pending" : "none"}">${proofStatusLabel(status)}</span>`; }
-    function compressProofImage(file) {
+    /* ---- shared client-side image compression (canvas, JPEG ~0.8) ----
+       Every image the staff adds — Images-section uploads and link imports,
+       trainer photos — goes through this step before it is stored. */
+    function compressImage(file, maxEdge) {
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
           try {
-            const max = 1200;
+            const max = maxEdge || 1600;
             let w = img.naturalWidth, h = img.naturalHeight;
             const s = Math.min(1, max / Math.max(w, h));
             w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
@@ -1101,6 +1172,39 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(tr("That file is not a readable image.", "هذا الملف ليس صورة صالحة."))); };
         img.src = url;
       });
+    }
+    function compressSiteImage(file) { return compressImage(file, 1600); }
+    function compressProofImage(file) { return compressImage(file, 1200); }
+    async function uploadSiteImage(key, file) {
+      if (!sb) throw new Error(tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي."));
+      const blob = await compressSiteImage(file);
+      const path = `${key}/${Date.now()}.jpg`;
+      const res = await sb.storage.from("site-images").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+      if (res.error) throw new Error(res.error.message || tr("Image upload failed.", "فشل رفع الصورة."));
+      const pub = sb.storage.from("site-images").getPublicUrl(path);
+      const url = pub && pub.data && pub.data.publicUrl;
+      if (!url) throw new Error(tr("Image upload failed.", "فشل رفع الصورة."));
+      return url;
+    }
+    /* Import a photo from a link: download it, compress it and store it in the
+       site-images bucket. If the download fails (e.g. CORS), fall back to
+       keeping the original link. */
+    async function importSiteImageFromLink(key, url) {
+      try {
+        const r = await fetch(url, { mode: "cors" });
+        if (!r.ok) throw new Error("fetch failed");
+        const blob = await r.blob();
+        if (!blob.type || !blob.type.startsWith("image/")) throw new Error("not an image");
+        return await uploadSiteImage(key, new File([blob], "import.jpg", { type: blob.type }));
+      } catch (e) {
+        return url;
+      }
+    }
+    async function saveSiteImage(key, url) {
+      const res = await dbUpsert("site_images", { key, url });
+      if (res.error) throw new Error(dbErrorMessage(res));
+      data.siteImages[key] = url;
+      if (PHOTO[key]) PHOTO[key] = url;
     }
     async function uploadProofFile(paymentId, memberNumber, file) {
       if (!sb) throw new Error(tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي."));
@@ -1199,7 +1303,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         </section>
         <section class="section-pad container home-coach">
           <div class="home-coach-image reveal"><img src="${PHOTO.athlete}" alt="${tr("Power Gym coach working through a barbell movement", "مدربة باور جيم تتمرن باستخدام البار")}" loading="lazy"></div>
-          <div class="reveal"><p class="section-kicker">${tr("People make the difference", "الفريق يصنع الفرق")}</p><h2 class="section-title">${tr("Good coaching changes everything.", "التدريب الجيد يغير كل شيء.")}</h2><p class="section-copy">${tr("From your first squat to your next personal best, our coaches meet you where you are and help you move forward with confidence.", "من أول تمرين قرفصاء إلى إنجازك القادم، يلتقي بك مدربونا عند نقطة بدايتك ويساعدونك على التقدم بثقة.")}</p><div class="form-actions"><a class="btn btn-outline" href="#coaches">${tr("Meet the team", "تعرف على الفريق")}</a><a class="text-link" href="#schedule">${tr("View classes", "شاهد الحصص")}</a></div></div>
+          <div class="reveal"><p class="section-kicker">${tr("People make the difference", "الفريق يصنع الفرق")}</p><h2 class="section-title">${tr("Good coaching changes everything.", "التدريب الجيد يغير كل شيء.")}</h2><p class="section-copy">${tr("From your first squat to your next personal best, our coaches meet you where you are and help you move forward with confidence.", "من أول تمرين قرفصاء إلى إنجازك القادم، يلتقي بك مدربونا عند نقطة بدايتك ويساعدونك على التقدم بثقة.")}</p><div class="form-actions"><a class="btn btn-outline" href="#coaches">${tr("Meet the team", "تعرف على الفريق")}</a></div></div>
         </section>
         <section class="quote-band"><blockquote class="reveal">${tr("“A little stronger than yesterday is a good place to start.”", "«أن تصبح أقوى قليلاً من الأمس، بداية جيدة.»")}</blockquote><cite>${tr("The Power Gym mindset", "فلسفة باور جيم")}</cite></section>
         <section class="photo-cta"><img src="${PHOTO.kit}" alt="${tr("Barbell and kettlebell on a dark gym floor", "بار وكرة حديدية على أرضية صالة التدريب")}" loading="lazy"><div class="photo-cta-content reveal"><p class="section-kicker">${tr("Start where you are", "ابدأ من مكانك")}</p><h2 class="section-title">${tr("Your next rep starts here.", "تبدأ عدتك القادمة هنا.")}</h2><a class="btn btn-primary" href="#plans">${tr("Find your membership", "اختر اشتراكك")}</a></div></section>`;
@@ -1277,25 +1381,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
     function renderCoaches() {
       return `${pageIntro("The coaching team", "فريق التدريب", "Coaching that meets you where you are.", "تدريب يناسب نقطة بدايتك.", "Good coaching is clear, personal and built around your goals. Get to know the people who will help you move well and keep moving.", "التدريب الجيد واضح وشخصي وينطلق من أهدافك. تعرف إلى الفريق الذي سيساعدك على الحركة الصحيحة والاستمرار.")}
-        <section class="container section-pad-sm"><div class="coach-list">${data.coaches.map(coach => `<article class="coach-row reveal"><div class="coach-photo">${coach.photo ? `<img src="${escapeHTML(coach.photo)}" alt="${tr("Coach", "المدرب")} ${escapeHTML(coach.name)}" loading="lazy">` : `<span class="coach-monogram" aria-hidden="true">${escapeHTML(coach.name.split(/\s+/).map(part => part[0]).slice(0, 2).join(""))}</span>`}</div><div class="coach-copy"><h2>${escapeHTML(coach.name)}</h2><p class="coach-role">${tr(escapeHTML(coach.roleEn || "Coach"), escapeHTML(coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${tr(escapeHTML(coach.bioEn || "A Power Gym coach focused on helping members train with confidence."), escapeHTML(coach.bioAr || "مدرب في باور جيم يساعد الأعضاء على التدريب بثقة."))}</p></div><a class="btn btn-outline btn-small" href="#schedule">${tr("View classes", "شاهد الحصص")}</a></article>`).join("")}</div></section>`;
+        <section class="container section-pad-sm"><div class="coach-list">${data.coaches.map(coach => `<article class="coach-row reveal"><div class="coach-photo">${coach.photo ? `<img src="${escapeHTML(coach.photo)}" alt="${tr("Coach", "المدرب")} ${escapeHTML(coach.name)}" loading="lazy">` : `<span class="coach-monogram" aria-hidden="true">${escapeHTML(coach.name.split(/\s+/).map(part => part[0]).slice(0, 2).join(""))}</span>`}</div><div class="coach-copy"><h2>${escapeHTML(coach.name)}</h2><p class="coach-role">${tr(escapeHTML(coach.roleEn || "Coach"), escapeHTML(coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${tr(escapeHTML(coach.bioEn || "A Power Gym coach focused on helping members train with confidence."), escapeHTML(coach.bioAr || "مدرب في باور جيم يساعد الأعضاء على التدريب بثقة."))}</p></div></article>`).join("")}</div></section>`;
     }
 
-    function renderSchedule() {
-      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      const todayIndex = new Date().getDay();
-      return `${pageIntro("Weekly training", "الجدول الأسبوعي", "Make time for the work.", "خصص وقتاً للتدريب.", "A repeatable weekly schedule for strength, conditioning, boxing and mobility. Group classes are included with All equipment memberships.", "جدول أسبوعي للقوة واللياقة والملاكمة والمرونة. الحصص الجماعية ضمن اشتراك كل الأجهزة.")}
-        <section class="container section-pad-sm">
-          <div class="schedule-tools" role="group" aria-label="${tr("Filter classes by day", "تصفية الحصص حسب اليوم")}"><button type="button" data-action="schedule-filter" data-day="all" aria-pressed="true">${tr("All days", "كل الأيام")}</button>${dayNamesEn.map((day, index) => `<button type="button" data-action="schedule-filter" data-day="${index}" aria-pressed="false">${tr(day, dayNamesAr[index])}</button>`).join("")}</div>
-          <div class="class-list">${allClasses().map(item => {
-            const coach = coachById(item.coach);
-            const date = nextDayISO(item.day);
-            const booked = currentMember() ? data.bookings.some(booking => booking.memberId === currentMember().id && booking.classId === item.id && booking.date === date && booking.status === "booked") : false;
-            return `<article class="class-row reveal" data-class-row data-day="${item.day}"><div class="class-time">${item.time}<small>${formatWeekday(date)}</small></div><div><h2>${tr(item.titleEn, item.titleAr)}</h2><p>${tr(item.descEn, item.descAr)}</p></div><div class="class-coach">${coach ? escapeHTML(coach.name) : tr("Power Gym coach", "مدرب باور جيم")}<small>${item.duration} ${tr("minutes", "دقيقة")} / ${tr(item.category, item.category === "strength" ? "قوة" : item.category === "conditioning" ? "لياقة" : item.category === "mobility" ? "مرونة" : "ملاكمة")}</small></div><button type="button" class="btn ${booked ? "btn-dark" : "btn-outline"} btn-small" data-action="book-class" data-id="${item.id}" ${booked ? "disabled" : ""}>${booked ? tr("Booked", "محجوز") : tr("Book class", "احجز الحصة")}</button></article>`;
-          }).join("")}</div>
-          <p class="info-note">${tr("Class places are limited. Please arrive 5 minutes early and cancel from My bookings if you cannot attend. Schedule times may change on public holidays.", "الأماكن محدودة. يرجى الحضور قبل الموعد بخمس دقائق والإلغاء من حجوزاتي عند تعذر الحضور. قد تتغير المواعيد في العطلات الرسمية.")}</p>
-        </section>`;
-    }
 
     function renderGallery() {
       const photos = [
@@ -1310,13 +1398,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <section class="container section-pad-sm"><div class="gallery-tools" role="group" aria-label="${tr("Filter gallery", "تصفية معرض الصور")}"><button type="button" data-action="gallery-filter" data-filter="all" aria-pressed="true">${tr("All", "الكل")}</button><button type="button" data-action="gallery-filter" data-filter="training" aria-pressed="false">${tr("Training", "التدريب")}</button><button type="button" data-action="gallery-filter" data-filter="equipment" aria-pressed="false">${tr("Equipment", "الأجهزة")}</button><button type="button" data-action="gallery-filter" data-filter="coaching" aria-pressed="false">${tr("Coaching", "التدريب الشخصي")}</button></div><div class="gallery-grid">${photos.map(photo => `<button type="button" class="gallery-item reveal" data-gallery-item data-filter="${photo.category}" data-action="gallery-open" data-src="${photo.src}" data-caption="${escapeHTML(tr(photo.captionEn, photo.captionAr))}" aria-label="${tr("View photo: ", "عرض الصورة: ")}${escapeHTML(tr(photo.captionEn, photo.captionAr))}"><img src="${photo.src}" alt="${tr(photo.altEn, photo.altAr)}" loading="lazy"><span class="gallery-caption">${tr(photo.captionEn, photo.captionAr)}</span></button>`).join("")}</div><p class="fine-print" style="margin-top:18px">${tr("Photography via Pexels: Jessy Mesme, Jason Morrison, Tima Miroshnichenko, Uriel Venegas, Arturo EG and Connor Scott McManus.", "الصور عبر Pexels للمصورين: Jessy Mesme وJason Morrison وTima Miroshnichenko وUriel Venegas وArturo EG وConnor Scott McManus.")}</p></section>`;
     }
 
-    function renderTestimonials() {
-      return `${pageIntro("Member stories", "حكايات الأعضاء", "Progress looks different on everyone.", "التقدم يختلف من شخص لآخر.", "Training is personal. These member stories reflect the small wins, steady habits and confidence that make the work worthwhile.", "التدريب تجربة شخصية. تعكس هذه الحكايات الانتصارات الصغيرة والعادات الثابتة والثقة التي تجعل الجهد مستحقاً.")}
-        <section class="container section-pad-sm"><div class="testimonial-list">${data.testimonials.map((item, index) => `<article class="testimonial reveal"><span class="testimonial-number">0${index + 1}</span><blockquote>“${tr(item.quoteEn, item.quoteAr)}”</blockquote><cite><strong>${item.name}</strong>${tr(item.sinceEn, item.sinceAr)}</cite></article>`).join("")}</div><p class="fine-print" style="margin-top:20px">${tr("Member stories on this static demo are sample editorial copy. Confirm and replace them with approved member quotes before public launch.", "حكايات الأعضاء في هذه النسخة الثابتة نصوص تحريرية تجريبية. يرجى التحقق منها واستبدالها باقتباسات معتمدة قبل النشر.")}</p></section>`;
-    }
 
     function renderFAQ() {
-      return `${pageIntro("Good to know", "معلومات تهمك", "Questions, answered.", "إجابات عن أسئلتك.", "Clear information before you visit, book a class or choose a membership.", "معلومات واضحة قبل الزيارة أو حجز الحصة أو اختيار الاشتراك.")}
+      return `${pageIntro("Good to know", "معلومات تهمك", "Questions, answered.", "إجابات عن أسئلتك.", "Clear information before you visit or choose a membership.", "معلومات واضحة قبل الزيارة أو اختيار الاشتراك.")}
         <section class="container section-pad-sm"><div class="faq-list">${data.faqs.map(item => `<details class="faq-item"><summary>${tr(item.qEn, item.qAr)}</summary><p>${tr(item.aEn, item.aAr)}</p></details>`).join("")}</div><p class="section-copy">${tr("Still need a hand? Send the team a message and tell us what you need.", "هل تحتاج إلى مساعدة؟ أرسل رسالة لفريق النادي وأخبرنا بما تحتاج.")} <a class="text-link" href="#contact">${tr("Contact Power Gym", "تواصل مع باور جيم")}</a></p></section>`;
     }
 
@@ -1326,13 +1410,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return `${pageIntro("Find your way", "تواصل معنا", "Come train in El Mahalla.", "تدرب معنا في المحلة.", "Visit Power Gym in El Mahalla El Kubra. Send a note before you come and our team will help you find the right first step.", "زر باور جيم في المحلة الكبرى. أرسل رسالة قبل الزيارة وسيساعدك فريقنا في اختيار الخطوة الأولى المناسبة.")}
         <section class="container contact-grid">
           <div class="reveal"><p class="section-kicker">${tr("The club", "النادي")}</p><h2 class="section-title">${tr("Local roots. Stronger days.", "من المحلة لأيام أقوى.")}</h2>
-            <div class="contact-detail"><strong>${tr("Location", "الموقع")}</strong><p>${escapeHTML(settings.location)}</p><a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${tr("Open map directions", "افتح الاتجاهات على الخريطة")}</a></div>
-            <div class="contact-detail"><strong>${tr("Opening hours", "مواعيد العمل")}</strong><p>${escapeHTML(settings.sundayThursday)}<br>${escapeHTML(settings.friday)}<br>${escapeHTML(settings.saturday)}</p></div>
+            <div class="contact-detail"><strong>${tr("Location", "الموقع")}</strong><p>${escapeHTML(locText())}</p><a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${tr("Open map directions", "افتح الاتجاهات على الخريطة")}</a></div>
+            <div class="contact-detail"><strong>${tr("Opening hours", "مواعيد العمل")}</strong><p>${escapeHTML(hoursWorkingText())}<br>${escapeHTML(hoursFridayText())}</p></div>
             ${contactDetailsHTML()}
             <p class="fine-print">${tr("The map link searches the area rather than a verified street pin. Confirm the exact entrance with the club before your first visit.", "يبحث رابط الخريطة عن المنطقة ولا يحدد مدخلاً مؤكداً. يرجى تأكيد المدخل الدقيق مع النادي قبل زيارتك الأولى.")}</p>
           </div>
-          <div class="checkout-panel reveal"><h2>${tr("Send a message", "أرسل رسالة")}</h2><p>${tr("Ask about memberships, a first visit or class availability.", "اسأل عن الاشتراكات أو الزيارة الأولى أو أماكن الحصص.")}</p>
-            <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Classes and schedule", "الحصص والجدول")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("This form sends your message to the club team. It does not send email.", "ترسل هذه الرسالة إلى فريق النادي. لا يتم إرسال بريد إلكتروني.")}</p></form>
+          <div class="checkout-panel reveal"><h2>${tr("Send a message", "أرسل رسالة")}</h2><p>${tr("Ask about memberships, a first visit or opening hours.", "اسأل عن الاشتراكات أو الزيارة الأولى أو مواعيد العمل.")}</p>
+            <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Opening hours", "مواعيد العمل")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("This form sends your message to the club team. It does not send email.", "ترسل هذه الرسالة إلى فريق النادي. لا يتم إرسال بريد إلكتروني.")}</p></form>
           </div>
         </section>`;
     }
@@ -1342,24 +1426,26 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const terms = page === "terms";
       const content = terms ? `
         <h2>${tr("Using the gym", "استخدام النادي")}</h2><p>${tr("Members must follow staff instructions, use equipment as intended and return weights after use. Power Gym may restrict access for unsafe, abusive or disruptive conduct. Training involves physical risk; tell a coach about relevant injuries or health conditions before participating.", "يلتزم الأعضاء بتعليمات فريق النادي، واستخدام الأجهزة بالطريقة الصحيحة وإعادة الأوزان إلى أماكنها. يجوز لباور جيم تقييد الدخول عند السلوك غير الآمن أو المسيء أو المزعج. ينطوي التدريب على مخاطر بدنية؛ أخبر المدرب عن الإصابات أو الحالات الصحية المهمة قبل المشاركة.")}</p>
-        <h2>${tr("Membership and access", "العضوية والدخول")}</h2><p>${tr("Membership access is limited to the selected term and equipment track. An All equipment membership includes group classes; Weights only does not. Memberships are personal and cannot be transferred. The club may request proof of identity at check-in.", "يقتصر الدخول على مدة الاشتراك ونوعه المحددين. يشمل اشتراك كل الأجهزة الحصص الجماعية، ولا يشملها اشتراك الأوزان فقط. الاشتراك شخصي وغير قابل للتحويل. قد يطلب النادي إثبات الهوية عند تسجيل الحضور.")}</p>
-        <h2>${tr("Payments, changes and refunds", "الدفع والتعديل والاسترداد")}</h2><p>${tr("Prices shown here are sample EGP prices and must be confirmed by the club. A membership begins once the club confirms payment. Requests to pause, change or cancel a membership must be sent to the club team. Refunds and pauses are assessed under applicable Egyptian law and the club's written membership policy. The website demo does not process actual payments.", "الأسعار المعروضة هنا أسعار توضيحية بالجنيه المصري ويجب تأكيدها من النادي. يبدأ الاشتراك بعد تأكيد الدفع. يجب إرسال طلبات الإيقاف أو التعديل أو الإلغاء إلى فريق النادي. تخضع طلبات الاسترداد والإيقاف للقانون المصري المعمول به وسياسة العضوية المكتوبة. لا تعالج نسخة الموقع التجريبية مدفوعات فعلية.")}</p>
-        <h2>${tr("Classes and attendance", "الحصص والحضور")}</h2><p>${tr("Class bookings are subject to availability and an active All equipment membership. Cancel a booking from your member area if you cannot attend. Published schedules may change for operational or public-holiday reasons; the club will communicate changes where reasonably possible.", "تخضع حجوزات الحصص للتوافر ووجود اشتراك فعال من نوع كل الأجهزة. ألغِ حجزك من حساب العضو إذا تعذر حضورك. قد يتغير الجدول لأسباب تشغيلية أو في العطلات الرسمية، وسيبلغ النادي الأعضاء بالتعديلات متى أمكن.")}</p>
-        <h2>${tr("Website demo", "نسخة الموقع التجريبية")}</h2><p>${tr("This static website stores sample account, booking and payment records in the current browser only. It is not a payment processor, identity system or secure membership database. Do not enter real payment credentials or sensitive information. A live launch requires secure hosting, verified business details and appropriate backend services.", "يحفظ هذا الموقع الثابت سجلات تجريبية للحسابات والحجوزات والمدفوعات في المتصفح الحالي فقط. وهو ليس معالج دفع أو نظام هوية أو قاعدة بيانات عضوية آمنة. لا تدخل بيانات دفع حقيقية أو معلومات حساسة. يتطلب النشر الفعلي استضافة آمنة وبيانات تجارية مؤكدة وخدمات خلفية مناسبة.")}</p>` : `
-        <h2>${tr("Information this demo stores", "المعلومات التي تحفظها النسخة التجريبية")}</h2><p>${tr("Member profiles, demo passwords (stored as a simple local hash), memberships, bookings, attendance, contact messages and sample payment statuses are saved in your browser's localStorage. The data does not sync to a server or another device. Browser users can inspect, edit or delete it.", "تحفظ الملفات الشخصية وكلمات المرور التجريبية (بصيغة تجزئة محلية بسيطة) والاشتراكات والحجوزات والحضور ورسائل التواصل وحالات الدفع التجريبية في التخزين المحلي للمتصفح. لا تتزامن البيانات مع خادم أو جهاز آخر. يمكن لمستخدمي المتصفح الاطلاع عليها أو تعديلها أو حذفها.")}</p>
-        <h2>${tr("Payments and sensitive data", "المدفوعات والبيانات الحساسة")}</h2><p>${tr("No card number, bank password or wallet credential is requested or stored. The sandbox card option only creates a sample paid record. Do not use a password that you use for another service. A production membership system must use a secure backend and a compliant payment provider.", "لا نطلب ولا نحفظ رقم بطاقة أو كلمة مرور بنكية أو بيانات محفظة. ينشئ خيار البطاقة التجريبي سجلاً مدفوعاً توضيحياً فقط. لا تستخدم كلمة مرور تستعملها في خدمة أخرى. يتطلب نظام العضوية الفعلي خادماً آمناً ومزود دفع ملتزماً بالمتطلبات.")}</p>
-        <h2>${tr("External services", "الخدمات الخارجية")}</h2><p>${tr("The demo loads fonts from Google Fonts, photographs from Pexels and map search results from Google Maps. Those providers may receive standard connection information when you load or open their services. Their own privacy policies apply to those connections.", "تحمل النسخة التجريبية الخطوط من Google Fonts والصور من Pexels ونتائج الخرائط من Google Maps. قد تتلقى هذه الخدمات معلومات الاتصال المعتادة عند تحميلها أو فتحها. تسري سياسات الخصوصية الخاصة بكل خدمة على هذه الاتصالات.")}</p>
-        <h2>${tr("Your choices", "خياراتك")}</h2><p>${tr("You can clear this demo's saved data from Admin > Settings > Reset demo data or through your browser settings. Contact-form messages remain in the same browser until deleted by staff or cleared locally. For a real gym service, provide a verified contact method and a formal privacy notice that reflects actual operations.", "يمكنك مسح البيانات المحفوظة من الإدارة > الإعدادات > إعادة ضبط البيانات أو من إعدادات المتصفح. تبقى رسائل التواصل في المتصفح نفسه حتى يحذفها فريق النادي أو تمسحها محلياً. تتطلب خدمة النادي الفعلية وسيلة تواصل مؤكدة وإشعار خصوصية رسمي يعكس طريقة العمل الفعلية.")}</p>`;
-      return `${pageIntro("Policies", "السياسات", terms ? "Terms of membership." : "Privacy, in plain language.", terms ? "شروط العضوية." : "الخصوصية بوضوح.", terms ? "The practical rules for using the gym, memberships and this website demo." : "What this static demo stores, where it stays and what it does not do.", terms ? "القواعد العملية لاستخدام النادي والعضوية وهذه النسخة التجريبية." : "ما تحفظه هذه النسخة الثابتة ومكان حفظه وما لا تقوم به.")}
-        <section class="container"><nav class="legal-tabs" aria-label="${tr("Legal pages", "الصفحات القانونية")}"><a href="#legal/terms" ${terms ? "aria-current=\"page\"" : ""}>${tr("Terms", "الشروط")}</a><a href="#legal/privacy" ${!terms ? "aria-current=\"page\"" : ""}>${tr("Privacy", "الخصوصية")}</a></nav><article class="legal-content">${content}<p class="fine-print">${tr("These pages are practical demo copy, not legal advice. Have qualified local counsel review policies before operating the gym or collecting member data.", "هذه النصوص التوضيحية ليست استشارة قانونية. يرجى مراجعتها من مستشار قانوني محلي قبل تشغيل النادي أو جمع بيانات الأعضاء.")}</p></article></section>`;
+        <h2>${tr("Membership and access", "العضوية والدخول")}</h2><p>${tr("Membership access is limited to the selected term and equipment track. Memberships are personal and cannot be transferred. The club may request proof of identity at check-in.", "يقتصر الدخول على مدة الاشتراك ونوعه المحددين. الاشتراك شخصي وغير قابل للتحويل. قد يطلب النادي إثبات الهوية عند تسجيل الحضور.")}</p>
+        <h2>${tr("Opening hours", "مواعيد العمل")}</h2><p>${tr("Power Gym is open", "يفتح باور جيم")} ${escapeHTML(hoursWorkingText())}. ${escapeHTML(hoursFridayText())}. ${tr("Women's hours are 9:00 AM to 2:00 PM. Hours may change on public holidays; the club will communicate changes where reasonably possible.", "مواعيد السيدات من 9:00 صباحاً إلى 2:00 ظهراً. قد تتغير المواعيد في العطلات الرسمية، وسيبلغ النادي الأعضاء بالتعديلات متى أمكن.")}</p>
+        <h2>${tr("Payments", "المدفوعات")}</h2><p>${tr("Pay by cash at reception, or by mobile wallet (Vodafone Cash or InstaPay) and attach a screenshot of the transfer as proof. Wallet payments stay pending until staff confirm your proof. Prices are shown in Egyptian pounds; confirm current prices with the club before payment.", "ادفع نقداً في الاستقبال، أو عبر المحفظة (فودافون كاش أو إنستاباي) مع إرفاق لقطة من التحويل كإثبات. تبقى مدفوعات المحفظة قيد الانتظار حتى يؤكد فريق النادي إثباتك. الأسعار بالجنيه المصري؛ أكد الأسعار الحالية مع النادي قبل الدفع.")}</p>
+        <h2>${tr("Freezing, cancellation and refunds", "التجميد والإلغاء والاسترداد")}</h2><p>${tr("Freezing a membership is not available at the moment. Memberships cannot be cancelled and payments are not refunded. There is no free trial; a single paid session is available if you want to try the gym before joining.", "تجميد الاشتراك غير متاح حالياً. لا يمكن إلغاء الاشتراك ولا استرداد المدفوعات. لا توجد تجربة مجانية؛ تتوفر حصة واحدة مدفوعة لمن يريد تجربة النادي قبل الاشتراك.")}</p>
+        <h2>${tr("Your account", "حسابك")}</h2><p>${tr("Your member account is secured by Supabase Auth. Your membership, payment and attendance records are stored in the club database. Keep your password private and tell reception if you lose access to your account.", "حساب العضو محمي عبر Supabase Auth. تُحفظ سجلات اشتراكك ومدفوعاتك وحضورك في قاعدة بيانات النادي. حافظ على سرية كلمة مرورك وأخبر الاستقبال إذا فقدت الوصول إلى حسابك.")}</p>
+        <h2>${tr("Contact", "التواصل")}</h2><p>${tr("Power Gym is in", "يقع باور جيم في")} ${escapeHTML(locText())}. ${tr("Send a message through the contact form or ask at reception for anything about your membership.", "أرسل رسالة عبر نموذج التواصل أو اسأل في الاستقبال عن أي شيء يخص اشتراكك.")}</p>` : `
+        <h2>${tr("Information we store", "المعلومات التي نحفظها")}</h2><p>${tr("We store your member profile (name, email and phone), your memberships, payment records and proof images, and your attendance. Your account is secured by Supabase Auth, and your records live in the club database (Supabase). Staff use this information to run the gym: confirming payments, recording attendance and contacting you about your membership.", "نحفظ بياناتك الشخصية (الاسم والبريد والهاتف) واشتراكاتك وسجلات مدفوعاتك وصور الإثبات وحضورك. حسابك محمي عبر Supabase Auth، وتُحفظ سجلاتك في قاعدة بيانات النادي (Supabase). يستخدم فريق النادي هذه المعلومات لتشغيل النادي: تأكيد المدفوعات وتسجيل الحضور والتواصل معك بخصوص اشتراكك.")}</p>
+        <h2>${tr("Payments and sensitive data", "المدفوعات والبيانات الحساسة")}</h2><p>${tr("No card number, bank password or wallet credential is requested or stored. Wallet payments are confirmed manually by staff from the proof screenshot you attach. Do not use a password that you use for another service.", "لا نطلب ولا نحفظ رقم بطاقة أو كلمة مرور بنكية أو بيانات محفظة. يؤكد فريق النادي مدفوعات المحفظة يدوياً من لقطة الإثبات التي ترفقها. لا تستخدم كلمة مرور تستعملها في خدمة أخرى.")}</p>
+        <h2>${tr("Who sees your information", "من يطلع على معلوماتك")}</h2><p>${tr("Only club staff with a staff account can see member records, and only what they need for their work. We do not sell member information or share it with advertisers.", "لا يطلع على سجلات الأعضاء إلا موظفو النادي الذين لديهم حساب موظف، وبالقدر الذي يحتاجونه لعملهم فقط. لا نبيع معلومات الأعضاء ولا نشاركها مع معلنين.")}</p>
+        <h2>${tr("External services", "الخدمات الخارجية")}</h2><p>${tr("The site loads fonts from Google Fonts, photographs from Pexels and map search results from Google Maps. Those providers may receive standard connection information when you load or open their services. Their own privacy policies apply to those connections.", "يحمل الموقع الخطوط من Google Fonts والصور من Pexels ونتائج الخرائط من Google Maps. قد تتلقى هذه الخدمات معلومات الاتصال المعتادة عند تحميلها أو فتحها. تسري سياسات الخصوصية الخاصة بكل خدمة على هذه الاتصالات.")}</p>
+        <h2>${tr("Your choices", "خياراتك")}</h2><p>${tr("You can update your name and phone number from your member area, and ask reception to correct anything else. To close your account or ask what we store about you, contact the club through the contact form.", "يمكنك تحديث اسمك ورقم هاتفك من منطقة الأعضاء، وطلب تصحيح أي بيانات أخرى من الاستقبال. لإغلاق حسابك أو معرفة ما نحفظه عنك، تواصل مع النادي عبر نموذج التواصل.")}</p>`;
+      return `${pageIntro("Policies", "السياسات", terms ? "Terms of membership." : "Privacy, in plain language.", terms ? "شروط العضوية." : "الخصوصية بوضوح.", terms ? "The practical rules for using the gym and your membership." : "What we store, who sees it and what you can ask for.", terms ? "القواعد العملية لاستخدام النادي واشتراكك." : "ما نحفظه ومن يطلع عليه وما يمكنك طلبه.")}
+        <section class="container"><nav class="legal-tabs" aria-label="${tr("Legal pages", "الصفحات القانونية")}"><a href="#legal/terms" ${terms ? "aria-current=\"page\"" : ""}>${tr("Terms", "الشروط")}</a><a href="#legal/privacy" ${!terms ? "aria-current=\"page\"" : ""}>${tr("Privacy", "الخصوصية")}</a></nav><article class="legal-content">${content}<p class="fine-print">${tr("These pages are a plain-language summary of how the club works. The club's written membership policy applies alongside them.", "هذه الصفحات ملخص مبسط لطريقة عمل النادي. تسري سياسة العضوية المكتوبة للنادي إلى جانبها.")}</p></article></section>`;
     }
-
     function memberNav(active) {
-      const links = [["membership", "My membership", "اشتراكي"], ["payments", "My payments", "مدفوعاتي"], ["bookings", "My bookings", "حجوزاتي"]];
+      const links = [["membership", "My membership", "اشتراكي"], ["payments", "My payments", "مدفوعاتي"]];
       return `<nav class="account-sidebar" aria-label="Member area">${links.map(([id, en, ar]) => `<a href="#member/${id}" ${active === id ? "aria-current=\"page\"" : ""}>${tr(en, ar)}</a>`).join("")}</nav>`;
     }
     function renderMemberLogin() {
-      return `${pageIntro("Member area", "منطقة الأعضاء", "Welcome back.", "أهلاً بعودتك.", "Sign in to view your membership, payments and class bookings.", "سجل الدخول لمراجعة اشتراكك ومدفوعاتك وحجوزاتك.")}
+      return `${pageIntro("Member area", "منطقة الأعضاء", "Welcome back.", "أهلاً بعودتك.", "Sign in to view your membership and payments.", "سجل الدخول لمراجعة اشتراكك ومدفوعاتك.")}
         <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Member sign in", "دخول الأعضاء")}</h2><p>${tr("Your training details, in one place.", "تفاصيل تدريبك في مكان واحد.")}</p><form id="member-login-form"><div class="field"><label for="member-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="member-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="member-password">${tr("Password", "كلمة المرور")}</label><input id="member-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Sign in", "تسجيل الدخول")}</button></form><div class="form-actions"><button type="button" class="btn btn-outline btn-small" data-action="member-forgot-pass">${tr("Forgot password?", "نسيت كلمة المرور؟")}</button><a class="text-link" href="#plans">${tr("Choose a membership", "اختر اشتراكاً")}</a></div><p class="fine-print">${tr("New here? Choose a plan and create your account at checkout. Your account is secured by Supabase Auth.", "جديد هنا؟ اختر اشتراكاً وأنشئ حسابك عند إتمام الاشتراك. حسابك محمي عبر Supabase Auth.")}</p></div></section>`;
     }
     function renderMemberPage(active) {
@@ -1372,24 +1458,21 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (active === "payments") {
         const payments = data.payments.filter(item => item.memberId === member.id).sort((a, b) => b.date.localeCompare(a.date));
         content = `<h2>${tr("My payments", "مدفوعاتي")}</h2><p class="account-intro">${tr("Payment records linked to your membership.", "سجلات الدفع المرتبطة باشتراكك.")}</p>${payments.length ? `<div class="table-wrap"><table><thead><tr><th>${tr("Date", "التاريخ")}</th><th>${tr("Reference", "المرجع")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Proof", "الإثبات")}</th><th>${tr("Action", "الإجراء")}</th></tr></thead><tbody>${payments.map(payment => `<tr><td>${formatDate(payment.date)}</td><td>${escapeHTML(payment.reference || payment.id)}</td><td>${escapeHTML(payment.method)}</td><td><bdi>${formatMoney(payment.amount)}</bdi></td><td><span class="status-label ${statusClass(payment.status)}">${humanStatus(payment.status)}</span>${payment.proofStatus === "rejected" && payment.proofNote ? `<small style="display:block;color:var(--danger)">${escapeHTML(payment.proofNote)}</small>` : ""}</td><td>${proofChip(payment.proofStatus || "none")}${payment.proofRef ? `<small style="display:block;margin-top:3px">${escapeHTML(payment.proofRef)}</small>` : ""}</td><td>${payment.status === "pending" ? `<button class="table-button" type="button" data-action="member-upload-proof" data-id="${escapeHTML(payment.id)}">${tr("Upload proof", "رفع الإثبات")}</button>` : ""}${payment.proofUrl ? ` <button class="table-button" type="button" data-action="member-view-proof" data-id="${escapeHTML(payment.id)}">${tr("View proof", "عرض الإثبات")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty-state">${tr("No payments are attached to your account yet.", "لا توجد مدفوعات مرتبطة بحسابك حتى الآن.")}</p>`}<p class="info-note">${tr("Wallet payments stay pending until staff confirms your proof. A rejected proof shows the reason here — upload a new one.", "تبقى مدفوعات المحفظة قيد الانتظار حتى يؤكد فريق النادي إثباتك. يظهر سبب رفض الإثبات هنا — ارفع إثباتاً جديداً.")}</p>`;
-      } else if (active === "bookings") {
-        const bookings = data.bookings.filter(item => item.memberId === member.id && item.status === "booked").sort((a, b) => a.date.localeCompare(b.date));
-        content = `<h2>${tr("My bookings", "حجوزاتي")}</h2><p class="account-intro">${tr("Your upcoming group sessions. Cancel a place if your plans change.", "حصصك الجماعية القادمة. ألغِ الحجز إذا تغيرت خططك.")}</p>${bookings.length ? `<div class="class-list">${bookings.map(booking => { const item = classById(booking.classId); if (!item) return ""; const coach = coachById(item.coach); return `<article class="class-row"><div class="class-time">${item.time}<small>${formatWeekday(booking.date)}</small></div><div><h2>${tr(item.titleEn, item.titleAr)}</h2><p>${tr(item.descEn, item.descAr)}</p></div><div class="class-coach">${coach ? escapeHTML(coach.name) : "Power Gym"}<small>${humanStatus("booked")}</small></div><button class="table-button danger" type="button" data-action="cancel-booking" data-id="${booking.id}">${tr("Cancel", "إلغاء")}</button></article>`; }).join("")}</div>` : `<p class="empty-state">${tr("No upcoming classes booked.", "ليس لديك حصص قادمة محجوزة.")}</p>`}<div class="form-actions"><a class="btn btn-outline" href="#schedule">${tr("Browse the schedule", "تصفح الجدول")}</a></div>`;
       } else {
         const plan = membership ? planById(membership.duration) : null;
         const track = membership ? TRACKS[membership.track] || TRACKS.all : null;
         const status = membership ? derivedStatus(membership) : "expired";
         content = `<h2>${tr("My membership", "اشتراكي")}</h2><p class="account-intro">${tr("Welcome, ", "أهلاً، ")}${escapeHTML(member.name)}. ${tr("Your access and profile details are here.", "تفاصيل دخولك وبياناتك هنا.")}</p>
         <div class="account-summary"><div class="summary-item"><span>${tr("Member number", "رقم العضو")}</span><strong>${member.memberNumber != null ? `#${member.memberNumber}` : "—"}</strong></div><div class="summary-item"><span>${tr("Member card", "بطاقة العضو")}</span>${member.memberNumber != null ? `<span class="member-barcode"><svg data-barcode="${member.memberNumber}" role="img" aria-label="${tr("Member barcode", "باركود العضو")} ${member.memberNumber}"></svg></span>` : "<strong>—</strong>"}</div></div>
-        ${membership ? `<div class="account-summary"><div class="summary-item"><span>${tr("Membership", "الاشتراك")}</span><strong>${tr(plan.titleEn, plan.titleAr)} / ${tr(track.en, track.ar)}</strong></div><div class="summary-item"><span>${tr("Status", "الحالة")}</span><strong><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></strong></div><div class="summary-item"><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div><div class="summary-item"><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)}</strong></div><div class="summary-item"><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div><div class="summary-item"><span>${tr("Class access", "دخول الحصص")}</span><strong>${membership.track === "all" ? tr("Included", "مشمول") : tr("Not included", "غير مشمول")}</strong></div></div>` : `<p class="empty-state">${tr("No membership is linked to this account yet.", "لا يوجد اشتراك مرتبط بهذا الحساب حتى الآن.")}</p>`}<div class="form-actions"><a class="btn btn-primary" href="#plans">${activeMembership ? tr("Renew or change plan", "جدد الاشتراك أو غيره") : tr("Choose a plan", "اختر اشتراكاً")}</a><button class="btn btn-outline" type="button" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div><div class="admin-section"><h3>${tr("Profile details", "بيانات الحساب")}</h3><form class="admin-form" id="profile-form"><div class="field-grid"><div class="field"><label for="profile-name">${tr("Full name", "الاسم بالكامل")}</label><input id="profile-name" name="name" value="${escapeHTML(member.name)}" required></div><div class="field"><label for="profile-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="profile-phone" name="phone" value="${escapeHTML(member.phone || "")}" required></div></div><div class="field"><label for="profile-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="profile-email" value="${escapeHTML(member.email)}" disabled></div><button class="btn btn-outline btn-small" type="submit">${tr("Save profile", "حفظ البيانات")}</button></form></div>`;
+        ${membership ? `<div class="account-summary"><div class="summary-item"><span>${tr("Membership", "الاشتراك")}</span><strong>${tr(plan.titleEn, plan.titleAr)} / ${tr(track.en, track.ar)}</strong></div><div class="summary-item"><span>${tr("Status", "الحالة")}</span><strong><span class="status-label ${statusClass(status)}">${humanStatus(status)}</span></strong></div><div class="summary-item"><span>${tr("Starts", "يبدأ")}</span><strong>${formatDate(membership.start)}</strong></div><div class="summary-item"><span>${tr("Ends", "ينتهي")}</span><strong>${formatDate(membership.end)}</strong></div><div class="summary-item"><span>${tr("Amount", "القيمة")}</span><strong><bdi>${formatMoney(membership.amount)}</bdi></strong></div></div>` : `<p class="empty-state">${tr("No membership is linked to this account yet.", "لا يوجد اشتراك مرتبط بهذا الحساب حتى الآن.")}</p>`}<div class="form-actions"><a class="btn btn-primary" href="#plans">${activeMembership ? tr("Renew or change plan", "جدد الاشتراك أو غيره") : tr("Choose a plan", "اختر اشتراكاً")}</a><button class="btn btn-outline" type="button" data-action="logout">${tr("Sign out", "تسجيل الخروج")}</button></div><div class="admin-section"><h3>${tr("Profile details", "بيانات الحساب")}</h3><form class="admin-form" id="profile-form"><div class="field-grid"><div class="field"><label for="profile-name">${tr("Full name", "الاسم بالكامل")}</label><input id="profile-name" name="name" value="${escapeHTML(member.name)}" required></div><div class="field"><label for="profile-phone">${tr("Mobile number", "رقم الهاتف")}</label><input id="profile-phone" name="phone" value="${escapeHTML(member.phone || "")}" required></div></div><div class="field"><label for="profile-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="profile-email" value="${escapeHTML(member.email)}" disabled></div><button class="btn btn-outline btn-small" type="submit">${tr("Save profile", "حفظ البيانات")}</button></form></div>`;
       }
-      return `${pageIntro("Member area", "منطقة الأعضاء", "Your training, on track.", "تدريبك في مساره.", "Membership details, payment records and weekly class bookings.", "تفاصيل الاشتراك والمدفوعات وحجوزات الحصص الأسبوعية.")}<section class="container account-layout">${nav}<div class="account-main">${content}</div></section>`;
+      return `${pageIntro("Member area", "منطقة الأعضاء", "Your training, on track.", "تدريبك في مساره.", "Membership details and payment records.", "تفاصيل الاشتراك والمدفوعات.")}<section class="container account-layout">${nav}<div class="account-main">${content}</div></section>`;
     }
     /* ================= New dashboard (Supabase-backed) =================
        Same screens as before, but every read/write goes through Supabase.
        The in-memory `data` cache is only a mirror of the database. */
 
-    /* ---- editable plan / class definitions, stored in Supabase ---- */
+    /* ---- editable plan definitions, stored in Supabase ---- */
     function defaultPlans() {
       return PLANS.map(plan => ({ id: plan.id, months: plan.months, titleEn: plan.titleEn, titleAr: plan.titleAr, shortEn: plan.shortEn, shortAr: plan.shortAr, bestEn: plan.bestEn, bestAr: plan.bestAr, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr], priceAll: { monthly: 1600, quarterly: 4350, annual: 15000 }[plan.id] || 0, priceWeights: { monthly: 1050, quarterly: 2850, annual: 9600 }[plan.id] || 0 }));
     }
@@ -1406,6 +1489,28 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     /* ---- small helpers ---- */
     function initials(name) { return String(name || "?").trim().split(/\s+/).map(part => part[0]).filter(Boolean).slice(0, 2).join("").toUpperCase(); }
     function digitsOnly(value) { return String(value || "").replace(/\D/g, ""); }
+    /* Member search rules (check-ins + members table):
+       - all-digits query of 1–6 digits → member-number EXACT match only (never phones)
+       - 7+ digit query → exact member-number match first, then phone substring
+       - query with letters → name/email substring (phone text is part of the haystack)
+       Returns "exact" (member number equals the query), "match", or false. */
+    function memberMatchesQuery(member, query) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) return false;
+      const digits = digitsOnly(q);
+      if (digits && digits.length === q.length) {
+        if (String(member.memberNumber ?? "") === digits) return "exact";
+        if (digits.length >= 7 && digitsOnly(member.phone).includes(digits)) return "match";
+        return false;
+      }
+      const hay = `${member.name} ${member.email} ${member.phone}`.toLowerCase();
+      return hay.includes(q) ? "match" : false;
+    }
+    function searchMembers(query) {
+      const ranked = data.members.map(m => ({ m, rank: memberMatchesQuery(m, query) })).filter(r => r.rank);
+      ranked.sort((a, b) => (a.rank === "exact" ? 0 : 1) - (b.rank === "exact" ? 0 : 1));
+      return ranked.map(r => r.m);
+    }
     function daysBetween(a, b) { return Math.round((dateObj(b) - dateObj(a)) / 86400000); }
     function daysLeft(membership) { return membership ? daysBetween(dateOffset(0), membership.end) : null; }
     /* Status is always derived from the end date. `frozen` is a separate flag
@@ -1464,8 +1569,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         subscriptions: '<rect x="2.5" y="5" width="19" height="14"/><path d="M2.5 9.5h19M6 15h4"/>',
         payments: '<rect x="2.5" y="6" width="19" height="12"/><path d="M2.5 10h19M6.5 15h4"/>',
         checkins: '<path d="M4 12.5 9.5 18 20 6.5"/>',
-        classes: '<rect x="3" y="4" width="18" height="17"/><path d="M3 9h18M8 2.5V5.5M16 2.5V5.5"/>',
         trainers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/>',
+        images: '<rect x="3" y="3" width="18" height="18"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+        faqs: '<circle cx="12" cy="12" r="9.2"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.8-1.1 1.7"/><circle cx="12" cy="17" r=".4" fill="currentColor"/>',
         settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>'
       };
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">${paths[name] || ""}</svg>`;
@@ -1473,13 +1579,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     /* ---- shell ---- */
     function dashNav(active) {
-      const items = [["overview", "Overview", "نظرة عامة"], ["members", "Members", "الأعضاء"], ["subscriptions", "Subscriptions", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["checkins", "Check-ins", "الحضور"], ["classes", "Classes", "الحصص"], ["trainers", "Trainers", "المدربون"], ["settings", "Settings", "الإعدادات"]];
+      const items = [["overview", "Overview", "نظرة عامة"], ["members", "Members", "الأعضاء"], ["subscriptions", "Subscriptions", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["checkins", "Check-ins", "الحضور"], ["trainers", "Trainers", "المدربون"], ["images", "Images", "الصور"], ["faqs", "FAQs", "الأسئلة الشائعة"], ["settings", "Settings", "الإعدادات"]];
       const roleLabel = staffUser?.role === "admin" ? tr("Admin", "مدير") : tr("Reception", "استقبال");
-      return `<aside class="dash-side"><a class="dash-brand" href="#admin/overview"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span><span class="dash-brand-name">POWER<span>GYM</span></span><span class="dash-brand-sub">${tr("El Mahalla", "المحلة الكبرى")}</span></span></a><nav class="dash-nav" aria-label="${tr("Dashboard", "لوحة التحكم")}">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? 'aria-current="page"' : ""}>${dashIcon(id)}<span>${tr(en, ar)}</span></a>`).join("")}</nav><div class="dash-side-foot">${tr("Signed in", "تم تسجيل الدخول")}<strong>${escapeHTML(staffUser?.name || "")} · ${roleLabel}</strong><button type="button" class="table-button" data-action="dash-logout" style="margin-top:10px">${tr("Sign out", "تسجيل الخروج")}</button></div></aside>`;
+      return `<aside class="dash-side"><a class="dash-brand" href="#admin/overview"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span><span class="dash-brand-name">POWER<span>GYM</span></span><span class="dash-brand-sub">${tr("El Mahalla", "المحلة الكبرى")}</span></span></a><nav class="dash-nav" aria-label="${tr("Dashboard", "لوحة التحكم")}">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? 'aria-current="page"' : ""}>${dashIcon(id)}<span>${tr(en, ar)}</span></a>`).join("")}</nav><div class="dash-side-foot">${tr("Signed in", "تم تسجيل الدخول")}<strong>${escapeHTML(staffUser?.name || "")} · ${roleLabel}</strong><div class="dash-side-foot-actions"><button type="button" class="table-button" data-action="toggle-language" aria-label="${tr("Switch language", "تغيير اللغة")}">${currentLanguage === "ar" ? "English" : "العربية"}</button><button type="button" class="table-button" data-action="dash-logout">${tr("Sign out", "تسجيل الخروج")}</button></div></div></aside>`;
     }
     function renderDash() {
       if (!isStaff()) return renderDashLogin();
-      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, classes: renderDashClasses, trainers: renderDashTrainers, settings: renderDashSettings };
+      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
       return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
     }
     function dashHead(kickerEn, kickerAr, titleEn, titleAr, sub, actions) {
@@ -1524,7 +1630,6 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const countSeries = months.map(k => { const end = toISO(new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0)); return { label: monthLabel(k), short: monthLabel(k, true), value: data.members.filter(m => m.joined <= end).length }; });
       const recentPayments = [...data.payments].sort((a, b) => `${b.date}`.localeCompare(`${a.date}`)).slice(0, 5);
       const checkinsToday = data.attendance.filter(a => a.date === today).length;
-      const classesToday = allClasses().filter(c => c.day === new Date().getDay()).length;
       const frozenCount = data.memberships.filter(m => m.frozen).length;
       const proofsPending = data.payments.filter(p => p.proofStatus === "pending").length;
       const kpi = (icon, num, suffix, labelEn, labelAr, delta, noteEn, noteAr, warn) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span><span class="dash-kpi-delta${warn ? " warn" : ""}">${delta}</span></div><strong class="dash-kpi-num">${num}${suffix ? `<small>${suffix}</small>` : ""}</strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
@@ -1543,9 +1648,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { const m = memberById(p.memberId); return `<li><span class="dash-ava">${initials(m?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Expiring soon", "تنتهي قريباً")}</h3><p>${tr("Next 7 days", "خلال 7 أيام")}</p></div>${expiring.length ? `<ul class="dash-list">${expiring.map(m => { const member = memberById(m.memberId); const left = daysLeft(m); return `<li><span class="dash-ava">${initials(member?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${planTitle(planById(m.duration))} · ${tr("ends", "ينتهي")} ${formatDate(m.end)}</span></div><span class="dash-chip st-expiring">${left}${tr("D left", " يوم متبق")}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No memberships expire in the next 7 days.", "لا توجد اشتراكات تنتهي خلال الأيام السبعة القادمة.")}</p>`}</section>
       </div>
-      <div class="dash-strip" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="dash-strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">
         <div><strong>${checkinsToday}</strong><span>${tr("Check-ins today", "حضور اليوم")}</span></div>
-        <div><strong>${classesToday}</strong><span>${tr("Classes today", "حصص اليوم")}</span></div>
         <div><strong>${frozenCount}</strong><span>${tr("Frozen memberships", "اشتراكات مجمّدة")}</span></div>
         <div><strong>${moneyNum(revenueThisMonth)}</strong><span>${tr("Collected this month (EGP)", "تم تحصيله هذا الشهر (جنيه)")}</span></div>
         <div><strong>${proofsPending}</strong><span>${tr("Proofs awaiting review", "إثباتات بانتظار المراجعة")}</span></div>
@@ -1561,14 +1665,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
     function renderDashMembers() {
       const needle = dash.mSearch.trim().toLowerCase();
-      const needleDigits = digitsOnly(dash.mSearch);
       let rows = memberRows().filter(r => {
         if (dash.mStatus !== "all" && r.status !== dash.mStatus) return false;
         if (dash.mPlan !== "all" && r.membership?.duration !== dash.mPlan) return false;
-        if (needle) {
-          const hay = `${r.member.name} ${r.member.email} ${r.member.phone}`.toLowerCase();
-          if (!hay.includes(needle) && !(needleDigits && digitsOnly(r.member.phone).includes(needleDigits)) && !(needleDigits && String(r.member.memberNumber ?? "").includes(needleDigits))) return false;
-        }
+        if (needle && !memberMatchesQuery(r.member, dash.mSearch)) return false;
         return true;
       });
       const sortVal = r => ({ name: r.member.name.toLowerCase(), number: String(r.member.memberNumber ?? 0).padStart(6, "0"), phone: digitsOnly(r.member.phone), plan: r.plan ? planTitle(r.plan) : "", start: r.membership?.start || "", end: r.membership?.end || "", status: r.status }[dash.mSort.key] || "");
@@ -1673,9 +1773,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     /* ---- CHECK-INS ---- */
     function renderDashCheckins() {
       const today = dateOffset(0);
-      const needle = dash.ciSearch.trim().toLowerCase();
-      const needleDigits = digitsOnly(dash.ciSearch);
-      const matches = needle ? data.members.filter(m => { const hay = `${m.name} ${m.email} ${m.phone}`.toLowerCase(); return hay.includes(needle) || (needleDigits && digitsOnly(m.phone).includes(needleDigits)) || (needleDigits && String(m.memberNumber ?? "").includes(needleDigits)); }).slice(0, 8) : [];
+      const needle = dash.ciSearch.trim();
+      /* Exact member-number queries auto-select that member (barcode-scanner
+         flow) so the front desk can hit "Record check-in now" straight away.
+         Only digits queries manage the pick; a manual pick from a letters
+         search is left alone. */
+      const needleDigits = digitsOnly(needle);
+      if (needleDigits && needleDigits.length === needle.length) {
+        const exact = data.members.find(m => String(m.memberNumber ?? "") === needleDigits);
+        dash.ciPick = exact ? exact.id : null;
+      }
+      const matches = needle ? searchMembers(needle).slice(0, 8) : [];
       const picked = dash.ciPick ? memberById(dash.ciPick) : null;
       const alreadyToday = picked ? data.attendance.some(a => a.memberId === picked.id && a.date === today) : false;
       const todayList = [...data.attendance].filter(a => a.date === today).sort((a, b) => b.time.localeCompare(a.time));
@@ -1694,28 +1802,161 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       </div>`;
     }
 
-    /* ---- CLASSES ---- */
-    function renderDashClasses() {
-      const classes = allClasses();
-      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      const times = [...new Set(classes.map(c => c.time))].sort();
-      const today = dateOffset(0);
-      return `${dashHead("Weekly training", "التدريب الأسبوعي", "Classes", "الحصص", `${classes.length} ${tr("classes on the weekly schedule", "حصة في الجدول الأسبوعي")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-class">${tr("Add class", "إضافة حصة")}</button>`)}
-      <div class="dash-class-grid"><div class="dash-class-head"></div>${dayNamesEn.map((d, i) => `<div class="dash-class-head">${tr(d, dayNamesAr[i])}</div>`).join("")}${times.map((t, ti) => `<div class="dash-class-time">${t}</div>${dayNamesEn.map((_, d) => { const dayClasses = classes.filter(c => c.day === d && c.time === t); return `<div>${dayClasses.map(c => { const coach = coachById(c.coach); const booked = data.bookings.filter(b => b.classId === c.id && b.status === "booked" && b.date >= today).length; const cap = Number(c.capacity || 20); return `<div class="dash-class-card"><strong>${escapeHTML(tr(c.titleEn, c.titleAr))}</strong><span>${escapeHTML(coach?.name || tr("Power Gym coach", "مدرب باور جيم"))} · ${c.duration} ${tr("min", "دقيقة")}</span><span>${booked} / ${cap} ${tr("booked", "محجوز")}</span><span class="dash-class-actions"><button type="button" data-action="dash-open-class" data-id="${escapeHTML(c.id)}">${tr("Edit", "تعديل")}</button></span></div>`; }).join("") || `<span style="color:var(--quiet);font-size:11px">—</span>`}</div>`; }).join("")}`).join("")}</div>
-      <p class="dash-note">${tr("Classes edited here appear on the public schedule immediately. Booked counts count upcoming bookings.", "تظهر الحصص المعدلة هنا في الجدول العام فوراً. عدد المحجوزين يحسب الحجوزات القادمة.")}</p>`;
-    }
-
     /* ---- TRAINERS ---- */
     function renderDashTrainers() {
       const cards = data.coaches.map(coach => {
-        const coachClasses = allClasses().filter(c => c.coach === coach.id);
-        const classIds = new Set(coachClasses.map(c => c.id));
-        const assigned = new Set(data.bookings.filter(b => classIds.has(b.classId) && b.status === "booked").map(b => b.memberId)).size;
-        return `<article class="dash-trainer-card"><span class="dash-ava lg">${initials(coach.name)}</span><h3>${escapeHTML(coach.name)}</h3><p class="dash-trainer-role">${escapeHTML(tr(coach.roleEn || "Coach", coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${escapeHTML(tr(coach.bioEn || "", coach.bioAr || coach.bioEn || ""))}</p><div class="dash-trainer-stats"><div><strong>${assigned}</strong><span>${tr("Assigned members", "الأعضاء المعينون")}</span></div><div><strong>${coachClasses.length}</strong><span>${tr("Classes", "الحصص")}</span></div></div><div style="margin-top:16px"><button type="button" class="dash-btn dash-btn-sm" data-action="dash-open-trainer" data-id="${escapeHTML(coach.id)}">${tr("Edit", "تعديل")}</button></div></article>`;
+        return `<article class="dash-trainer-card"><span class="dash-ava lg">${initials(coach.name)}</span><h3>${escapeHTML(coach.name)}</h3><p class="dash-trainer-role">${escapeHTML(tr(coach.roleEn || "Coach", coach.roleAr || coach.roleEn || "مدرب"))}</p><p>${escapeHTML(tr(coach.bioEn || "", coach.bioAr || coach.bioEn || ""))}</p><div style="margin-top:16px"><button type="button" class="dash-btn dash-btn-sm" data-action="dash-open-trainer" data-id="${escapeHTML(coach.id)}">${tr("Edit", "تعديل")}</button></div></article>`;
       }).join("");
       return `${dashHead("The coaching team", "فريق التدريب", "Trainers", "المدربون", `${data.coaches.length} ${tr("coaches on the team", "مدرب في الفريق")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-trainer">${tr("Add trainer", "إضافة مدرب")}</button>`)}
       <div class="dash-trainer-grid">${cards}</div>`;
+    }
+
+    /* ---- IMAGES ---- */
+    function renderDashImages() {
+      const adminOnly = !isAdmin();
+      const dis = adminOnly ? "disabled" : "";
+      const notice = adminOnly ? `<p class="dash-note" style="margin:0 0 20px">${tr("Images are managed by the club admin. You can view them, but only an admin can save changes.", "الصور يديرها مدير النادي. يمكنك الاطلاع عليها، لكن الحفظ للمدير فقط.")}</p>` : "";
+      const cards = SITE_IMAGE_SLOTS.map(slot => {
+        const url = data.siteImages[slot.key] || PHOTO[slot.key];
+        return `<article class="dash-image-card">
+          <img class="dash-image-thumb" src="${escapeHTML(url)}" alt="${escapeHTML(tr(slot.labelEn, slot.labelAr))}" loading="lazy">
+          <div class="dash-image-body">
+            <h3>${escapeHTML(tr(slot.labelEn, slot.labelAr))}</h3>
+            <p>${escapeHTML(tr(slot.useEn, slot.useAr))}</p>
+            <div class="dash-field"><label for="dash-img-url-${slot.key}">${tr("Image URL", "رابط الصورة")}</label><input id="dash-img-url-${slot.key}" type="url" value="${escapeHTML(url)}" ${dis} placeholder="https://…"></div>
+            <div class="dash-field"><label for="dash-img-file-${slot.key}">${tr("Upload from this device", "ارفع من الجهاز")}</label><input id="dash-img-file-${slot.key}" type="file" accept="image/*" data-img-upload="${slot.key}" ${dis}></div>
+            <div class="dash-image-actions">
+              <button type="button" class="dash-btn dash-btn-sm" data-action="dash-img-import" data-key="${slot.key}" ${dis}>${tr("Import from link", "استيراد من الرابط")}</button>
+              <button type="button" class="dash-btn dash-btn-sm dash-btn-primary" data-action="dash-img-save" data-key="${slot.key}" ${dis}>${tr("Save", "حفظ")}</button>
+            </div>
+            <p class="dash-field-error" data-img-err="${slot.key}"></p>
+          </div>
+        </article>`;
+      }).join("");
+      return `${dashHead("Site photos", "صور الموقع", "Images", "الصور", tr("Photos shown across the public site. Uploads are compressed automatically.", "الصور المعروضة في الموقع العام. تُضغط الصور المرفوعة تلقائياً."), "")}
+      ${notice}
+      <p class="dash-note" style="margin:0 0 20px">${tr("Upload a photo from your device, or paste a link and import it — imported photos are compressed and stored in the club's image storage. If a link cannot be downloaded, the original link is kept.", "ارفع صورة من جهازك، أو الصق رابطاً واستورده — تُضغط الصور المستوردة وتُحفظ في تخزين صور النادي. إذا تعذر تنزيل الرابط، يُحتفظ بالرابط الأصلي.")}</p>
+      <div class="dash-image-grid">${cards}</div>`;
+    }
+    async function saveImageSlot(key, url) {
+      if (!isAdmin()) { showToast(tr("Only an admin can save images.", "حفظ الصور للمدير فقط."), "error"); return; }
+      const clean = String(url || "").trim();
+      if (!clean) { showToast(tr("Enter an image URL or upload a photo.", "أدخل رابط صورة أو ارفع صورة."), "error"); return; }
+      try {
+        await saveSiteImage(key, clean);
+        renderApp(false);
+        showToast(tr("Image saved.", "تم حفظ الصورة."));
+      } catch (e) { showToast((e && e.message) || tr("Could not save the image.", "تعذر حفظ الصورة."), "error"); }
+    }
+    async function importImageSlot(key) {
+      if (!isAdmin()) { showToast(tr("Only an admin can save images.", "حفظ الصور للمدير فقط."), "error"); return; }
+      const input = document.getElementById(`dash-img-url-${key}`);
+      const url = String(input?.value || "").trim();
+      if (!url) { showToast(tr("Paste an image link first.", "الصق رابط الصورة أولاً."), "error"); return; }
+      try {
+        const stored = await importSiteImageFromLink(key, url);
+        await saveSiteImage(key, stored);
+        renderApp(false);
+        showToast(stored === url ? tr("Link saved (the original link is kept).", "تم حفظ الرابط (تم الاحتفاظ بالرابط الأصلي).") : tr("Image imported and saved.", "تم استيراد الصورة وحفظها."));
+      } catch (e) { showToast((e && e.message) || tr("Could not import the image.", "تعذر استيراد الصورة."), "error"); }
+    }
+    async function uploadImageSlot(key, file) {
+      if (!isAdmin()) { showToast(tr("Only an admin can save images.", "حفظ الصور للمدير فقط."), "error"); return; }
+      try {
+        const url = await uploadSiteImage(key, file);
+        await saveSiteImage(key, url);
+        renderApp(false);
+        showToast(tr("Image uploaded and saved.", "تم رفع الصورة وحفظها."));
+      } catch (e) { showToast((e && e.message) || tr("Image upload failed.", "فشل رفع الصورة."), "error"); }
+    }
+
+    /* ---- FAQS ---- */
+    function renderDashFaqs() {
+      const adminOnly = !isAdmin();
+      const notice = adminOnly ? `<p class="dash-note" style="margin:0 0 20px">${tr("FAQs are managed by the club admin. You can view them, but only an admin can save changes.", "الأسئلة الشائعة يديرها مدير النادي. يمكنك الاطلاع عليها، لكن الحفظ للمدير فقط.")}</p>` : "";
+      const faqs = [...data.faqs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      const rows = faqs.map((f, i) => `<article class="dash-faq-row">
+        <span class="dash-faq-num">${i + 1}</span>
+        <div class="dash-faq-main"><strong>${escapeHTML(tr(f.qEn, f.qAr))}</strong><p>${escapeHTML(tr(f.aEn, f.aAr))}</p></div>
+        ${adminOnly ? "" : `<span class="table-actions">
+          <button type="button" class="table-button" data-action="dash-move-faq" data-id="${escapeHTML(String(f.id))}" data-dir="-1" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" class="table-button" data-action="dash-move-faq" data-id="${escapeHTML(String(f.id))}" data-dir="1" ${i === faqs.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="table-button" data-action="dash-edit-faq" data-id="${escapeHTML(String(f.id))}">${tr("Edit", "تعديل")}</button>
+          <button type="button" class="table-button danger" data-action="dash-delete-faq" data-id="${escapeHTML(String(f.id))}">${tr("Delete", "حذف")}</button>
+        </span>`}
+      </article>`).join("");
+      return `${dashHead("Questions & answers", "الأسئلة والأجوبة", "FAQs", "الأسئلة الشائعة", `${faqs.length} ${tr("questions on the public FAQ page", "سؤال في صفحة الأسئلة الشائعة")}`, adminOnly ? "" : `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-faq">${tr("Add FAQ", "إضافة سؤال")}</button>`)}
+      ${notice}
+      ${faqs.length ? `<div class="dash-faq-list">${rows}</div>` : `<p class="dash-empty">${tr("No FAQs yet.", "لا توجد أسئلة شائعة بعد.")}</p>`}`;
+    }
+    function openFaqModal(faqId) {
+      if (!isAdmin()) { showToast(tr("FAQs are managed by the club admin.", "الأسئلة الشائعة يديرها مدير النادي."), "error"); return; }
+      const f = faqId != null ? data.faqs.find(x => String(x.id) === String(faqId)) : null;
+      openDashModal(`<h2>${f ? tr("Edit FAQ", "تعديل سؤال") : tr("Add FAQ", "إضافة سؤال")}</h2><p>${tr("FAQs saved here appear on the public FAQ page immediately.", "تظهر الأسئلة المحفوظة هنا في صفحة الأسئلة الشائعة فوراً.")}</p>
+      <form id="dash-faq-form" data-id="${f ? escapeHTML(String(f.id)) : ""}">
+        ${dashField(null, "dash-f-q-en", "Question (English)", "السؤال (إنجليزي)", `<input id="dash-f-q-en" name="qEn" value="${escapeHTML(f?.qEn || "")}">`, "qEn")}
+        ${dashField(null, "dash-f-q-ar", "Question (Arabic)", "السؤال (عربي)", `<input id="dash-f-q-ar" name="qAr" value="${escapeHTML(f?.qAr || "")}">`, "qAr")}
+        ${dashField(null, "dash-f-a-en", "Answer (English)", "الإجابة (إنجليزي)", `<textarea id="dash-f-a-en" name="aEn">${escapeHTML(f?.aEn || "")}</textarea>`, "aEn")}
+        ${dashField(null, "dash-f-a-ar", "Answer (Arabic)", "الإجابة (عربي)", `<textarea id="dash-f-a-ar" name="aAr">${escapeHTML(f?.aAr || "")}</textarea>`, "aAr")}
+        <div class="dash-modal-actions">${f ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-faq" data-id="${escapeHTML(String(f.id))}" style="margin-inline-end:auto">${tr("Delete FAQ", "حذف السؤال")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save FAQ", "حفظ السؤال")}</button></div>
+      </form>`);
+    }
+    async function saveFaqForm(form) {
+      if (!isAdmin()) { showToast(tr("FAQs are managed by the club admin.", "الأسئلة الشائعة يديرها مدير النادي."), "error"); return; }
+      const id = form.dataset.id || "";
+      const values = new FormData(form);
+      const qEn = String(values.get("qEn") || "").trim();
+      const qAr = String(values.get("qAr") || "").trim() || qEn;
+      const aEn = String(values.get("aEn") || "").trim();
+      const aAr = String(values.get("aAr") || "").trim() || aEn;
+      let ok = true;
+      ok = dashSetError(form, "qEn", !qEn ? tr("Question is required.", "السؤال مطلوب.") : "") && ok;
+      ok = dashSetError(form, "aEn", !aEn ? tr("Answer is required.", "الإجابة مطلوبة.") : "") && ok;
+      if (!ok) return;
+      if (!id) {
+        const sortOrder = Math.max(0, ...data.faqs.map(f => Number(f.sortOrder || 0))) + 1;
+        const record = { id: makeId("faq"), qEn, qAr, aEn, aAr, sortOrder };
+        const res = await dbInsert("faqs", { id: record.id, q_en: qEn, q_ar: qAr, a_en: aEn, a_ar: aAr, sort_order: sortOrder });
+        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
+        data.faqs.push(record);
+        closeDashModal(); renderApp(false);
+        showToast(tr("FAQ added.", "تمت إضافة السؤال."));
+      } else {
+        const f = data.faqs.find(x => String(x.id) === String(id));
+        if (!f) return;
+        const res = await dbUpdate("faqs", id, { q_en: qEn, q_ar: qAr, a_en: aEn, a_ar: aAr });
+        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
+        f.qEn = qEn; f.qAr = qAr; f.aEn = aEn; f.aAr = aAr;
+        closeDashModal(); renderApp(false);
+        showToast(tr("FAQ saved.", "تم حفظ السؤال."));
+      }
+    }
+    async function moveFaq(id, dir) {
+      if (!isAdmin()) return;
+      const faqs = [...data.faqs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      const i = faqs.findIndex(x => String(x.id) === String(id));
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= faqs.length) return;
+      const a = faqs[i], b = faqs[j];
+      const oa = a.sortOrder, ob = b.sortOrder;
+      const r1 = await dbUpdate("faqs", a.id, { sort_order: ob });
+      if (r1.error) { showToast(dbErrorMessage(r1), "error"); return; }
+      const r2 = await dbUpdate("faqs", b.id, { sort_order: oa });
+      if (r2.error) { showToast(dbErrorMessage(r2), "error"); return; }
+      a.sortOrder = ob; b.sortOrder = oa;
+      renderApp(false);
+    }
+    function deleteFaq(id) {
+      if (!isAdmin()) { showToast(tr("FAQs are managed by the club admin.", "الأسئلة الشائعة يديرها مدير النادي."), "error"); return; }
+      const f = data.faqs.find(x => String(x.id) === String(id));
+      if (!f) return;
+      dashConfirm("Delete FAQ?", "حذف السؤال؟", `This removes the question “${tr(f.qEn, f.qAr)}”. This cannot be undone.`, `سيؤدي هذا إلى حذف سؤال «${tr(f.qEn, f.qAr)}». لا يمكن التراجع عن ذلك.`, "Delete FAQ", "حذف السؤال", async () => {
+        const res = await dbDelete("faqs", id);
+        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
+        data.faqs = data.faqs.filter(x => String(x.id) !== String(id));
+        closeDashModal(); renderApp(false);
+        showToast(tr("FAQ deleted.", "تم حذف السؤال."));
+      });
     }
 
     /* ---- SETTINGS (admin only to save; reception sees a notice) ---- */
@@ -1729,11 +1970,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       ${notice}
       <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Club details", "تفاصيل النادي")}</h3></div>
         <form id="dash-settings-form">
-          <div class="dash-field"><label for="dash-set-location">${tr("Location shown on site", "الموقع المعروض على الموقع")}</label><input id="dash-set-location" name="location" value="${escapeHTML(s.location)}" ${dis} required><p class="dash-field-error" data-err="location"></p></div>
-          <div class="dash-field"><label for="dash-set-weekdays">${tr("Sunday to Thursday", "من الأحد إلى الخميس")}</label><input id="dash-set-weekdays" name="sundayThursday" value="${escapeHTML(s.sundayThursday)}" ${dis} required><p class="dash-field-error" data-err="sundayThursday"></p></div>
           <div class="dash-field-grid">
-            <div class="dash-field"><label for="dash-set-friday">${tr("Friday", "الجمعة")}</label><input id="dash-set-friday" name="friday" value="${escapeHTML(s.friday)}" ${dis} required><p class="dash-field-error" data-err="friday"></p></div>
-            <div class="dash-field"><label for="dash-set-saturday">${tr("Saturday", "السبت")}</label><input id="dash-set-saturday" name="saturday" value="${escapeHTML(s.saturday)}" ${dis} required><p class="dash-field-error" data-err="saturday"></p></div>
+            <div class="dash-field"><label for="dash-set-location-en">${tr("Location shown on site (English)", "الموقع المعروض (إنجليزي)")}</label><input id="dash-set-location-en" name="locationEn" value="${escapeHTML(s.location)}" ${dis} required><p class="dash-field-error" data-err="locationEn"></p></div>
+            <div class="dash-field"><label for="dash-set-location-ar">${tr("Location shown on site (Arabic)", "الموقع المعروض (عربي)")}</label><input id="dash-set-location-ar" name="locationAr" value="${escapeHTML(s.locationAr || "")}" ${dis}><p class="dash-field-error" data-err="locationAr"></p></div>
+          </div>
+          <div class="dash-field-grid">
+            <div class="dash-field"><label for="dash-set-hours-en">${tr("Opening days and hours (English)", "أيام وساعات العمل (إنجليزي)")}</label><input id="dash-set-hours-en" name="workingHoursEn" value="${escapeHTML(s.sundayThursday)}" ${dis} required><p class="dash-field-error" data-err="workingHoursEn"></p></div>
+            <div class="dash-field"><label for="dash-set-hours-ar">${tr("Opening days and hours (Arabic)", "أيام وساعات العمل (عربي)")}</label><input id="dash-set-hours-ar" name="workingHoursAr" value="${escapeHTML(s.sundayThursdayAr || "")}" ${dis}><p class="dash-field-error" data-err="workingHoursAr"></p></div>
+          </div>
+          <div class="dash-field-grid">
+            <div class="dash-field"><label for="dash-set-friday-en">${tr("Friday (English)", "الجمعة (إنجليزي)")}</label><input id="dash-set-friday-en" name="fridayEn" value="${escapeHTML(s.friday)}" ${dis} required><p class="dash-field-error" data-err="fridayEn"></p></div>
+            <div class="dash-field"><label for="dash-set-friday-ar">${tr("Friday (Arabic)", "الجمعة (عربي)")}</label><input id="dash-set-friday-ar" name="fridayAr" value="${escapeHTML(s.fridayAr || "")}" ${dis}><p class="dash-field-error" data-err="fridayAr"></p></div>
           </div>
           <div class="dash-field-grid">
             <div class="dash-field"><label for="dash-set-phone">${tr("Club phone", "هاتف النادي")}</label><input id="dash-set-phone" name="phone" type="tel" value="${escapeHTML(s.phone)}" ${dis}><p class="dash-field-error" data-err="phone"></p></div>
@@ -1803,12 +2050,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       let patch = {};
       let ok = true;
       if (form.id === "dash-settings-form") {
-        ok = dashSetError(form, "location", !s("location") ? tr("Location is required.", "الموقع مطلوب.") : "") && ok;
-        ok = dashSetError(form, "sundayThursday", !s("sundayThursday") ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
-        ok = dashSetError(form, "friday", !s("friday") ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
-        ok = dashSetError(form, "saturday", !s("saturday") ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
+        ok = dashSetError(form, "locationEn", !s("locationEn") ? tr("Location is required.", "الموقع مطلوب.") : "") && ok;
+        ok = dashSetError(form, "workingHoursEn", !s("workingHoursEn") ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
+        ok = dashSetError(form, "fridayEn", !s("fridayEn") ? tr("Opening hours are required.", "مواعيد العمل مطلوبة.") : "") && ok;
         if (!ok) return;
-        patch = { location: s("location"), hours_sun_thu: s("sundayThursday"), hours_fri: s("friday"), hours_sat: s("saturday"), phone: s("phone"), whatsapp: s("whatsapp"), email: s("email"), instagram: s("instagram"), facebook: s("facebook") };
+        /* One working-days field writes the same text to both day-range
+           columns (hours_sun_thu and hours_sat); Friday has its own field.
+           Each has an English and an Arabic column. */
+        patch = { location: s("locationEn"), location_ar: s("locationAr"), hours_sun_thu: s("workingHoursEn"), hours_sun_thu_ar: s("workingHoursAr"), hours_fri: s("fridayEn"), hours_fri_ar: s("fridayAr"), hours_sat: s("workingHoursEn"), hours_sat_ar: s("workingHoursAr"), phone: s("phone"), whatsapp: s("whatsapp"), email: s("email"), instagram: s("instagram"), facebook: s("facebook") };
       } else if (form.id === "dash-payments-form") {
         patch = { vodafone_cash: s("vodafoneCash"), instapay: s("instapay"), proof_required: values.get("proofRequired") === "on", methods_enabled: { cash: values.get("methodCash") === "on", wallet: values.get("methodWallet") === "on", demo_card: values.get("methodDemoCard") === "on" } };
       } else if (form.id === "dash-content-form") {
@@ -1980,7 +2229,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const member = memberById(id);
       if (!member) return;
       if (!isAdmin()) { showToast(tr("Only an admin can delete members.", "حذف الأعضاء للمدير فقط."), "error"); return; }
-      dashConfirm("Delete member?", "حذف العضو؟", `This removes ${member.name}, their memberships, payments, bookings and attendance. This cannot be undone.`, `سيؤدي هذا إلى حذف ${member.name} واشتراكاته ومدفوعاته وحجوزاته وحضوره. لا يمكن التراجع عن ذلك.`, "Delete member", "حذف العضو", async () => {
+      dashConfirm("Delete member?", "حذف العضو؟", `This removes ${member.name}, their memberships, payments and attendance. This cannot be undone.`, `سيؤدي هذا إلى حذف ${member.name} واشتراكاته ومدفوعاته وحضوره. لا يمكن التراجع عن ذلك.`, "Delete member", "حذف العضو", async () => {
         const tables = [["memberships", data.memberships], ["payments", data.payments], ["bookings", data.bookings], ["attendance", data.attendance]];
         for (const [table, list] of tables) {
           for (const row of list.filter(r => r.memberId === id)) { const r = await dbDelete(table, row.id); if (r.error) { showToast(dbErrorMessage(r), "error"); return; } }
@@ -2008,6 +2257,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           ${dashField(null, "dash-p-title-en", "Name (English)", "الاسم (إنجليزي)", `<input id="dash-p-title-en" name="titleEn" value="${escapeHTML(plan?.titleEn || "")}">`, "titleEn")}
           ${dashField(null, "dash-p-title-ar", "Name (Arabic)", "الاسم (عربي)", `<input id="dash-p-title-ar" name="titleAr" value="${escapeHTML(plan?.titleAr || "")}">`, "titleAr")}
         </div>
+        <div class="dash-field-grid">
+          ${dashField(null, "dash-p-short-en", "Short description (English)", "وصف قصير (إنجليزي)", `<input id="dash-p-short-en" name="shortEn" value="${escapeHTML(plan?.shortEn || "")}">`, "shortEn")}
+          ${dashField(null, "dash-p-short-ar", "Short description (Arabic)", "وصف قصير (عربي)", `<input id="dash-p-short-ar" name="shortAr" value="${escapeHTML(plan?.shortAr || "")}">`, "shortAr")}
+        </div>
         ${dashField(null, "dash-p-months", "Duration (months)", "المدة (بالأشهر)", `<input id="dash-p-months" name="months" type="number" min="1" step="1" value="${plan?.months || 1}">`, "months")}
         <div class="dash-field-grid">
           ${dashField(null, "dash-p-all", "Price — All equipment (EGP)", "السعر — كل الأجهزة (جنيه)", `<input id="dash-p-all" name="priceAll" type="number" min="1" step="1" value="${Number(prices.all || 0)}" ${priceRo}>`, "priceAll")}
@@ -2020,7 +2273,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         ${dashField(null, "dash-p-feat-en", "Features (English, one per line)", "المميزات (إنجليزي، كل ميزة في سطر)", `<textarea id="dash-p-feat-en" name="featuresEn">${escapeHTML((plan?.featuresEn || []).join("\n"))}</textarea>`, "featuresEn")}
         ${dashField(null, "dash-p-feat-ar", "Features (Arabic, one per line)", "المميزات (عربي، كل ميزة في سطر)", `<textarea id="dash-p-feat-ar" name="featuresAr">${escapeHTML((plan?.featuresAr || []).join("\n"))}</textarea>`, "featuresAr")}
         <div class="dash-modal-actions">${plan && isAdmin() ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-plan" data-id="${escapeHTML(plan.id)}" style="margin-inline-end:auto">${tr("Delete plan", "حذف الاشتراك")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save plan", "حفظ الاشتراك")}</button></div>
-      </form>`);
+      </form>`, true);
     }
     async function savePlanForm(form) {
       const id = form.dataset.id || "";
@@ -2042,12 +2295,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const featuresAr = String(values.get("featuresAr") || "").split("\n").map(s => s.trim()).filter(Boolean);
       const bestEn = String(values.get("bestEn") || "").trim();
       const bestAr = String(values.get("bestAr") || "").trim() || bestEn;
+      const shortEn = String(values.get("shortEn") || "").trim() || bestEn;
+      const shortAr = String(values.get("shortAr") || "").trim() || bestAr;
       if (!data.plans) data.plans = defaultPlans();
       if (!id) {
         if (!isAdmin()) { showToast(tr("Only an admin can add plans.", "إضافة الاشتراكات للمدير فقط."), "error"); return; }
         let slug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `plan-${Date.now().toString(36)}`;
         if (data.plans.some(p => p.id === slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-        const record = { id: slug, months, titleEn, titleAr, shortEn: bestEn, shortAr: bestAr, bestEn, bestAr, featuresEn, featuresAr, priceAll, priceWeights };
+        const record = { id: slug, months, titleEn, titleAr, shortEn, shortAr, bestEn, bestAr, featuresEn, featuresAr, priceAll, priceWeights };
         const res = await dbInsert("plans", planRow(record));
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
         data.plans.push(record);
@@ -2057,11 +2312,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else {
         const plan = data.plans.find(p => p.id === id);
         if (!plan) return;
-        const patch = { months, title_en: titleEn, title_ar: titleAr, best_en: bestEn, best_ar: bestAr, short_en: bestEn, short_ar: bestAr, features_en: featuresEn, features_ar: featuresAr };
+        const patch = { months, title_en: titleEn, title_ar: titleAr, best_en: bestEn, best_ar: bestAr, short_en: shortEn, short_ar: shortAr, features_en: featuresEn, features_ar: featuresAr };
         if (!isReception()) { patch.price_all = priceAll; patch.price_weights = priceWeights; }
         const res = await dbUpdate("plans", id, patch);
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        plan.months = months; plan.titleEn = titleEn; plan.titleAr = titleAr; plan.bestEn = bestEn; plan.bestAr = bestAr; plan.shortEn = bestEn; plan.shortAr = bestAr; plan.featuresEn = featuresEn; plan.featuresAr = featuresAr;
+        plan.months = months; plan.titleEn = titleEn; plan.titleAr = titleAr; plan.bestEn = bestEn; plan.bestAr = bestAr; plan.shortEn = shortEn; plan.shortAr = shortAr; plan.featuresEn = featuresEn; plan.featuresAr = featuresAr;
         if (!isReception()) data.prices[id] = { all: priceAll, weights: priceWeights };
         closeDashModal(); renderApp(false);
         showToast(tr("Plan saved. The public plans page shows the new price now.", "تم حفظ الاشتراك. تظهر الأسعار الجديدة في صفحة الاشتراكات العامة الآن."));
@@ -2200,78 +2455,6 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       showToast(tr("Proof rejected. The member can upload a new one.", "تم رفض الإثبات. يمكن للعضو رفع إثبات جديد."));
     }
 
-    /* ---- classes ---- */
-    function openClassModal(classId) {
-      const item = classId ? allClasses().find(c => c.id === classId) : null;
-      const dayNamesEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const dayNamesAr = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-      openDashModal(`<h2>${item ? tr("Edit class", "تعديل الحصة") : tr("Add class", "إضافة حصة")}</h2><p>${tr("Classes saved here appear on the public schedule immediately.", "الحصص المحفوظة هنا تظهر في الجدول العام فوراً.")}</p>
-      <form id="dash-class-form" data-id="${item ? escapeHTML(item.id) : ""}">
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-c-title-en", "Name (English)", "الاسم (إنجليزي)", `<input id="dash-c-title-en" name="titleEn" value="${escapeHTML(item?.titleEn || "")}">`, "titleEn")}
-          ${dashField(null, "dash-c-title-ar", "Name (Arabic)", "الاسم (عربي)", `<input id="dash-c-title-ar" name="titleAr" value="${escapeHTML(item?.titleAr || "")}">`, "titleAr")}
-        </div>
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-c-day", "Day", "اليوم", `<select id="dash-c-day" name="day">${dayNamesEn.map((d, i) => `<option value="${i}" ${item?.day === i ? "selected" : ""}>${tr(d, dayNamesAr[i])}</option>`).join("")}</select>`, "day")}
-          ${dashField(null, "dash-c-time", "Time", "الوقت", `<input id="dash-c-time" name="time" type="time" value="${escapeHTML(item?.time || "18:00")}">`, "time")}
-        </div>
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-c-duration", "Duration (minutes)", "المدة (بالدقائق)", `<input id="dash-c-duration" name="duration" type="number" min="5" step="5" value="${item?.duration || 45}">`, "duration")}
-          ${dashField(null, "dash-c-capacity", "Capacity", "السعة", `<input id="dash-c-capacity" name="capacity" type="number" min="1" step="1" value="${item?.capacity || 20}">`, "capacity")}
-        </div>
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-c-category", "Category", "الفئة", `<select id="dash-c-category" name="category">${["strength", "conditioning", "boxing", "mobility"].map(c => `<option ${item?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select>`, "category")}
-          ${dashField(null, "dash-c-coach", "Coach", "المدرب", `<select id="dash-c-coach" name="coach">${data.coaches.map(c => `<option value="${escapeHTML(c.id)}" ${item?.coach === c.id ? "selected" : ""}>${escapeHTML(c.name)}</option>`).join("")}</select>`, "coach")}
-        </div>
-        ${dashField(null, "dash-c-desc-en", "Description (English)", "الوصف (إنجليزي)", `<textarea id="dash-c-desc-en" name="descEn">${escapeHTML(item?.descEn || "")}</textarea>`, "descEn")}
-        ${dashField(null, "dash-c-desc-ar", "Description (Arabic)", "الوصف (عربي)", `<textarea id="dash-c-desc-ar" name="descAr">${escapeHTML(item?.descAr || "")}</textarea>`, "descAr")}
-        <div class="dash-modal-actions">${item && isAdmin() ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-class" data-id="${escapeHTML(item.id)}" style="margin-inline-end:auto">${tr("Delete class", "حذف الحصة")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save class", "حفظ الحصة")}</button></div>
-      </form>`);
-    }
-    async function saveClassForm(form) {
-      const id = form.dataset.id || "";
-      const values = new FormData(form);
-      const titleEn = String(values.get("titleEn") || "").trim();
-      const titleAr = String(values.get("titleAr") || "").trim() || titleEn;
-      const duration = Number(values.get("duration"));
-      const capacity = Number(values.get("capacity"));
-      let ok = true;
-      ok = dashSetError(form, "titleEn", !titleEn ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
-      ok = dashSetError(form, "duration", !(duration > 0) ? tr("Duration must be more than 0.", "يجب أن تكون المدة أكبر من صفر.") : "") && ok;
-      ok = dashSetError(form, "capacity", !(capacity >= 1) ? tr("Capacity must be at least 1.", "يجب أن تكون السعة شخصاً واحداً على الأقل.") : "") && ok;
-      if (!ok) return;
-      if (!data.classes) data.classes = defaultClasses();
-      const record = { day: Number(values.get("day")), time: String(values.get("time") || "18:00"), duration, titleEn, titleAr, category: String(values.get("category") || "strength"), coach: String(values.get("coach") || ""), descEn: String(values.get("descEn") || "").trim(), descAr: String(values.get("descAr") || "").trim() || String(values.get("descEn") || "").trim(), capacity };
-      if (!id) {
-        let slug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `class-${Date.now().toString(36)}`;
-        if (data.classes.some(c => c.id === slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-        const res = await dbInsert("classes", classRow({ id: slug, ...record }));
-        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        data.classes.push({ id: slug, ...record });
-        closeDashModal(); renderApp(false);
-        showToast(tr("Class added to the weekly schedule.", "تمت إضافة الحصة إلى الجدول الأسبوعي."));
-      } else {
-        const item = data.classes.find(c => c.id === id);
-        if (!item) return;
-        const res = await dbUpdate("classes", id, classRow({ id, ...record }));
-        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        Object.assign(item, record);
-        closeDashModal(); renderApp(false);
-        showToast(tr("Class updated.", "تم تحديث الحصة."));
-      }
-    }
-    function deleteClass(id) {
-      if (!isAdmin()) { showToast(tr("Only an admin can delete classes.", "حذف الحصص للمدير فقط."), "error"); return; }
-      if (data.bookings.some(b => b.classId === id && b.status === "booked")) { showToast(tr("This class still has bookings. Cancel them first.", "ما زالت لهذه الحصة حجوزات. ألغِها أولاً."), "error"); return; }
-      dashConfirm("Delete class?", "حذف الحصة؟", "This removes the class from the weekly schedule. This cannot be undone.", "سيؤدي هذا إلى حذف الحصة من الجدول الأسبوعي. لا يمكن التراجع عن ذلك.", "Delete class", "حذف الحصة", async () => {
-        const res = await dbDelete("classes", id);
-        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        data.classes = data.classes.filter(c => c.id !== id);
-        closeDashModal(); renderApp(false);
-        showToast(tr("Class deleted.", "تم حذف الحصة."));
-      });
-    }
-
     /* ---- trainers ---- */
     function openTrainerModal(coachId) {
       const coach = coachId ? coachById(coachId) : null;
@@ -2285,8 +2468,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         ${dashField(null, "dash-t-bio-en", "Short introduction (English)", "نبذة قصيرة (إنجليزي)", `<textarea id="dash-t-bio-en" name="bioEn">${escapeHTML(coach?.bioEn || "")}</textarea>`, "bioEn")}
         ${dashField(null, "dash-t-bio-ar", "Short introduction (Arabic)", "نبذة قصيرة (عربي)", `<textarea id="dash-t-bio-ar" name="bioAr">${escapeHTML(coach?.bioAr || "")}</textarea>`, "bioAr")}
         ${dashField(null, "dash-t-photo", "Photo URL (optional)", "رابط الصورة (اختياري)", `<input id="dash-t-photo" name="photo" type="url" value="${escapeHTML(coach?.photo || "")}" placeholder="https://…">`, "photo")}
+        ${dashField(null, "dash-t-photo-file", "Upload a photo from this device (optional)", "ارفع صورة من الجهاز (اختياري)", `<input id="dash-t-photo-file" name="photoFile" type="file" accept="image/*">`, "photoFile")}
+        <p class="dash-note">${tr("A photo uploaded from this device is compressed automatically and stored in the club's image storage; it replaces the URL above.", "الصورة المرفوعة من الجهاز تُضغط تلقائياً وتُحفظ في تخزين صور النادي، وتحل محل الرابط أعلاه.")}</p>
         <div class="dash-modal-actions">${coach && isAdmin() ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-trainer" data-id="${escapeHTML(coach.id)}" style="margin-inline-end:auto">${tr("Delete trainer", "حذف المدرب")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save trainer", "حفظ المدرب")}</button></div>
-      </form>`);
+      </form>`, true);
     }
     async function saveTrainerForm(form) {
       const id = form.dataset.id || "";
@@ -2298,8 +2483,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       ok = dashSetError(form, "roleEn", !roleEn ? tr("Specialty is required.", "التخصص مطلوب.") : "") && ok;
       if (!ok) return;
       const record = { name, roleEn, roleAr: String(values.get("roleAr") || "").trim() || roleEn, bioEn: String(values.get("bioEn") || "").trim(), bioAr: String(values.get("bioAr") || "").trim() || String(values.get("bioEn") || "").trim(), photo: String(values.get("photo") || "").trim() };
+      /* A device photo, when chosen, is compressed and stored in the
+         site-images bucket and replaces the URL field. */
+      const photoFile = form.querySelector('#dash-t-photo-file')?.files?.[0] || null;
+      async function trainerPhotoUrl(key) {
+        if (!photoFile) return record.photo;
+        try { return await uploadSiteImage(key, photoFile); }
+        catch (e) { showToast(tr("Trainer saved, but the photo upload failed.", "تم حفظ المدرب، لكن فشل رفع الصورة."), "error"); return record.photo; }
+      }
       if (!id) {
         const coach = { id: makeId("custom"), ...record };
+        coach.photo = await trainerPhotoUrl(`coach-${coach.id}`);
         const res = await dbInsert("coaches", coachRow(coach));
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
         data.coaches.push(coach);
@@ -2308,6 +2502,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else {
         const coach = coachById(id);
         if (!coach) return;
+        record.photo = await trainerPhotoUrl(`coach-${id}`);
         const res = await dbUpdate("coaches", id, coachRow({ id, ...record }));
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
         Object.assign(coach, record);
@@ -2317,7 +2512,6 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
     function deleteTrainer(id) {
       if (!isAdmin()) { showToast(tr("Only an admin can delete trainers.", "حذف المدربين للمدير فقط."), "error"); return; }
-      if (allClasses().some(c => c.coach === id)) { showToast(tr("This trainer still teaches classes. Reassign them first.", "ما زال هذا المدرب يدرّس حصصاً. أعد إسنادها أولاً."), "error"); return; }
       const coach = coachById(id);
       dashConfirm("Delete trainer?", "حذف المدرب؟", `This removes ${coach?.name || ""} from the team page. This cannot be undone.`, `سيؤدي هذا إلى حذف ${coach?.name || ""} من صفحة الفريق. لا يمكن التراجع عن ذلك.`, "Delete trainer", "حذف المدرب", async () => {
         const res = await dbDelete("coaches", id);
@@ -2443,7 +2637,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
 
     function renderFooter() {
-      return `<div class="footer-inner"><div class="footer-main"><div class="footer-about"><a class="brand" href="#home"><svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span class="brand-name">POWER<span>GYM</span></span></a><p>${tr(data.settings.footerAboutEn, data.settings.footerAboutAr)}</p></div><div class="footer-col"><h2>${tr("Explore", "اكتشف")}</h2><a href="#plans">${tr("Plans & pricing", "الاشتراكات والأسعار")}</a><a href="#coaches">${tr("Coaches", "المدربون")}</a><a href="#schedule">${tr("Schedule & classes", "الجدول والحصص")}</a><a href="#gallery">${tr("Gallery", "معرض الصور")}</a></div><div class="footer-col"><h2>${tr("The club", "النادي")}</h2><a href="#testimonials">${tr("Member stories", "حكايات الأعضاء")}</a><a href="#faq">${tr("FAQ", "الأسئلة الشائعة")}</a><a href="#contact">${tr("Contact & location", "التواصل والموقع")}</a><a href="#member/login">${tr("Member area", "منطقة الأعضاء")}</a></div><div class="footer-col"><h2>${tr("Policies & access", "السياسات والدخول")}</h2><a href="#legal/terms">${tr("Membership terms", "شروط العضوية")}</a><a href="#legal/privacy">${tr("Privacy notice", "إشعار الخصوصية")}</a><a href="#admin/overview">${tr("Staff dashboard", "لوحة الموظفين")}</a></div></div><div class="footer-bottom"><p>© ${new Date().getFullYear()} Power Gym, El Mahalla.</p><div class="footer-credit"><a href="#legal/terms">${tr("Terms", "الشروط")}</a><a href="#legal/privacy">${tr("Privacy", "الخصوصية")}</a></div></div></div>`;
+      return `<div class="footer-inner"><div class="footer-main"><div class="footer-about"><a class="brand" href="#home"><svg class="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span class="brand-name">POWER<span>GYM</span></span></a><p>${tr(data.settings.footerAboutEn, data.settings.footerAboutAr)}</p></div><div class="footer-col"><h2>${tr("Explore", "اكتشف")}</h2><a href="#plans">${tr("Plans & pricing", "الاشتراكات والأسعار")}</a><a href="#coaches">${tr("Coaches", "المدربون")}</a><a href="#gallery">${tr("Gallery", "معرض الصور")}</a></div><div class="footer-col"><h2>${tr("The club", "النادي")}</h2><a href="#faq">${tr("FAQ", "الأسئلة الشائعة")}</a><a href="#contact">${tr("Contact & location", "التواصل والموقع")}</a><a href="#member/login">${tr("Member area", "منطقة الأعضاء")}</a></div><div class="footer-col"><h2>${tr("Policies & access", "السياسات والدخول")}</h2><a href="#legal/terms">${tr("Membership terms", "شروط العضوية")}</a><a href="#legal/privacy">${tr("Privacy notice", "إشعار الخصوصية")}</a><a href="#admin/overview">${tr("Staff dashboard", "لوحة الموظفين")}</a></div></div><div class="footer-bottom"><p>© ${new Date().getFullYear()} Power Gym, El Mahalla.</p><div class="footer-credit"><a href="#legal/terms">${tr("Terms", "الشروط")}</a><a href="#legal/privacy">${tr("Privacy", "الخصوصية")}</a></div></div></div>`;
     }
 
     function routeInfo() {
@@ -2453,7 +2647,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return { page: segments[0] || "home", sub: segments[1] || "", params: new URLSearchParams(query), path };
     }
     function updatePageTitle(route) {
-      const titles = { home: ["Strength, made yours", "قوتك تبدأ هنا"], plans: ["Plans & pricing", "الاشتراكات والأسعار"], plan: ["Join Power Gym", "انضم إلى باور جيم"], coaches: ["Coaches", "المدربون"], schedule: ["Schedule & classes", "الجدول والحصص"], gallery: ["Gallery", "معرض الصور"], testimonials: ["Member stories", "حكايات الأعضاء"], faq: ["FAQ", "الأسئلة الشائعة"], contact: ["Contact & location", "التواصل والموقع"], legal: ["Policies", "السياسات"], member: ["Member area", "منطقة الأعضاء"], admin: ["Staff administration", "إدارة الموظفين"] };
+      const titles = { home: ["Strength, made yours", "قوتك تبدأ هنا"], plans: ["Plans & pricing", "الاشتراكات والأسعار"], plan: ["Join Power Gym", "انضم إلى باور جيم"], coaches: ["Coaches", "المدربون"], gallery: ["Gallery", "معرض الصور"], faq: ["FAQ", "الأسئلة الشائعة"], contact: ["Contact & location", "التواصل والموقع"], legal: ["Policies", "السياسات"], member: ["Member area", "منطقة الأعضاء"], admin: ["Staff administration", "إدارة الموظفين"] };
       const title = titles[route.page] || titles.home;
       document.title = `${tr(title[0], title[1])} | Power Gym`;
     }
@@ -2474,14 +2668,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (route.page === "plans") output = renderPlans();
       else if (route.page === "plan") output = renderPlanDetail();
       else if (route.page === "coaches") output = renderCoaches();
-      else if (route.page === "schedule" || route.page === "classes") output = renderSchedule();
+      else if (route.page === "schedule" || route.page === "classes") { location.hash = "home"; output = renderHome(); }
       else if (route.page === "gallery") output = renderGallery();
-      else if (route.page === "testimonials") output = renderTestimonials();
       else if (route.page === "faq") output = renderFAQ();
       else if (route.page === "contact") output = renderContact();
       else if (route.page === "legal") output = renderLegal();
       else if (route.page === "member") {
-        const validPages = ["membership", "payments", "bookings"];
+        const validPages = ["membership", "payments"];
         const sub = validPages.includes(route.sub) ? route.sub : "membership";
         if (route.sub === "login" && currentMember()) output = renderMemberPage("membership");
         else if (route.sub === "login") output = renderMemberLogin();
@@ -2492,7 +2685,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         else {
           const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", plans: "subscriptions", coaches: "trainers", discounts: "settings", messages: "settings" };
           const dashSub = dashMap[route.sub] || route.sub;
-          dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "classes", "trainers", "settings"].includes(dashSub) ? dashSub : "overview";
+          dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "trainers", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
           output = renderDash();
         }
       } else output = renderHome();
@@ -2591,49 +2784,6 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       root.querySelector(".modal-close")?.focus();
     }
     function closeGallery() { document.getElementById("modal-root").innerHTML = ""; document.body.classList.remove("modal-open"); }
-    async function bookClass(classId) {
-      const member = currentMember();
-      if (!member) {
-        pendingClass = classId;
-        goTo("member/login");
-        return;
-      }
-      const membership = activeMembershipFor(member.id);
-      if (!membership) {
-        showToast(tr("You need an active membership before booking a class.", "تحتاج إلى اشتراك فعال قبل حجز الحصة."), "error");
-        goTo("plans");
-        return;
-      }
-      if (membership.track !== "all") {
-        showToast(tr("Group classes are included with All equipment. Choose that access track to book.", "الحصص الجماعية ضمن اشتراك كل الأجهزة. اختر هذا النوع لحجز الحصة."), "error");
-        goTo("plans?track=all");
-        return;
-      }
-      const item = classById(classId);
-      if (!item) return;
-      const date = nextDayISO(item.day);
-      const alreadyBooked = data.bookings.some(booking => booking.memberId === member.id && booking.classId === item.id && booking.date === date && booking.status === "booked");
-      if (alreadyBooked) { showToast(tr("You already have a place in this class.", "لديك مكان محجوز في هذه الحصة.")); return; }
-      const capacity = Number(item.capacity || 20);
-      const count = data.bookings.filter(booking => booking.classId === item.id && booking.date === date && booking.status === "booked").length;
-      if (count >= capacity) { showToast(tr("This session is full. Choose another class.", "اكتمل عدد هذه الحصة. اختر حصة أخرى."), "error"); return; }
-      const booking = { id: makeId("book"), memberId: member.id, classId: item.id, date, status: "booked", created: dateOffset(0) };
-      const res = await dbInsert("bookings", bookingRow(booking));
-      if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-      data.bookings.push(booking);
-      renderApp(false);
-      showToast(tr("Your place is booked. See you at the gym.", "تم حجز مكانك. نراك في النادي."));
-      goTo("member/bookings");
-    }
-    async function cancelBooking(id) {
-      const booking = data.bookings.find(item => item.id === id && item.memberId === currentMember()?.id);
-      if (!booking) return;
-      const res = await dbUpdate("bookings", id, { status: "cancelled" });
-      if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-      booking.status = "cancelled";
-      showToast(tr("Your booking has been cancelled.", "تم إلغاء الحجز."));
-      renderApp(false);
-    }
     async function markPaymentPaid(id) {
       const payment = data.payments.find(item => item.id === id);
       if (!payment || payment.status === "paid") return;
@@ -2719,15 +2869,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         if (url) openGallery(url, tr("Payment proof", "إثبات الدفع"));
         else showToast(tr("The proof image could not be loaded.", "تعذر تحميل صورة الإثبات."), "error");
       }
-      else if (action === "book-class") bookClass(button.dataset.id);
-      else if (action === "cancel-booking") cancelBooking(button.dataset.id);
       else if (action === "mark-payment") markPaymentPaid(button.dataset.id);
       else if (action === "export-attendance") downloadAttendance();
-      else if (action === "schedule-filter") {
-        activeScheduleFilter = button.dataset.day;
-        document.querySelectorAll("[data-action='schedule-filter']").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-        document.querySelectorAll("[data-class-row]").forEach(row => row.classList.toggle("class-hidden", activeScheduleFilter !== "all" && row.dataset.day !== activeScheduleFilter));
-      } else if (action === "gallery-filter") {
+      else if (action === "gallery-filter") {
         activeGalleryFilter = button.dataset.filter;
         document.querySelectorAll("[data-action='gallery-filter']").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
         document.querySelectorAll("[data-gallery-item]").forEach(item => item.classList.toggle("class-hidden", activeGalleryFilter !== "all" && item.dataset.filter !== activeGalleryFilter));
@@ -2769,12 +2913,15 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (action === "dash-ci-focus") goTo("admin/checkins");
       else if (action === "dash-ci-pick") { dash.ciPick = button.dataset.id; renderApp(false); }
       else if (action === "dash-ci-now") recordCheckin(button.dataset.id);
-      else if (action === "dash-add-class") openClassModal(null);
-      else if (action === "dash-open-class") openClassModal(button.dataset.id);
-      else if (action === "dash-delete-class") deleteClass(button.dataset.id);
       else if (action === "dash-add-trainer") openTrainerModal(null);
       else if (action === "dash-open-trainer") openTrainerModal(button.dataset.id);
       else if (action === "dash-delete-trainer") deleteTrainer(button.dataset.id);
+      else if (action === "dash-img-save") saveImageSlot(button.dataset.key, document.getElementById(`dash-img-url-${button.dataset.key}`)?.value || "");
+      else if (action === "dash-img-import") importImageSlot(button.dataset.key);
+      else if (action === "dash-add-faq") openFaqModal(null);
+      else if (action === "dash-edit-faq") { closeDashModal(); openFaqModal(button.dataset.id); }
+      else if (action === "dash-delete-faq") deleteFaq(button.dataset.id);
+      else if (action === "dash-move-faq") moveFaq(button.dataset.id, Number(button.dataset.dir) || 0);
       else if (action === "dash-add-discount") openDiscountModal(null);
       else if (action === "dash-edit-discount") openDiscountModal(button.dataset.id);
       else if (action === "dash-toggle-discount") toggleDiscount(button.dataset.id);
@@ -2819,6 +2966,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         dash[key] = event.target.value;
         if (key === "mStatus" || key === "mPlan") dash.mPage = 1;
         renderApp(false);
+      } else if (event.target.hasAttribute("data-img-upload")) {
+        const file = event.target.files && event.target.files[0];
+        if (file) uploadImageSlot(event.target.dataset.imgUpload, file);
       }
     });
     document.addEventListener("input", event => {
@@ -2840,9 +2990,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       try { await sb.rpc("link_member", { p_email: email }); } catch (e) {}
       await refreshAuthAndData();
       if (isStaff()) { goTo("admin/overview"); showToast(tr("Staff dashboard opened.", "تم فتح لوحة الموظفين.")); return; }
-      const waitingClass = pendingClass; pendingClass = null;
-      goTo(waitingClass ? "member/bookings" : "member/membership");
-      if (waitingClass) setTimeout(() => bookClass(waitingClass), 120);
+      goTo("member/membership");
       showToast(tr("Welcome back.", "أهلاً بعودتك."));
     }
     async function handleStaffLogin(form) {
@@ -2993,10 +3141,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else if (form.id === "dash-member-form") saveMemberForm(form);
       else if (form.id === "dash-plan-form") savePlanForm(form);
       else if (form.id === "dash-payment-form") savePaymentForm(form);
-      else if (form.id === "dash-class-form") saveClassForm(form);
       else if (form.id === "dash-trainer-form") saveTrainerForm(form);
       else if (form.id === "dash-subscription-form") saveSubscriptionForm(form);
       else if (form.id === "dash-discount-form") saveDiscountForm(form);
+      else if (form.id === "dash-faq-form") saveFaqForm(form);
       else if (form.id === "dash-settings-form" || form.id === "dash-payments-form" || form.id === "dash-content-form") saveSettingsForm(form);
     });
     document.addEventListener("keydown", event => {
