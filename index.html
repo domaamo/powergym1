@@ -780,10 +780,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <span class="brand-name">POWER<span>GYM</span></span>
       </a>
       <nav class="site-nav" id="primaryNav" aria-label="Primary navigation">
-        <a href="#home" data-nav="home">Home</a>
-        <a href="#plans" data-nav="plans">Plans</a>
-        <a href="#coaches" data-nav="coaches">Coaches</a>
-        <a href="#gallery" data-nav="gallery">Gallery</a>
+        <a href="#home" data-nav="home" data-i18n="Home|الرئيسية">Home</a>
+        <a href="#plans" data-nav="plans" data-i18n="Plans|الباقات">Plans</a>
+        <a href="#coaches" data-nav="coaches" data-i18n="Coaches|المدربون">Coaches</a>
+        <a href="#gallery" data-nav="gallery" data-i18n="Gallery|المعرض">Gallery</a>
       </nav>
       <div class="header-tools">
         <a class="member-link" href="#member/login" data-i18n="Member login|دخول الأعضاء">Member login</a>
@@ -947,6 +947,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return {
         location: "El Mahalla El Kubra, El-Tor'aa Street, in front of Tito for Computers",
         locationAr: "المحلة الكبرى، شارع الترعة، أمام تيتو للكمبيوتر",
+        mapsUrl: "",
         sundayThursday: "Saturday to Thursday, 9:00 AM to 3:00 AM",
         sundayThursdayAr: "السبت إلى الخميس، من 9:00 صباحاً إلى 3:00 فجراً",
         friday: "Friday: Closed",
@@ -1012,6 +1013,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (!r) return s;
       return {
         location: r.location ?? s.location, locationAr: r.location_ar ?? s.locationAr,
+        mapsUrl: r.maps_url || "",
         sundayThursday: r.hours_sun_thu ?? s.sundayThursday, sundayThursdayAr: r.hours_sun_thu_ar ?? s.sundayThursdayAr,
         friday: r.hours_fri ?? s.friday, fridayAr: r.hours_fri_ar ?? s.fridayAr,
         saturday: r.hours_sat ?? s.saturday, saturdayAr: r.hours_sat_ar ?? s.saturdayAr,
@@ -1553,14 +1555,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     function renderContact() {
       const settings = data.settings;
-      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`;
+      const mapUrl = (typeof settings.mapsUrl === "string" && /^https?:\/\//i.test(settings.mapsUrl.trim())) ? settings.mapsUrl.trim() : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`;
       return `${pageIntro("Find your way", "تواصل معنا", "Come train in El Mahalla.", "تدرب معنا في المحلة.", "Visit Power Gym in El Mahalla El Kubra. Send a note before you come and our team will help you find the right first step.", "زر باور جيم في المحلة الكبرى. أرسل رسالة قبل الزيارة وسيساعدك فريقنا في اختيار الخطوة الأولى المناسبة.")}
         <section class="container contact-grid">
           <div class="reveal"><p class="section-kicker">${tr("The club", "النادي")}</p><h2 class="section-title">${tr("Local roots. Stronger days.", "من المحلة لأيام أقوى.")}</h2>
             <div class="contact-detail"><strong>${tr("Location", "الموقع")}</strong><p>${escapeHTML(locText())}</p><a class="map-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${tr("Open map directions", "افتح الاتجاهات على الخريطة")}</a></div>
             <div class="contact-detail"><strong>${tr("Opening hours", "مواعيد العمل")}</strong><p>${escapeHTML(hoursWorkingText())}<br>${escapeHTML(hoursFridayText())}</p></div>
             ${contactDetailsHTML()}
-            <p class="fine-print">${tr("The map link searches the area rather than a verified street pin. Confirm the exact entrance with the club before your first visit.", "يبحث رابط الخريطة عن المنطقة ولا يحدد مدخلاً مؤكداً. يرجى تأكيد المدخل الدقيق مع النادي قبل زيارتك الأولى.")}</p>
+            <p class="fine-print">${(typeof settings.mapsUrl === "string" && /^https?:\/\//i.test(settings.mapsUrl.trim())) ? tr("The map link opens the club's exact location on Google Maps.", "يفتح رابط الخريطة موقع النادي بالضبط على جوجل مابس.") : tr("The map link searches the area rather than a verified street pin. Confirm the exact entrance with the club before your first visit.", "يبحث رابط الخريطة عن المنطقة ولا يحدد مدخلاً مؤكداً. يرجى تأكيد المدخل الدقيق مع النادي قبل زيارتك الأولى.")}</p>
           </div>
           <div class="checkout-panel reveal"><h2>${tr("Send a message", "أرسل رسالة")}</h2><p>${tr("Ask about memberships, a first visit or opening hours.", "اسأل عن الاشتراكات أو الزيارة الأولى أو مواعيد العمل.")}</p>
             <form id="contact-form"><div class="field-grid"><div class="field"><label for="contact-name">${tr("Your name", "اسمك")}</label><input id="contact-name" name="name" autocomplete="name" required></div><div class="field"><label for="contact-email">${tr("Email address", "البريد الإلكتروني")}</label><input id="contact-email" name="email" type="email" autocomplete="email" required></div></div><div class="field"><label for="contact-subject">${tr("What can we help with?", "كيف يمكننا مساعدتك؟")}</label><select id="contact-subject" name="subject"><option>${tr("Memberships", "الاشتراكات")}</option><option>${tr("First visit", "الزيارة الأولى")}</option><option>${tr("Opening hours", "مواعيد العمل")}</option><option>${tr("Other", "موضوع آخر")}</option></select></div><div class="field"><label for="contact-message">${tr("Your message", "رسالتك")}</label><textarea id="contact-message" name="message" minlength="10" required></textarea></div><button class="btn btn-primary" type="submit">${tr("Save message", "إرسال الرسالة")}</button><p class="fine-print">${tr("This form sends your message to the club team. It does not send email.", "ترسل هذه الرسالة إلى فريق النادي. لا يتم إرسال بريد إلكتروني.")}</p></form>
@@ -1757,8 +1759,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (!isStaff()) return renderDashLogin();
       /* Route guard: a hidden section (per the staff user's sections list,
          or Staff for a non-admin) can never render — not even by typing its
-         hash directly. Fall back to Overview so the sidebar highlight and
-         the screen always agree. */
+         hash directly. Fall back to the first section the user may see, so
+         restricted staff never land on Overview (revenue) by default. */
       if (!staffCanSee(dash.screen)) {
         const firstVisible = SECTIONS.find(sec => staffCanSee(sec.id));
         dash.screen = firstVisible ? firstVisible.id : "members";
@@ -2370,6 +2372,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
             <div class="dash-field"><label for="dash-set-location-en">${tr("Location shown on site (English)", "الموقع المعروض (إنجليزي)")}</label><input id="dash-set-location-en" name="locationEn" value="${escapeHTML(s.location)}" ${dis} required><p class="dash-field-error" data-err="locationEn"></p></div>
             <div class="dash-field"><label for="dash-set-location-ar">${tr("Location shown on site (Arabic)", "الموقع المعروض (عربي)")}</label><input id="dash-set-location-ar" name="locationAr" value="${escapeHTML(s.locationAr || "")}" ${dis}><p class="dash-field-error" data-err="locationAr"></p></div>
           </div>
+          <div class="dash-field"><label for="dash-set-maps-url">${tr("Google Maps link", "لينك الموقع على جوجل مابس")}</label><input id="dash-set-maps-url" name="mapsUrl" type="url" value="${escapeHTML(s.mapsUrl || "")}" ${dis} placeholder="https://maps.app.goo.gl/…"><p class="dash-field-error" data-err="mapsUrl"></p></div>
           <div class="dash-field-grid">
             <div class="dash-field"><label for="dash-set-hours-en">${tr("Opening days and hours (English)", "أيام وساعات العمل (إنجليزي)")}</label><input id="dash-set-hours-en" name="workingHoursEn" value="${escapeHTML(s.sundayThursday)}" ${dis} required><p class="dash-field-error" data-err="workingHoursEn"></p></div>
             <div class="dash-field"><label for="dash-set-hours-ar">${tr("Opening days and hours (Arabic)", "أيام وساعات العمل (عربي)")}</label><input id="dash-set-hours-ar" name="workingHoursAr" value="${escapeHTML(s.sundayThursdayAr || "")}" ${dis}><p class="dash-field-error" data-err="workingHoursAr"></p></div>
@@ -2454,7 +2457,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         /* One working-days field writes the same text to both day-range
            columns (hours_sun_thu and hours_sat); Friday has its own field.
            Each has an English and an Arabic column. */
-        patch = { location: s("locationEn"), location_ar: s("locationAr"), hours_sun_thu: s("workingHoursEn"), hours_sun_thu_ar: s("workingHoursAr"), hours_fri: s("fridayEn"), hours_fri_ar: s("fridayAr"), hours_sat: s("workingHoursEn"), hours_sat_ar: s("workingHoursAr"), phone: s("phone"), whatsapp: s("whatsapp"), email: s("email"), instagram: s("instagram"), facebook: s("facebook") };
+        patch = { location: s("locationEn"), location_ar: s("locationAr"), maps_url: s("mapsUrl") || null, hours_sun_thu: s("workingHoursEn"), hours_sun_thu_ar: s("workingHoursAr"), hours_fri: s("fridayEn"), hours_fri_ar: s("fridayAr"), hours_sat: s("workingHoursEn"), hours_sat_ar: s("workingHoursAr"), phone: s("phone"), whatsapp: s("whatsapp"), email: s("email"), instagram: s("instagram"), facebook: s("facebook") };
       } else if (form.id === "dash-payments-form") {
         const sp = parseInt(s("sessionPrice"), 10);
         patch = { vodafone_cash: s("vodafoneCash"), instapay: s("instapay"), session_price: Number.isFinite(sp) && sp > 0 ? sp : null, proof_required: values.get("proofRequired") === "on", methods_enabled: { cash: values.get("methodCash") === "on", wallet: values.get("methodWallet") === "on", demo_card: values.get("methodDemoCard") === "on" } };
