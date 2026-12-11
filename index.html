@@ -840,12 +840,13 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       { id: "trainers", en: "Trainers", ar: "المدربون" },
       { id: "images", en: "Images", ar: "الصور" },
       { id: "faqs", en: "FAQs", ar: "الأسئلة الشائعة" },
+      { id: "archive", en: "Archive", ar: "الأرشيف" },
       { id: "settings", en: "Settings", ar: "الإعدادات" }
     ];
     /* Default visible sections for a new Reception account (owner-adjustable
-       per user in the Staff section). A new Admin sees all 10. Plans is NOT
-       in the reception defaults — the owner ticks it in the Staff section
-       when a reception user should manage plans. */
+       per user in the Staff section). A new Admin sees all 11. Plans and
+       Archive are NOT in the reception defaults — the owner ticks them in
+       the Staff section when a reception user should see them. */
     const RECEPTION_DEFAULT_SECTIONS = ["overview", "members", "subscriptions", "payments", "checkins", "trainers"];
     const PLANS = [
       { id: "monthly", months: 1, titleEn: "One month", titleAr: "شهر واحد", shortEn: "A focused month. Start when you are ready.", shortAr: "شهر من التدريب المركز. ابدأ وقتما تكون مستعداً.", bestEn: "Flexible start", bestAr: "بداية مرنة" },
@@ -960,7 +961,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         footerAboutEn: "Focused strength training, thoughtful coaching and a welcoming local floor in El Mahalla El Kubra.",
         footerAboutAr: "تدريب قوة مركز، ومدربون مهتمون ومساحة محلية ترحب بك في المحلة الكبرى.",
         vodafoneCash: "", instapay: "", proofRequired: true,
-        methodsEnabled: { cash: true, wallet: true, demo_card: false }
+        methodsEnabled: { cash: true, wallet: true, demo_card: false },
+        sessionPrice: null
       };
     }
     function emptyData() {
@@ -986,7 +988,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     /* ---- snake_case (Supabase) <-> camelCase (page) mapping ---- */
     function mapMember(r) { return { id: r.id, name: r.name, email: r.email, phone: r.phone, joined: r.joined, memberNumber: r.member_number ?? null, authUserId: r.auth_user_id || null }; }
     function mapMembership(r) { return { id: r.id, memberId: r.member_id, duration: r.duration, track: r.track, start: r.start_date, end: r.end_date, status: r.status, amount: Number(r.amount || 0), created: r.created, frozen: !!r.frozen }; }
-    function mapPayment(r) { return { id: r.id, memberId: r.member_id, membershipId: r.membership_id || null, amount: Number(r.amount || 0), status: r.status, method: r.method, date: r.payment_date, reference: r.reference || "", discountCode: r.discount_code || "", proofRef: r.proof_ref || "", proofUrl: r.proof_url || "", proofStatus: r.proof_status || "none", proofNote: r.proof_note || "", proofUploadedAt: r.proof_uploaded_at || "" }; }
+    function mapPayment(r) { return { id: r.id, memberId: r.member_id, membershipId: r.membership_id || null, guestName: r.guest_name || "", amount: Number(r.amount || 0), status: r.status, method: r.method, date: r.payment_date, reference: r.reference || "", discountCode: r.discount_code || "", proofRef: r.proof_ref || "", proofUrl: r.proof_url || "", proofStatus: r.proof_status || "none", proofNote: r.proof_note || "", proofUploadedAt: r.proof_uploaded_at || "" }; }
     function mapBooking(r) { return { id: r.id, memberId: r.member_id, classId: r.class_id, date: r.booking_date, status: r.status, created: r.created }; }
     function mapAttendance(r) { return { id: r.id, memberId: r.member_id, date: r.attendance_date, time: hhmm(r.check_in_time) }; }
     function mapDiscount(r) { return { id: r.id, code: r.code, percent: Number(r.percent || 0), expires: r.expires, active: !!r.is_active }; }
@@ -1021,7 +1023,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         footerAboutEn: r.footer_about_en ?? s.footerAboutEn, footerAboutAr: r.footer_about_ar ?? s.footerAboutAr,
         vodafoneCash: r.vodafone_cash || "", instapay: r.instapay || "",
         proofRequired: r.proof_required !== false,
-        methodsEnabled: (r.methods_enabled && typeof r.methods_enabled === "object") ? { cash: r.methods_enabled.cash !== false, wallet: r.methods_enabled.wallet !== false, demo_card: !!r.methods_enabled.demo_card } : { cash: true, wallet: true, demo_card: false }
+        methodsEnabled: (r.methods_enabled && typeof r.methods_enabled === "object") ? { cash: r.methods_enabled.cash !== false, wallet: r.methods_enabled.wallet !== false, demo_card: !!r.methods_enabled.demo_card } : { cash: true, wallet: true, demo_card: false },
+        sessionPrice: r.session_price != null ? Number(r.session_price) : null
       };
     }
     /* ---- bilingual location / hours: Arabic field when the language is Arabic
@@ -1032,7 +1035,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function clean(obj) { const out = {}; Object.keys(obj).forEach(k => { if (obj[k] !== undefined) out[k] = obj[k]; }); return out; }
     function memberRow(m) { return clean({ id: m.id, name: m.name, email: m.email, phone: m.phone, joined: m.joined, auth_user_id: m.authUserId || null }); }
     function membershipRow(m) { return clean({ id: m.id, member_id: m.memberId, duration: m.duration, track: m.track, start_date: m.start, end_date: m.end, status: m.status, amount: m.amount, created: m.created, frozen: !!m.frozen }); }
-    function paymentRow(p) { return clean({ id: p.id, member_id: p.memberId, membership_id: p.membershipId || null, amount: p.amount, status: p.status, method: p.method, payment_date: p.date, reference: p.reference || "", discount_code: p.discountCode || "", proof_ref: p.proofRef || null, proof_url: p.proofUrl || null, proof_status: p.proofStatus || "none", proof_note: p.proofNote || null, proof_uploaded_at: p.proofUploadedAt || null }); }
+    function paymentRow(p) { return clean({ id: p.id, member_id: p.memberId, membership_id: p.membershipId || null, guest_name: p.guestName || null, amount: p.amount, status: p.status, method: p.method, payment_date: p.date, reference: p.reference || "", discount_code: p.discountCode || "", proof_ref: p.proofRef || null, proof_url: p.proofUrl || null, proof_status: p.proofStatus || "none", proof_note: p.proofNote || null, proof_uploaded_at: p.proofUploadedAt || null }); }
     function planRow(p) { return clean({ id: p.id, months: p.months, title_en: p.titleEn, title_ar: p.titleAr, short_en: p.shortEn, short_ar: p.shortAr, best_en: p.bestEn, best_ar: p.bestAr, price_all: p.priceAll, price_weights: p.priceWeights, features_en: p.featuresEn || [], features_ar: p.featuresAr || [], sort_order: p.sortOrder || 0, badge: p.badge || null }); }
     function classRow(c) { return clean({ id: c.id, day_of_week: c.day, start_time: c.time, duration_min: c.duration, title_en: c.titleEn, title_ar: c.titleAr, category: c.category, coach_id: c.coach, desc_en: c.descEn, desc_ar: c.descAr, capacity: c.capacity }); }
     function coachRow(c) { return clean({ id: c.id, name: c.name, role_en: c.roleEn, role_ar: c.roleAr, bio_en: c.bioEn, bio_ar: c.bioAr, photo_url: c.photo || "" }); }
@@ -1633,7 +1636,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function allClasses() { return Array.isArray(data.classes) && data.classes.length ? data.classes : defaultClasses(); }
 
     /* ---- dashboard state (in memory only; the data itself lives in Supabase) ---- */
-    let dash = { screen: "overview", mPage: 1, mSort: { key: "name", dir: 1 }, mSearch: "", mStatus: "all", mPlan: "all", subSearch: "", subPlan: "all", subStatus: "all", subSort: { key: "end", dir: 1 }, payMethod: "all", payStatus: "all", payProof: "all", paySort: { key: "date", dir: -1 }, ciSearch: "", ciPick: null };
+    let dash = { screen: "overview", mPage: 1, mSort: { key: "name", dir: 1 }, mSearch: "", mStatus: "all", mPlan: "all", subSearch: "", subPlan: "all", subStatus: "all", subSort: { key: "end", dir: 1 }, payMethod: "all", payStatus: "all", payProof: "all", paySort: { key: "date", dir: -1 }, ciSearch: "", ciPick: null, archiveDate: "" };
     let dashPendingConfirm = null;
 
     /* ---- small helpers ---- */
@@ -1695,6 +1698,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return out;
     }
     function paidInMonth(key) { return data.payments.filter(p => p.status === "paid" && monthKey(p.date) === key).reduce((s, p) => s + Number(p.amount || 0), 0); }
+    /* Member-agnostic: counts every paid payment on that date, including
+       guest single-session payments (no member attached). */
+    function paidOnDate(iso) { return data.payments.filter(p => p.status === "paid" && p.date === iso).reduce((s, p) => s + Number(p.amount || 0), 0); }
+    /* Business day: the gym is open until 3 AM, so the day rolls over at
+       5 AM, not midnight. Before 05:00 the business day is still the
+       previous calendar day. Pure (takes a Date) so it can be tested. */
+    function businessDayFor(d) { const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getHours() < 5 ? 1 : 0)); return toISO(day); }
+    function businessToday() { return businessDayFor(new Date()); }
     function changeVs(current, previous) {
       if (previous > 0) { const pct = (current - previous) / previous * 100; return `${pct >= 0 ? "+" : ""}${pct % 1 === 0 ? pct : pct.toFixed(1)}%`; }
       if (current > 0) return `+${current}`;
@@ -1724,7 +1735,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         staff: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5 7-5 1.2 0 2.3.2 3.3.6"/><path d="M18.5 14v6M15.5 17h6"/>',
         images: '<rect x="3" y="3" width="18" height="18"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
         faqs: '<circle cx="12" cy="12" r="9.2"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.8-1.1 1.7"/><circle cx="12" cy="17" r=".4" fill="currentColor"/>',
-        settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>'
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>',
+        archive: '<rect x="3" y="4" width="18" height="4"/><path d="M5 8v12h14V8"/><path d="M10 13h4"/>'
       };
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">${paths[name] || ""}</svg>`;
     }
@@ -1748,7 +1760,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
          hash directly. Fall back to Overview so the sidebar highlight and
          the screen always agree. */
       if (!staffCanSee(dash.screen)) dash.screen = "overview";
-      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, plans: renderDashPlans, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
+      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, plans: renderDashPlans, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, archive: renderDashArchive, settings: renderDashSettings };
       return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
     }
     function dashHead(kickerEn, kickerAr, titleEn, titleAr, sub, actions) {
@@ -1787,6 +1799,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const newLastMonth = data.members.filter(m => monthKey(m.joined) === lastMonth).length;
       const revenueThisMonth = paidInMonth(thisMonth);
       const revenueLastMonth = paidInMonth(lastMonth);
+      /* Today's revenue follows the business day (rolls over at 5 AM), and
+         "yesterday" is the business day before it — not the calendar day. */
+      const bizToday = businessToday();
+      const revenueToday = paidOnDate(bizToday);
+      const revenueYesterday = paidOnDate(toISO(new Date(new Date(`${bizToday}T12:00:00`).getTime() - 86400000)));
       const expiring = data.memberships.filter(m => derivedStatus(m) === "expiring").sort((a, b) => a.end.localeCompare(b.end));
       const months = lastMonths(12);
       const revSeries = months.map(k => ({ label: monthLabel(k), short: monthLabel(k, true), value: paidInMonth(k) }));
@@ -1798,17 +1815,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const kpi = (icon, num, suffix, labelEn, labelAr, delta, noteEn, noteAr, warn) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span><span class="dash-kpi-delta${warn ? " warn" : ""}">${delta}</span></div><strong class="dash-kpi-num">${num}${suffix ? `<small>${suffix}</small>` : ""}</strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
       return `${dashHead("Dashboard", "لوحة التحكم", "Overview", "نظرة عامة", `${new Intl.DateTimeFormat(currentLanguage === "ar" ? "ar-EG" : "en-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())} · Power Gym El Mahalla`, `<button type="button" class="dash-btn" data-action="dash-ci-focus">${tr("Check in a member", "تسجيل حضور عضو")}</button><button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-member">${tr("Add member", "إضافة عضو")}</button>`)}
       <div class="dash-kpi-grid">
+        ${kpi("payments", moneyNum(revenueToday), "EGP", "Today's revenue", "إيراد اليوم", changeVs(revenueToday, revenueYesterday), `vs ${moneyNum(revenueYesterday)} ${tr("yesterday", "أمس")}`, `مقارنة بـ ${moneyNum(revenueYesterday)} أمس`)}
+        ${kpi("payments", moneyNum(revenueThisMonth), "EGP", "Revenue this month", "إيراد هذا الشهر", changeVs(revenueThisMonth, revenueLastMonth), `vs ${moneyNum(revenueLastMonth)} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${moneyNum(revenueLastMonth)} الشهر الماضي`)}
         ${kpi("members", activeMembers, "", "Active members", "الأعضاء النشطون", changeVs(activeMembers, activeLastMonth), `vs ${activeLastMonth} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${activeLastMonth} الشهر الماضي`)}
         ${kpi("checkins", newThisMonth, "", "New members this month", "أعضاء جدد هذا الشهر", changeVs(newThisMonth, newLastMonth), `vs ${newLastMonth} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${newLastMonth} الشهر الماضي`)}
-        ${kpi("payments", moneyNum(revenueThisMonth), "EGP", "Revenue this month", "إيراد هذا الشهر", changeVs(revenueThisMonth, revenueLastMonth), `vs ${moneyNum(revenueLastMonth)} ${tr("last month", "الشهر الماضي")}`, `مقارنة بـ ${moneyNum(revenueLastMonth)} الشهر الماضي`)}
-        ${kpi("subscriptions", expiring.length, "", "Expiring within 7 days", "تنتهي خلال 7 أيام", expiring.length ? tr("needs follow-up", "تحتاج متابعة") : tr("all clear", "لا يوجد"), tr("memberships ending soon", "اشتراكات تنتهي قريباً"), "اشتراكات تنتهي قريباً", expiring.length > 0)}
       </div>
       <div class="dash-grid-2">
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Revenue", "الإيراد")}</h3><p>${tr("Last 12 months · EGP", "آخر 12 شهراً · جنيه")}</p></div>${dashBarChart(revSeries, tr("Monthly revenue, last 12 months", "الإيراد الشهري خلال آخر 12 شهراً"))}</section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Member count", "عدد الأعضاء")}</h3><p>${tr("Total on the books", "إجمالي المسجلين")}</p></div>${dashLineChart(countSeries)}</section>
       </div>
       <div class="dash-grid-2 equal">
-        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { const m = memberById(p.memberId); return `<li><span class="dash-ava">${initials(m?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(m?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Recent payments", "أحدث المدفوعات")}</h3><a href="#admin/payments">${tr("View all", "عرض الكل")}</a></div>${recentPayments.length ? `<ul class="dash-list">${recentPayments.map(p => { return `<li><span class="dash-ava">${initials(paymentDisplayName(p))}</span><div class="dash-list-main"><strong>${escapeHTML(paymentDisplayName(p))}</strong><span>${formatDate(p.date)} · ${escapeHTML(p.method)}</span></div><span class="dash-list-amount">${moneyNum(p.amount)}<small>EGP</small></span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No payments recorded yet.", "لا توجد مدفوعات مسجلة بعد.")}</p>`}</section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>${tr("Expiring soon", "تنتهي قريباً")}</h3><p>${tr("Next 7 days", "خلال 7 أيام")}</p></div>${expiring.length ? `<ul class="dash-list">${expiring.map(m => { const member = memberById(m.memberId); const left = daysLeft(m); return `<li><span class="dash-ava">${initials(member?.name)}</span><div class="dash-list-main"><strong>${escapeHTML(member?.name || tr("Removed member", "عضو محذوف"))}</strong><span>${planTitle(planById(m.duration))} · ${tr("ends", "ينتهي")} ${formatDate(m.end)}</span></div><span class="dash-chip st-expiring">${left}${tr("D left", " يوم متبق")}</span></li>`; }).join("")}</ul>` : `<p class="dash-empty">${tr("No memberships expire in the next 7 days.", "لا توجد اشتراكات تنتهي خلال الأيام السبعة القادمة.")}</p>`}</section>
       </div>
       <div class="dash-strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">
@@ -1871,7 +1888,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     /* ---- SUBSCRIPTIONS ---- */
     function renderDashSubscriptions() {
-      const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button>`);
+      const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button> <button type="button" class="dash-btn" data-action="dash-add-session">${tr("Single session", "جلسة واحدة")}</button>`);
       const needle = dash.subSearch.trim();
       let rows = data.memberships.map(m => ({ m, member: memberById(m.memberId), plan: planById(m.duration), status: derivedStatus(m) })).filter(r => {
         if (dash.subPlan !== "all" && r.m.duration !== dash.subPlan) return false;
@@ -1896,6 +1913,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
 
     /* ---- PAYMENTS ---- */
+    /* Guest (single-session) payments have no member: show the guest name
+       with a "Single session" label instead of a plan title. The "Removed
+       member" fallback is only for a member row that no longer exists. */
+    function paymentDisplayName(p) { const m = memberById(p.memberId); return m?.name || p.guestName || tr("Removed member", "عضو محذوف"); }
+    function paymentDisplaySub(p) { const m = memberById(p.memberId); const ms = m ? membershipFor(m.id) : null; return ms ? planTitle(planById(ms.duration)) : (p.guestName ? tr("Single session", "جلسة واحدة") : ""); }
     function paymentWaLink(r) {
       if (!r.member?.phone) return "";
       if (r.p.proofStatus === "approved") return waProofApproved(r.member, r.p);
@@ -1917,11 +1939,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         if (dash.payProof === "needs-review" && r.p.proofStatus !== "pending") return false;
         return true;
       });
-      const sortVal = r => ({ date: r.p.date, member: r.member?.name.toLowerCase() || "", amount: Number(r.p.amount || 0), method: r.p.method, status: r.p.status }[dash.paySort.key]);
+      const sortVal = r => ({ date: r.p.date, member: paymentDisplayName(r.p).toLowerCase(), amount: Number(r.p.amount || 0), method: r.p.method, status: r.p.status }[dash.paySort.key]);
       rows.sort((a, b) => { const va = sortVal(a), vb = sortVal(b); const v = typeof va === "number" ? va - vb : String(va).localeCompare(String(vb)); return v * dash.paySort.dir; });
       const sortTh = (key, en, ar) => `<th><button type="button" class="dash-sort" data-action="dash-sort" data-screen="payments" data-key="${key}">${tr(en, ar)}${dash.paySort.key === key ? `<span class="dash-sort-ind">${dash.paySort.dir === 1 ? "▲" : "▼"}</span>` : ""}</button></th>`;
       const tile = (icon, num, labelEn, labelAr, noteEn, noteAr) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span></div><strong class="dash-kpi-num">${moneyNum(num)}<small>EGP</small></strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
-      return `${dashHead("Money", "المدفوعات", "Payments", "المدفوعات", `${data.payments.length} ${tr("payments recorded", "دفعة مسجلة")} · ${tr("currency EGP", "العملة جنيه")} · ${proofsPending} ${tr("proofs awaiting review", "إثبات بانتظار المراجعة")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-payment">${tr("Add payment", "إضافة دفعة")}</button>`)}
+      return `${dashHead("Money", "المدفوعات", "Payments", "المدفوعات", `${data.payments.length} ${tr("payments recorded", "دفعة مسجلة")} · ${tr("currency EGP", "العملة جنيه")} · ${proofsPending} ${tr("proofs awaiting review", "إثبات بانتظار المراجعة")}`, "")}
       <div class="dash-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         ${tile("payments", collected, "Collected this month", "تم تحصيله هذا الشهر", "December to date", "ديسمبر حتى الآن")}
         ${tile("subscriptions", pendingTotal, "Pending", "معلق", "waiting to be collected", "بانتظار التحصيل")}
@@ -1934,9 +1956,43 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <button type="button" class="dash-btn" data-action="dash-clear" data-screen="payments">${tr("Clear", "مسح")}</button>
       </div>
       ${rows.length ? `<div class="table-wrap"><table><thead><tr>${sortTh("date", "Date", "التاريخ")}${sortTh("member", "Member", "العضو")}${sortTh("amount", "Amount", "المبلغ")}${sortTh("method", "Method", "الطريقة")}${sortTh("status", "Status", "الحالة")}<th>${tr("Proof", "الإثبات")}</th><th>${tr("Ref", "المرجع")}</th><th><span class="dash-sort" style="cursor:default">${tr("Action", "الإجراء")}</span></th></tr></thead><tbody>
-        ${rows.map(r => { const wa = paymentWaLink(r); return `<tr><td>${formatDate(r.p.date)}</td><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(r.member?.name)}</span><span style="display:block;min-width:0">${escapeHTML(r.member?.name || tr("Removed member", "عضو محذوف"))}<small>${r.plan ? escapeHTML(planTitle(r.plan)) : ""}</small></span></span></td><td><bdi>${moneyNum(r.p.amount)}</bdi></td><td>${escapeHTML(r.p.method)}</td><td>${dashChip(r.p.status)}</td><td>${proofChip(r.p.proofStatus || "none")}${r.p.proofUrl ? ` <button type="button" class="table-button" data-action="dash-open-proof" data-id="${escapeHTML(r.p.id)}">${tr("View", "عرض")}</button>` : ""}${r.p.proofRef ? `<small style="display:block;margin-top:3px">${escapeHTML(r.p.proofRef)}</small>` : ""}</td><td>${escapeHTML(r.p.reference || r.p.id)}</td><td><span class="table-actions">${r.p.status === "pending" ? `<button type="button" class="table-button" data-action="dash-mark-paid" data-id="${escapeHTML(r.p.id)}">${tr("Mark paid", "تأكيد الدفع")}</button>` : r.p.status === "paid" ? `<button type="button" class="table-button danger" data-action="dash-refund-payment" data-id="${escapeHTML(r.p.id)}">${tr("Refund", "استرداد")}</button>` : `<span class="dash-kpi-note">—</span>`}${wa ? `<a class="table-button" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`; }).join("")}
+        ${rows.map(r => { const wa = paymentWaLink(r); return `<tr><td>${formatDate(r.p.date)}</td><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(paymentDisplayName(r.p))}</span><span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(r.p))}<small>${escapeHTML(paymentDisplaySub(r.p))}</small></span></span></td><td><bdi>${moneyNum(r.p.amount)}</bdi></td><td>${escapeHTML(r.p.method)}</td><td>${dashChip(r.p.status)}</td><td>${proofChip(r.p.proofStatus || "none")}${r.p.proofUrl ? ` <button type="button" class="table-button" data-action="dash-open-proof" data-id="${escapeHTML(r.p.id)}">${tr("View", "عرض")}</button>` : ""}${r.p.proofRef ? `<small style="display:block;margin-top:3px">${escapeHTML(r.p.proofRef)}</small>` : ""}</td><td>${escapeHTML(r.p.reference || r.p.id)}</td><td><span class="table-actions">${r.p.status === "pending" ? `<button type="button" class="table-button" data-action="dash-mark-paid" data-id="${escapeHTML(r.p.id)}">${tr("Mark paid", "تأكيد الدفع")}</button>` : r.p.status === "paid" ? `<button type="button" class="table-button danger" data-action="dash-refund-payment" data-id="${escapeHTML(r.p.id)}">${tr("Refund", "استرداد")}</button>` : `<span class="dash-kpi-note">—</span>`}${wa ? `<a class="table-button" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}</span></td></tr>`; }).join("")}
       </tbody></table></div><p class="dash-sub" style="margin-top:14px">${tr("Showing", "عرض")} ${rows.length} ${tr("of", "من")} ${data.payments.length} ${tr("payments", "دفعة")}</p>`
         : `<p class="dash-empty">${tr("No payments match these filters.", "لا توجد مدفوعات تطابق هذه التصفية.")}</p>`}`;
+    }
+
+    /* ---- ARCHIVE ---- */
+    function renderDashArchive() {
+      /* Empty archiveDate means "today" (business day). The date picker
+         writes dash.archiveDate via data-dash-state and re-renders. */
+      const day = dash.archiveDate || businessToday();
+      const dayPayments = data.payments.filter(p => p.date === day);
+      const paid = dayPayments.filter(p => p.status === "paid");
+      const revenue = paid.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const newMembers = data.members.filter(m => m.joined === day).length;
+      const checkins = data.attendance.filter(a => a.date === day).length;
+      const methods = [...new Set(paid.map(p => p.method))].filter(Boolean).sort();
+      const byMethod = methods.map(m => ({ method: m, total: paid.filter(p => p.method === m).reduce((s, p) => s + Number(p.amount || 0), 0) }));
+      const tile = (icon, num, suffix, labelEn, labelAr, noteEn, noteAr) => `<div class="dash-kpi"><div class="dash-kpi-top"><span class="dash-kpi-icon">${dashIcon(icon)}</span></div><strong class="dash-kpi-num">${num}${suffix ? `<small>${suffix}</small>` : ""}</strong><span class="dash-kpi-label">${tr(labelEn, labelAr)}</span><span class="dash-kpi-note">${tr(noteEn, noteAr)}</span></div>`;
+      return `${dashHead("History", "الأرشيف", "Archive", "الأرشيف", tr("One business day at a time.", "يوم عمل واحد في كل مرة."), "")}
+      <div class="dash-toolbar">
+        <input class="dash-search" id="dash-archive-date" type="date" data-dash-state="archiveDate" value="${escapeHTML(day)}" aria-label="${tr("Choose a day", "اختر يوماً")}">
+        <span class="dash-sub">${formatDate(day)}</span>
+        <button type="button" class="dash-btn" data-action="dash-archive-today">${tr("Today", "اليوم")}</button>
+      </div>
+      <div class="dash-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        ${tile("payments", moneyNum(revenue), "EGP", "Revenue", "الإيراد", "paid payments", "دفعات مدفوعة")}
+        ${tile("payments", dayPayments.length, "", "Payments", "المدفوعات", "recorded that day", "مسجلة في ذلك اليوم")}
+        ${tile("members", newMembers, "", "New members", "أعضاء جدد", "joined that day", "انضموا في ذلك اليوم")}
+        ${tile("checkins", checkins, "", "Check-ins", "الحضور", "recorded that day", "مسجلة في ذلك اليوم")}
+      </div>
+      <section class="dash-panel" style="margin-top:20px"><div class="dash-panel-head"><h3>${tr("Paid by method", "المدفوع حسب الطريقة")}</h3><p>${tr("Paid payments only", "الدفعات المدفوعة فقط")}</p></div>
+        ${byMethod.length ? `<ul class="dash-list">${byMethod.map(m => `<li><div class="dash-list-main"><strong>${escapeHTML(m.method)}</strong></div><span class="dash-list-amount">${moneyNum(m.total)}<small>EGP</small></span></li>`).join("")}</ul>` : `<p class="dash-empty">${tr("No paid payments that day.", "لا توجد دفعات مدفوعة في ذلك اليوم.")}</p>`}
+      </section>
+      ${dayPayments.length ? `<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>${tr("Member", "العضو")}</th><th>${tr("Method", "الطريقة")}</th><th>${tr("Amount", "المبلغ")}</th><th>${tr("Status", "الحالة")}</th><th>${tr("Ref", "المرجع")}</th></tr></thead><tbody>
+        ${dayPayments.map(p => `<tr><td><span style="display:flex;align-items:center;gap:12px"><span class="dash-ava">${initials(paymentDisplayName(p))}</span><span style="display:block;min-width:0">${escapeHTML(paymentDisplayName(p))}<small>${escapeHTML(paymentDisplaySub(p))}</small></span></span></td><td>${escapeHTML(p.method)}</td><td><bdi>${moneyNum(p.amount)}</bdi></td><td>${dashChip(p.status)}</td><td>${escapeHTML(p.reference || p.id)}</td></tr>`).join("")}
+      </tbody></table></div><p class="dash-sub" style="margin-top:14px">${dayPayments.length} ${tr("payments", "دفعة")}</p>`
+        : `<p class="dash-empty">${tr("No payments on this day.", "لا توجد مدفوعات في هذا اليوم.")}</p>`}`;
     }
 
     /* ---- CHECK-INS ---- */
@@ -2338,6 +2394,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
             <div class="dash-field"><label for="dash-set-vodafone">${tr("Vodafone Cash number", "رقم فودافون كاش")}</label><input id="dash-set-vodafone" name="vodafoneCash" type="tel" value="${escapeHTML(s.vodafoneCash)}" ${dis}><p class="dash-field-error" data-err="vodafoneCash"></p></div>
             <div class="dash-field"><label for="dash-set-instapay">${tr("InstaPay address", "عنوان إنستاباي")}</label><input id="dash-set-instapay" name="instapay" value="${escapeHTML(s.instapay)}" ${dis}><p class="dash-field-error" data-err="instapay"></p></div>
           </div>
+          <div class="dash-field"><label for="dash-set-session-price">${tr("Single session price (EGP)", "سعر الجلسة الواحدة (جنيه)")}</label><input id="dash-set-session-price" name="sessionPrice" type="number" min="0" step="1" value="${s.sessionPrice != null ? s.sessionPrice : ""}" ${dis} placeholder="${tr("Leave empty to type the price each time", "اتركه فارغاً لكتابة السعر في كل مرة")}"><p class="dash-field-error" data-err="sessionPrice"></p></div>
           <div class="dash-field"><label class="checkline"><input type="checkbox" name="proofRequired" ${s.proofRequired ? "checked" : ""} ${dis}><span>${tr("Require a payment proof image for wallet payments", "طلب صورة إثبات دفع لمدفوعات المحفظة")}</span></label></div>
           <div class="dash-field"><span class="dash-kicker" style="margin:0 0 8px">${tr("Payment methods offered at checkout", "طرق الدفع المعروضة عند إتمام الاشتراك")}</span>
             <label class="checkline"><input type="checkbox" name="methodCash" ${s.methodsEnabled.cash ? "checked" : ""} ${dis}><span>${tr("Cash at reception", "نقداً في الاستقبال")}</span></label>
@@ -2396,7 +2453,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
            Each has an English and an Arabic column. */
         patch = { location: s("locationEn"), location_ar: s("locationAr"), hours_sun_thu: s("workingHoursEn"), hours_sun_thu_ar: s("workingHoursAr"), hours_fri: s("fridayEn"), hours_fri_ar: s("fridayAr"), hours_sat: s("workingHoursEn"), hours_sat_ar: s("workingHoursAr"), phone: s("phone"), whatsapp: s("whatsapp"), email: s("email"), instagram: s("instagram"), facebook: s("facebook") };
       } else if (form.id === "dash-payments-form") {
-        patch = { vodafone_cash: s("vodafoneCash"), instapay: s("instapay"), proof_required: values.get("proofRequired") === "on", methods_enabled: { cash: values.get("methodCash") === "on", wallet: values.get("methodWallet") === "on", demo_card: values.get("methodDemoCard") === "on" } };
+        const sp = parseInt(s("sessionPrice"), 10);
+        patch = { vodafone_cash: s("vodafoneCash"), instapay: s("instapay"), session_price: Number.isFinite(sp) && sp > 0 ? sp : null, proof_required: values.get("proofRequired") === "on", methods_enabled: { cash: values.get("methodCash") === "on", wallet: values.get("methodWallet") === "on", demo_card: values.get("methodDemoCard") === "on" } };
       } else if (form.id === "dash-content-form") {
         patch = { hero_title_en: s("heroTitleEn"), hero_title_ar: s("heroTitleAr"), hero_sub_en: s("heroSubEn"), hero_sub_ar: s("heroSubAr"), announcement_en: s("announcementEn"), announcement_ar: s("announcementAr"), footer_about_en: s("footerAboutEn"), footer_about_ar: s("footerAboutAr") };
       } else return;
@@ -2488,7 +2546,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const mres = await dbInsert("memberships", membershipRow(membership));
       if (mres.error) { showToast(dbErrorMessage(mres), "error"); return { ok: false, member }; }
       data.memberships.push(membership);
-      const payment = { id: makeId("pay"), memberId: member.id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+      const payment = { id: makeId("pay"), memberId: member.id, membershipId, amount, status: "pending", method: "Cash", date: businessToday(), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
       const pres = await dbInsert("payments", paymentRow(payment));
       if (pres.error) { showToast(dbErrorMessage(pres), "error"); return { ok: false, member }; }
       data.payments.push(payment);
@@ -2535,7 +2593,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           const mres = await dbInsert("memberships", membershipRow(nm));
           if (mres.error) { showToast(dbErrorMessage(mres), "error"); return; }
           data.memberships.push(nm);
-          const payment = { id: makeId("pay"), memberId: id, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+          const payment = { id: makeId("pay"), memberId: id, membershipId, amount, status: "pending", method: "Cash", date: businessToday(), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
           const pres = await dbInsert("payments", paymentRow(payment));
           if (!pres.error) data.payments.push(payment);
         }
@@ -2696,7 +2754,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const amount = planAmount(m.duration, m.track);
       const res = await dbUpdate("memberships", m.id, { end_date: newEnd, frozen: false, status: "active", amount });
       if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-      const payment = { id: makeId("pay"), memberId: m.memberId, membershipId: m.id, amount, status: "paid", method: "Cash", date: dateOffset(0), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "approved", proofNote: "", proofUploadedAt: "" };
+      const payment = { id: makeId("pay"), memberId: m.memberId, membershipId: m.id, amount, status: "paid", method: "Cash", date: businessToday(), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "approved", proofNote: "", proofUploadedAt: "" };
       const pres = await dbInsert("payments", paymentRow(payment));
       if (pres.error) { showToast(dbErrorMessage(pres), "error"); return; }
       m.end = newEnd; m.frozen = false; m.status = "active"; m.amount = amount;
@@ -2715,55 +2773,39 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
 
     /* ---- payments + proof review ---- */
-    function openPaymentModal() {
-      openDashModal(`<h2>${tr("Add payment", "إضافة دفعة")}</h2><p>${tr("Record a payment against a member's membership.", "سجل دفعة على اشتراك أحد الأعضاء.")}</p>
-      <form id="dash-payment-form">
-        ${dashField(null, "dash-pay-member", "Member", "العضو", `<select id="dash-pay-member" name="memberId">${data.members.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} · ${escapeHTML(m.phone || "")}</option>`).join("")}</select>`, "memberId")}
+    /* Single session (v7): record a paid session for a walk-in guest. No
+       member is created and no member is picked — just a name, an amount,
+       a method and a date. The payment row has member_id NULL and the guest
+       name in guest_name, so it shows in Payments and counts in revenue. */
+    function openSessionModal() {
+      const preset = data.settings.sessionPrice;
+      openDashModal(`<h2>${tr("Single session", "جلسة واحدة")}</h2><p>${tr("Record a single session for a walk-in guest (no membership).", "سجل جلسة واحدة لزائر بدون عضوية.")}</p>
+      <form id="dash-session-form">
+        ${dashField(null, "dash-sess-name", "Name", "الاسم", `<input id="dash-sess-name" name="guestName" type="text" autocomplete="off">`, "guestName")}
         <div class="dash-field-grid">
-          ${dashField(null, "dash-pay-amount", "Amount (EGP)", "المبلغ (جنيه)", `<input id="dash-pay-amount" name="amount" type="number" min="1" step="1">`, "amount")}
-          ${dashField(null, "dash-pay-date", "Date", "التاريخ", `<input id="dash-pay-date" name="date" type="date" value="${dateOffset(0)}">`, "date")}
+          ${dashField(null, "dash-sess-amount", "Amount (EGP)", "المبلغ (جنيه)", `<input id="dash-sess-amount" name="amount" type="number" min="1" step="1" value="${preset != null ? preset : ""}">`, "amount")}
+          ${dashField(null, "dash-sess-date", "Date", "التاريخ", `<input id="dash-sess-date" name="date" type="date" value="${businessToday()}">`, "date")}
         </div>
-        <div class="dash-field-grid">
-          ${dashField(null, "dash-pay-method", "Method", "الطريقة", `<select id="dash-pay-method" name="method"><option>Cash</option><option>Wallet</option><option>Card</option><option>Transfer</option><option>Demo card</option></select>`, "method")}
-          ${dashField(null, "dash-pay-status", "Status", "الحالة", `<select id="dash-pay-status" name="status"><option value="paid">${dashStatusLabel("paid")}</option><option value="pending">${dashStatusLabel("pending")}</option><option value="refunded">${dashStatusLabel("refunded")}</option><option value="failed">${dashStatusLabel("failed")}</option></select>`, "status")}
-        </div>
-        ${dashField(null, "dash-pay-ref", "Reference (optional)", "المرجع (اختياري)", `<input id="dash-pay-ref" name="reference" placeholder="PG-0000">`, "reference")}
-        ${dashField(null, "dash-pay-proof-ref", "Proof reference (optional)", "مرجع الإثبات (اختياري)", `<input id="dash-pay-proof-ref" name="proofRef" placeholder="e.g. 1234567890">`, "proofRef")}
-        ${dashField(null, "dash-pay-proof-file", "Proof image (optional)", "صورة الإثبات (اختياري)", `<input id="dash-pay-proof-file" name="proofFile" type="file" accept="image/*">`, "proofFile")}
-        <p class="proof-error" id="dash-pay-proof-error" aria-live="polite"></p>
-        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save payment", "حفظ الدفعة")}</button></div>
+        ${dashField(null, "dash-sess-method", "Method", "الطريقة", `<select id="dash-sess-method" name="method"><option>Cash</option><option>Wallet</option><option>Card</option><option>Transfer</option></select>`, "method")}
+        <div class="dash-modal-actions"><button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save session", "حفظ الجلسة")}</button></div>
       </form>`);
-      const sel = document.getElementById("dash-pay-member");
-      const amt = document.getElementById("dash-pay-amount");
-      const fillAmount = () => { const ms = membershipFor(sel.value); amt.value = ms ? ms.amount : ""; };
-      sel.addEventListener("change", fillAmount); fillAmount();
     }
-    async function savePaymentForm(form) {
+    async function saveSessionForm(form) {
       const values = new FormData(form);
-      const memberId = String(values.get("memberId") || "");
+      const guestName = String(values.get("guestName") || "").trim();
       const amount = Number(values.get("amount"));
       const date = String(values.get("date") || "");
       let ok = true;
-      ok = dashSetError(form, "memberId", !memberById(memberId) ? tr("Choose a member.", "اختر عضواً.") : "") && ok;
+      ok = dashSetError(form, "guestName", !guestName ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
       ok = dashSetError(form, "amount", !(amount > 0) ? tr("Amount must be more than 0.", "يجب أن يكون المبلغ أكبر من صفر.") : "") && ok;
       ok = dashSetError(form, "date", !date ? tr("Date is required.", "التاريخ مطلوب.") : "") && ok;
       if (!ok) return;
-      const membership = membershipFor(memberId);
-      const reference = String(values.get("reference") || "").trim() || `PG-${Date.now().toString().slice(-6)}`;
-      const payment = { id: makeId("pay"), memberId, membershipId: membership?.id || null, amount, status: String(values.get("status") || "paid"), method: String(values.get("method") || "Cash"), date, reference, discountCode: "", proofRef: String(values.get("proofRef") || "").trim(), proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+      const payment = { id: makeId("pay"), memberId: null, membershipId: null, guestName, amount, status: "paid", method: String(values.get("method") || "Cash"), date, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
       const res = await dbInsert("payments", paymentRow(payment));
       if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
       data.payments.push(payment);
-      const file = form.querySelector('#dash-pay-proof-file')?.files?.[0] || null;
-      if (file) {
-        const member = memberById(memberId);
-        try {
-          const path = await uploadProofFile(payment.id, member?.memberNumber ?? "0", file);
-          await attachProof(payment.id, payment.proofRef, path);
-        } catch (e) { showToast(tr("Payment saved, but the proof upload failed.", "تم حفظ الدفعة، لكن فشل رفع الإثبات."), "error"); }
-      }
       closeDashModal(); renderApp(false);
-      showToast(tr("Payment recorded.", "تم تسجيل الدفعة."));
+      showToast(tr("Session recorded.", "تم تسجيل الجلسة."));
     }
     async function openProofModal(paymentId) {
       const p = data.payments.find(x => x.id === paymentId);
@@ -3020,7 +3062,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const mres = await dbInsert("memberships", membershipRow(membership));
       if (mres.error) { showToast(dbErrorMessage(mres), "error"); return; }
       data.memberships.push(membership);
-      const payment = { id: makeId("pay"), memberId, membershipId, amount, status: "pending", method: "Cash", date: start, reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+      const payment = { id: makeId("pay"), memberId, membershipId, amount, status: "pending", method: "Cash", date: businessToday(), reference: `PG-${Date.now().toString().slice(-6)}`, discountCode: "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
       const pres = await dbInsert("payments", paymentRow(payment));
       if (!pres.error) data.payments.push(payment);
       closeDashModal(); renderApp(false);
@@ -3142,7 +3184,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         else {
           const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", coaches: "trainers", discounts: "settings", messages: "settings" };
           const dashSub = dashMap[route.sub] || route.sub;
-          dash.screen = ["overview", "members", "subscriptions", "plans", "payments", "checkins", "trainers", "staff", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
+          dash.screen = ["overview", "members", "subscriptions", "plans", "payments", "checkins", "trainers", "staff", "images", "faqs", "archive", "settings"].includes(dashSub) ? dashSub : "overview";
           output = renderDash();
         }
       } else output = renderHome();
@@ -3366,7 +3408,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (action === "dash-sub-pick") { subModal.picked = button.dataset.id; subModal.search = ""; showSubExisting(); }
       else if (action === "dash-renew") renewSubscription(button.dataset.id);
       else if (action === "dash-freeze") toggleFreeze(button.dataset.id);
-      else if (action === "dash-add-payment") openPaymentModal();
+      else if (action === "dash-add-session") openSessionModal();
+      else if (action === "dash-archive-today") { dash.archiveDate = ""; renderApp(false); }
       else if (action === "dash-mark-paid") markPaymentPaid(button.dataset.id);
       else if (action === "dash-refund-payment") {
         const payment = data.payments.find(item => item.id === button.dataset.id);
@@ -3565,9 +3608,9 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       data.memberships.push({ id: membershipId, memberId: member.id, duration, track, start, end, status: "pending", amount, created: start, frozen: false });
       const paymentId = makeId("pay");
       const reference = `PG-${Date.now().toString().slice(-6)}`;
-      const pIns = await dbInsert("payments", { id: paymentId, member_id: member.id, membership_id: membershipId, amount, status: "pending", method, payment_date: start, reference, discount_code: discount?.code || "", proof_status: "none" });
+      const pIns = await dbInsert("payments", { id: paymentId, member_id: member.id, membership_id: membershipId, amount, status: "pending", method, payment_date: businessToday(), reference, discount_code: discount?.code || "", proof_status: "none" });
       if (pIns.error) { showToast(dbErrorMessage(pIns), "error"); return; }
-      const payment = { id: paymentId, memberId: member.id, membershipId, amount, status: "pending", method, date: start, reference, discountCode: discount?.code || "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
+      const payment = { id: paymentId, memberId: member.id, membershipId, amount, status: "pending", method, date: businessToday(), reference, discountCode: discount?.code || "", proofRef: "", proofUrl: "", proofStatus: "none", proofNote: "", proofUploadedAt: "" };
       data.payments.push(payment);
       if (methodValue === "wallet" && proofFile) {
         try {
@@ -3631,7 +3674,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         }
       } else if (form.id === "dash-member-form") saveMemberForm(form);
       else if (form.id === "dash-plan-form") savePlanForm(form);
-      else if (form.id === "dash-payment-form") savePaymentForm(form);
+      else if (form.id === "dash-session-form") saveSessionForm(form);
       else if (form.id === "dash-trainer-form") saveTrainerForm(form);
       else if (form.id === "dash-subscription-form") saveSubscriptionForm(form);
       else if (form.id === "dash-subscription-new-form") saveNewMemberSubscriptionForm(form);
