@@ -520,12 +520,17 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     .dash .table-button { display: inline-flex; align-items: center; justify-content: center; color: var(--paper); }
     .dash .table-button:hover { border-color: var(--paper); }
     .dash .table-button.danger { color: var(--danger); }
-    /* Payments settings checkboxes: small (~16px), vertically centred right
-       next to their labels, with a small gap between box and text. (The generic .dash input rule sets min-height
-       44px, which made them float oversized and centred before.) */
-    .dash .checkline { align-items: center; gap: 12px; }
-    .dash .checkline input { width: 16px; height: 16px; min-height: 0; margin: 0; flex: 0 0 auto; }
-    .dash .checkline span { line-height: 1.4; }
+    /* Payments settings checkboxes + Staff section checkboxes: small
+       (~16px), vertically centred right next to their labels, with a small
+       gap between box and text. (The generic .dash input rule sets min-height
+       44px, which made them float oversized and centred before.)
+       The display:flex must be set here, not just gap/align: the base
+       .checkline rule loses to .dash-field label { display: block }, and
+       the dashboard modal lives outside .dash, so the modal checkboxes
+       need the .dash-field label.checkline selector too. */
+    .dash .checkline, .dash-field label.checkline { display: flex; align-items: center; gap: 12px; }
+    .dash .checkline input, .dash-field label.checkline input { width: 16px; height: 16px; min-height: 0; margin: 0; flex: 0 0 auto; }
+    .dash .checkline span, .dash-field label.checkline span { line-height: 1.4; }
     .empty-state { padding: 23px 0; color: var(--muted); font-size: 12px; }
     .admin-form { max-width: 720px; margin-top: 23px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
     .admin-form h3 { margin: 0 0 19px; font-family: var(--font-display); font-size: 28px; font-weight: 600; text-transform: uppercase; }
@@ -798,6 +803,23 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       { key: "kit", labelEn: "CTA banner photo", labelAr: "صورة دعوة الاشتراك", useEn: "Home CTA banner + gallery", useAr: "بانر الدعوة في الرئيسية + المعرض" },
       { key: "stretch", labelEn: "Gallery photo", labelAr: "صورة المعرض", useEn: "Gallery only", useAr: "المعرض فقط" }
     ];
+    /* Dashboard sections, in sidebar order. The single source of truth for
+       the section list: the sidebar, the visibility rules and the Staff
+       section checkboxes all read from here. */
+    const SECTIONS = [
+      { id: "overview", en: "Overview", ar: "نظرة عامة" },
+      { id: "members", en: "Members", ar: "الأعضاء" },
+      { id: "subscriptions", en: "Subscriptions", ar: "الاشتراكات" },
+      { id: "payments", en: "Payments", ar: "المدفوعات" },
+      { id: "checkins", en: "Check-ins", ar: "الحضور" },
+      { id: "trainers", en: "Trainers", ar: "المدربون" },
+      { id: "images", en: "Images", ar: "الصور" },
+      { id: "faqs", en: "FAQs", ar: "الأسئلة الشائعة" },
+      { id: "settings", en: "Settings", ar: "الإعدادات" }
+    ];
+    /* Default visible sections for a new Reception account (owner-adjustable
+       per user in the Staff section). A new Admin sees all 9. */
+    const RECEPTION_DEFAULT_SECTIONS = ["overview", "members", "subscriptions", "payments", "checkins", "trainers"];
     const PLANS = [
       { id: "monthly", months: 1, titleEn: "One month", titleAr: "شهر واحد", shortEn: "A focused month. Start when you are ready.", shortAr: "شهر من التدريب المركز. ابدأ وقتما تكون مستعداً.", bestEn: "Flexible start", bestAr: "بداية مرنة" },
       { id: "quarterly", months: 3, titleEn: "Three months", titleAr: "ثلاثة أشهر", shortEn: "Enough time to build a rhythm that lasts.", shortAr: "وقت كافٍ لبناء روتين يستمر.", bestEn: "Most chosen", bestAr: "الخيار الأكثر طلباً" },
@@ -918,7 +940,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return {
         members: [], memberships: [], payments: [], bookings: [], attendance: [],
         discounts: [], coaches: [], classes: [], plans: [], prices: {},
-        settings: defaultSettings(), messages: [], testimonials: [], faqs: [], siteImages: {}
+        settings: defaultSettings(), messages: [], testimonials: [], faqs: [], siteImages: {},
+        staffRoles: []
       };
     }
     let currentLanguage = readJSON(STORAGE_LANG, "en") === "ar" ? "ar" : "en";
@@ -946,6 +969,15 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function mapTestimonial(r) { return { id: r.id, name: r.name, sinceEn: r.since_en, sinceAr: r.since_ar, quoteEn: r.quote_en, quoteAr: r.quote_ar }; }
     function mapFaq(r) { return { id: r.id, qEn: r.q_en, qAr: r.q_ar, aEn: r.a_en, aAr: r.a_ar, sortOrder: Number(r.sort_order || 0) }; }
     function mapMessage(r) { return { id: r.id, name: r.name, email: r.email, subject: r.subject, message: r.message, created: r.created }; }
+    /* One admin_roles row -> one staff list entry. `sections` is the jsonb
+       array from the v5 column, or null when NULL/absent (null = all
+       sections visible). */
+    function mapStaffRole(r) { return { userId: r.user_id, email: r.email, name: r.name, role: r.role, sections: Array.isArray(r.sections) ? [...r.sections] : null }; }
+    /* True once an admin_roles fetch has succeeded (even with zero rows).
+       False when the fetch failed — e.g. the v5 column/table is not set up
+       yet — so the Staff screen can say setup is incomplete instead of
+       pretending the club has no staff. */
+    let staffRolesLoaded = false;
     function mapSettings(r) {
       const s = defaultSettings();
       if (!r) return s;
@@ -994,11 +1026,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } catch (e) { return null; }
     }
     async function loadAllData() {
-      const [members, memberships, payments, bookings, attendance, discounts, coaches, classes, plans, testimonials, faqs, messages, settingsRows, siteImagesRows] = await Promise.all([
+      const [members, memberships, payments, bookings, attendance, discounts, coaches, classes, plans, testimonials, faqs, messages, settingsRows, siteImagesRows, staffRows] = await Promise.all([
         fetchAll("members", "member_number"), fetchAll("memberships", "created"), fetchAll("payments", "payment_date"),
         fetchAll("bookings", "booking_date"), fetchAll("attendance", "attendance_date"), fetchAll("discounts", "code"),
         fetchAll("coaches", "name"), fetchAll("classes", "day_of_week"), fetchAll("plans", "sort_order"),
-        fetchAll("testimonials", "id"), fetchAll("faqs", "sort_order"), fetchAll("messages", "created"), fetchAll("settings", "id"), fetchAll("site_images", "key")
+        fetchAll("testimonials", "id"), fetchAll("faqs", "sort_order"), fetchAll("messages", "created"), fetchAll("settings", "id"), fetchAll("site_images", "key"), fetchAll("admin_roles")
       ]);
       if (members) data.members = members.map(mapMember);
       if (memberships) data.memberships = memberships.map(mapMembership);
@@ -1019,6 +1051,10 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (faqs && faqs.length) data.faqs = faqs.map(mapFaq).sort((a, b) => a.sortOrder - b.sortOrder);
       else if (faqs) data.faqs = FAQS.map((f, i) => ({ id: i + 1, ...f, sortOrder: i + 1 }));
       if (messages) data.messages = messages.map(mapMessage);
+      /* Staff list: only an admin's fetch returns every row (RLS lets
+         reception read only their own row, anon reads none). A failed fetch
+         leaves the previous list alone and staffRolesLoaded stays false. */
+      if (staffRows) { data.staffRoles = staffRows.map(mapStaffRole); staffRolesLoaded = true; }
       data.settings = mapSettings(settingsRows && settingsRows[0]);
       /* Site images: DB rows override the hardcoded PHOTO URLs. If the table
          is missing or empty, the hardcoded URLs stay in place. */
@@ -1047,7 +1083,51 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       try { return await sb.from(table).upsert(row); }
       catch (e) { return { data: null, error: e }; }
     }
+    /* dbUpdate matches on .eq("id", id), but admin_roles has no `id` column —
+       its primary key is user_id. This variant matches on user_id instead.
+       dbUpdate itself is untouched so every other table keeps its behaviour. */
+    async function dbUpdateByUserId(table, userId, patch) {
+      if (!sb) return { data: null, error: { message: tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي.") } };
+      try { return await sb.from(table).update(patch).eq("user_id", userId); }
+      catch (e) { return { data: null, error: e }; }
+    }
     function dbErrorMessage(res) { return (res && res.error && (res.error.message || res.error)) || tr("Something went wrong. Please try again.", "حدث خطأ. يرجى المحاولة مجدداً."); }
+
+    /* ---- manage-staff Edge Function (creates Auth users server-side) ----
+       The service_role key lives only in the function; the site never sees
+       it. The function enforces admin-only itself — the UI hides these
+       actions from non-admins too. Throws with the server's error message
+       when the function is not deployed yet or the call is rejected. */
+    const MANAGE_STAFF_URL = "https://revnivboslhpgiazwfvw.supabase.co/functions/v1/manage-staff";
+    async function callManageStaff(action, body) {
+      if (!sb) throw new Error(tr("No connection to the club database.", "لا يوجد اتصال بقاعدة بيانات النادي."));
+      let token = "";
+      try {
+        const { data: sess } = await sb.auth.getSession();
+        token = (sess && sess.session && sess.session.access_token) || "";
+      } catch (e) { /* fall through to the session error below */ }
+      if (!token) throw new Error(tr("Your session has expired. Sign in again.", "انتهت جلستك. سجل الدخول مجدداً."));
+      let res;
+      try {
+        res = await fetch(MANAGE_STAFF_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action, ...(body || {}) })
+        });
+      } catch (e) {
+        throw new Error(tr("Could not reach the staff service. Check your connection and try again.", "تعذر الوصول إلى خدمة الموظفين. تحقق من الاتصال وحاول مجدداً."));
+      }
+      let json = null;
+      try { json = await res.json(); } catch (e) { /* non-JSON error body */ }
+      if (!res.ok || (json && json.error)) throw new Error((json && json.error) || tr("The staff service could not complete this. Staff setup may be incomplete.", "تعذرت خدمة الموظفين. قد يكون إعداد الموظفين غير مكتمل."));
+      return json || {};
+    }
+    /* Re-read the staff list from Supabase (after a create/edit/delete). */
+    async function refreshStaffRoles() {
+      const rows = await fetchAll("admin_roles");
+      if (rows) { data.staffRoles = rows.map(mapStaffRole); staffRolesLoaded = true; }
+      return data.staffRoles;
+    }
 
     /* ---- auth ---- */
     async function resolveAuth() {
@@ -1059,7 +1139,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         if (!session || !session.user) return;
         authUser = session.user;
         const roleRes = await sb.from("admin_roles").select("*").eq("user_id", authUser.id).maybeSingle();
-        if (roleRes && roleRes.data) staffUser = { userId: roleRes.data.user_id, email: roleRes.data.email, name: roleRes.data.name, role: roleRes.data.role };
+        if (roleRes && roleRes.data) staffUser = { userId: roleRes.data.user_id, email: roleRes.data.email, name: roleRes.data.name, role: roleRes.data.role, sections: Array.isArray(roleRes.data.sections) ? [...roleRes.data.sections] : null };
       } catch (e) { /* stay signed out on any auth error */ }
     }
     async function refreshAuthAndData() { await resolveAuth(); await loadAllData(); }
@@ -1079,6 +1159,22 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function isStaff() { return !!staffUser; }
     function isAdmin() { return staffUser?.role === "admin"; }
     function isReception() { return staffUser?.role === "reception"; }
+    /* Can the signed-in staff user see this dashboard section? A null or
+       empty sections list means "all sections" (the pre-v5 default, and what
+       the column holds when it is NULL). The Staff section itself is
+       admin-only no matter what the list says. */
+    function staffCanSee(section) {
+      if (section === "staff") return isAdmin();
+      const secs = staffUser && staffUser.sections;
+      if (!Array.isArray(secs) || secs.length === 0) return true;
+      return secs.includes(section);
+    }
+    function staffSectionsSummary(row) {
+      const secs = row && row.sections;
+      if (!Array.isArray(secs) || secs.length === 0) return { main: tr("All sections", "كل الأقسام"), sub: "" };
+      const labels = secs.map(id => { const s = SECTIONS.find(x => x.id === id); return s ? tr(s.en, s.ar) : id; });
+      return { main: tr(`${secs.length} sections`, `${secs.length} أقسام`), sub: labels.join(" · ") };
+    }
     function membershipFor(memberId) {
       return data.memberships.filter(item => item.memberId === memberId).sort((a, b) => String(b.created || b.start).localeCompare(String(a.created || a.start)))[0] || null;
     }
@@ -1121,7 +1217,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     }
     function renderDashLogin() {
       return `${pageIntro("Staff access", "دخول الموظفين", "The club, behind the scenes.", "إدارة النادي من الداخل.", "Staff sign in for members, attendance, plans, payments and club settings.", "دخول الموظفين لإدارة الأعضاء والحضور والاشتراكات والمدفوعات والإعدادات.")}
-        <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Staff sign in", "دخول الموظفين")}</h2><p>${tr("Staff accounts only. Members use the member area.", "حسابات الموظفين فقط. يستخدم الأعضاء منطقة الأعضاء.")}</p><form id="dash-login-form"><div class="field"><label for="dash-login-email">${tr("Staff email", "بريد الموظف")}</label><input id="dash-login-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="dash-login-password">${tr("Password", "كلمة المرور")}</label><input id="dash-login-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Open dashboard", "فتح لوحة الإدارة")}</button></form><p class="fine-print">${tr("Staff accounts are created by the club admin in Supabase Auth.", "ينشئ مدير النادي حسابات الموظفين في Supabase Auth.")}</p></div></section>`;
+        <section class="auth-wrap"><div class="auth-panel"><h2>${tr("Staff sign in", "دخول الموظفين")}</h2><p>${tr("Staff accounts only. Members use the member area.", "حسابات الموظفين فقط. يستخدم الأعضاء منطقة الأعضاء.")}</p><form id="dash-login-form"><div class="field"><label for="dash-login-email">${tr("Staff email", "بريد الموظف")}</label><input id="dash-login-email" name="email" type="email" autocomplete="username" required></div><div class="field"><label for="dash-login-password">${tr("Password", "كلمة المرور")}</label><input id="dash-login-password" name="password" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">${tr("Open dashboard", "فتح لوحة الإدارة")}</button></form><p class="fine-print">${tr("Staff accounts are created by the club owner from the Staff section.", "ينشئ صاحب النادي حسابات الموظفين من قسم الموظفين.")}</p></div></section>`;
     }
 
     /* ---- announcement bar / checkout payment options ---- */
@@ -1597,6 +1693,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         payments: '<rect x="2.5" y="6" width="19" height="12"/><path d="M2.5 10h19M6.5 15h4"/>',
         checkins: '<path d="M4 12.5 9.5 18 20 6.5"/>',
         trainers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/>',
+        staff: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5 7-5 1.2 0 2.3.2 3.3.6"/><path d="M18.5 14v6M15.5 17h6"/>',
         images: '<rect x="3" y="3" width="18" height="18"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
         faqs: '<circle cx="12" cy="12" r="9.2"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.8-1.1 1.7"/><circle cx="12" cy="17" r=".4" fill="currentColor"/>',
         settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/>'
@@ -1606,13 +1703,24 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     /* ---- shell ---- */
     function dashNav(active) {
-      const items = [["overview", "Overview", "نظرة عامة"], ["members", "Members", "الأعضاء"], ["subscriptions", "Subscriptions", "الاشتراكات"], ["payments", "Payments", "المدفوعات"], ["checkins", "Check-ins", "الحضور"], ["trainers", "Trainers", "المدربون"], ["images", "Images", "الصور"], ["faqs", "FAQs", "الأسئلة الشائعة"], ["settings", "Settings", "الإعدادات"]];
+      /* Only sections this staff user can see. Staff sits after Trainers
+         and is admin-only (staffCanSee("staff") is false for reception). */
+      const items = SECTIONS.filter(s => staffCanSee(s.id)).map(s => [s.id, s.en, s.ar]);
+      if (isAdmin()) {
+        const at = items.findIndex(([id]) => id === "trainers");
+        items.splice(at >= 0 ? at + 1 : items.length, 0, ["staff", "Staff", "الموظفين"]);
+      }
       const roleLabel = staffUser?.role === "admin" ? tr("Admin", "مدير") : tr("Reception", "استقبال");
       return `<aside class="dash-side"><a class="dash-brand" href="#admin/overview"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M22.8 2 8.7 21.2h9.1L16 38l15.3-21h-9.5L22.8 2Z" fill="currentColor"/><path d="M4 9h8M2 15h5M30 31h7" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span><span class="dash-brand-name">POWER<span>GYM</span></span><span class="dash-brand-sub">${tr("El Mahalla", "المحلة الكبرى")}</span></span></a><nav class="dash-nav" aria-label="${tr("Dashboard", "لوحة التحكم")}">${items.map(([id, en, ar]) => `<a href="#admin/${id}" ${active === id ? 'aria-current="page"' : ""}>${dashIcon(id)}<span>${tr(en, ar)}</span></a>`).join("")}</nav><div class="dash-side-foot">${tr("Signed in", "تم تسجيل الدخول")}<strong>${escapeHTML(staffUser?.name || "")} · ${roleLabel}</strong><div class="dash-side-foot-actions"><button type="button" class="table-button" data-action="toggle-language" aria-label="${tr("Switch language", "تغيير اللغة")}">${currentLanguage === "ar" ? "English" : "العربية"}</button><button type="button" class="table-button" data-action="dash-logout">${tr("Sign out", "تسجيل الخروج")}</button></div></div></aside>`;
     }
     function renderDash() {
       if (!isStaff()) return renderDashLogin();
-      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
+      /* Route guard: a hidden section (per the staff user's sections list,
+         or Staff for a non-admin) can never render — not even by typing its
+         hash directly. Fall back to Overview so the sidebar highlight and
+         the screen always agree. */
+      if (!staffCanSee(dash.screen)) dash.screen = "overview";
+      const screens = { overview: renderDashOverview, members: renderDashMembers, subscriptions: renderDashSubscriptions, payments: renderDashPayments, checkins: renderDashCheckins, trainers: renderDashTrainers, staff: renderDashStaff, images: renderDashImages, faqs: renderDashFaqs, settings: renderDashSettings };
       return `<div class="dash">${dashNav(dash.screen)}<main class="dash-main">${(screens[dash.screen] || renderDashOverview)()}</main></div><div id="dash-modal-root"></div>`;
     }
     function dashHead(kickerEn, kickerAr, titleEn, titleAr, sub, actions) {
@@ -2001,6 +2109,158 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         data.faqs = data.faqs.filter(x => String(x.id) !== String(id));
         closeDashModal(); renderApp(false);
         showToast(tr("FAQ deleted.", "تم حذف السؤال."));
+      });
+    }
+
+    /* ---- STAFF (admin only) ----
+       The owner creates staff accounts here. Creating / resetting /
+       deleting an Auth user goes through the manage-staff Edge Function
+       (service_role key, server-side); editing a name, role or the visible
+       sections list writes straight to admin_roles (PK is user_id). */
+    function renderDashStaff() {
+      if (!isAdmin()) {
+        return `${dashHead("Team", "الفريق", "Staff", "الموظفون", tr("Who can sign in to this dashboard.", "من يمكنه الدخول إلى لوحة الإدارة."), "")}
+      <p class="dash-note" style="margin:0 0 20px">${tr("Staff accounts are managed by the club owner. Only an admin can view or change them.", "حسابات الموظفين يديرها صاحب النادي. يمكن للمدير فقط عرضها أو تغييرها.")}</p>`;
+      }
+      const setupNotice = staffRolesLoaded ? "" : `<p class="dash-note" style="margin:0 0 20px">${tr("Staff setup is incomplete: the staff list could not be loaded. Ask the club owner to finish the staff setup, then reload this page.", "إعداد الموظفين غير مكتمل: تعذر تحميل قائمة الموظفين. اطلب من صاحب النادي إكمال إعداد الموظفين، ثم أعد تحميل هذه الصفحة.")}</p>`;
+      const rows = [...(data.staffRoles || [])].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), currentLanguage === "ar" ? "ar" : "en"));
+      const list = rows.map(row => {
+        const summary = staffSectionsSummary(row);
+        const isSelf = row.userId === staffUser.userId;
+        const roleLabel = row.role === "admin" ? tr("Admin", "مدير") : tr("Reception", "استقبال");
+        return `<article class="dash-faq-row">
+        <span class="dash-ava">${initials(row.name)}</span>
+        <div class="dash-faq-main"><strong>${escapeHTML(row.name || "")}${isSelf ? ` · ${tr("You", "أنت")}` : ""}</strong><p><bdi>${escapeHTML(row.email || "")}</bdi> · ${roleLabel}</p><p>${escapeHTML(summary.main)}${summary.sub ? ` — ${escapeHTML(summary.sub)}` : ""}</p></div>
+        <span class="table-actions">
+          <button type="button" class="table-button" data-action="dash-edit-staff" data-id="${escapeHTML(row.userId)}">${tr("Edit", "تعديل")}</button>
+          ${isSelf ? "" : `<button type="button" class="table-button" data-action="dash-reset-staff-pass" data-id="${escapeHTML(row.userId)}">${tr("Reset password", "إعادة تعيين كلمة المرور")}</button>
+          <button type="button" class="table-button danger" data-action="dash-delete-staff" data-id="${escapeHTML(row.userId)}">${tr("Delete", "حذف")}</button>`}
+        </span>
+      </article>`;
+      }).join("");
+      return `${dashHead("Team", "الفريق", "Staff", "الموظفون", `${rows.length} ${tr("staff accounts", "حساب موظف")} · ${tr("Only the club owner can add, edit or remove staff.", "يمكن لصاحب النادي فقط إضافة الموظفين أو تعديلهم أو حذفهم.")}`, `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-staff">${tr("Add employee", "إضافة موظف")}</button>`)}
+      ${setupNotice}
+      ${rows.length ? `<div class="dash-faq-list">${list}</div>` : `<p class="dash-empty">${tr("No staff accounts yet.", "لا توجد حسابات موظفين بعد.")}</p>`}`;
+    }
+    function generateStaffPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
+      let out = "";
+      try {
+        const bytes = new Uint32Array(12);
+        window.crypto.getRandomValues(bytes);
+        for (const b of bytes) out += chars[b % chars.length];
+      } catch (e) {
+        for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+    /* Role defaults for the section checkboxes: Admin sees everything,
+       Reception sees the front-desk sections. The owner can adjust the
+       checkboxes after picking a role. */
+    function staffRoleDefaultSections(role) {
+      return role === "admin" ? SECTIONS.map(s => s.id) : [...RECEPTION_DEFAULT_SECTIONS];
+    }
+    function applyStaffRoleDefaults(form) {
+      const role = form.querySelector("#dash-s-role")?.value || "reception";
+      const wanted = new Set(staffRoleDefaultSections(role));
+      form.querySelectorAll('input[name="sections"]').forEach(box => { box.checked = wanted.has(box.value); });
+    }
+    function staffCheckedSections(form) {
+      return Array.from(form.querySelectorAll('input[name="sections"]:checked')).map(box => box.value);
+    }
+    function openStaffModal(userId) {
+      if (!isAdmin()) { showToast(tr("Staff accounts are managed by the club owner.", "حسابات الموظفين يديرها صاحب النادي."), "error"); return; }
+      const row = userId ? (data.staffRoles || []).find(r => String(r.userId) === String(userId)) : null;
+      const isSelf = !!row && row.userId === staffUser.userId;
+      const role = row?.role || "reception";
+      const checked = new Set(row ? (Array.isArray(row.sections) && row.sections.length ? row.sections : SECTIONS.map(s => s.id)) : staffRoleDefaultSections(role));
+      const boxes = SECTIONS.map(s => `<label class="checkline"><input type="checkbox" name="sections" value="${s.id}" ${checked.has(s.id) ? "checked" : ""}><span>${tr(s.en, s.ar)}</span></label>`).join("");
+      openDashModal(`<h2>${row ? tr("Edit employee", "تعديل موظف") : tr("Add employee", "إضافة موظف")}</h2><p>${row ? tr("Change the name, role or visible sections. The email cannot be changed here.", "غيّر الاسم أو الدور أو الأقسام الظاهرة. لا يمكن تغيير البريد من هنا.") : tr("The new employee signs in with this email and password right away.", "يسجل الموظف الجديد الدخول بهذا البريد وكلمة المرور فوراً.")}</p>
+      <form id="dash-staff-form" data-id="${row ? escapeHTML(row.userId) : ""}">
+        ${dashField(null, "dash-s-name", "Full name", "الاسم بالكامل", `<input id="dash-s-name" name="name" value="${escapeHTML(row?.name || "")}" autocomplete="name">`, "name")}
+        ${dashField(null, "dash-s-email", "Email address", "البريد الإلكتروني", `<input id="dash-s-email" name="email" type="email" value="${escapeHTML(row?.email || "")}" autocomplete="email" ${row ? "disabled" : ""}>`, "email")}
+        ${row ? "" : `<div class="dash-field"><label for="dash-s-password">${tr("Password", "كلمة المرور")}</label><div style="display:flex;gap:10px"><input id="dash-s-password" name="password" type="text" autocomplete="new-password" style="flex:1"><button type="button" class="dash-btn dash-btn-sm" data-action="dash-gen-staff-pass">${tr("Generate password", "توليد كلمة مرور")}</button></div><p class="dash-field-error" data-err="password"></p><p class="dash-note">${tr("Use at least 8 characters. Share the password with the employee once — it is not shown again.", "استخدم 8 أحرف على الأقل. شارك كلمة المرور مع الموظف مرة واحدة — لن تظهر مجدداً.")}</p></div>`}
+        ${dashField(null, "dash-s-role", "Role", "الدور", `<select id="dash-s-role" name="role"><option value="admin" ${role === "admin" ? "selected" : ""}>${tr("Admin", "مدير")}</option><option value="reception" ${role === "reception" ? "selected" : ""}>${tr("Reception", "استقبال")}</option></select>`, "role")}
+        <div class="dash-field"><span class="dash-kicker" style="margin:0 0 8px">${tr("Visible sections", "الأقسام الظاهرة")}</span><div class="dash-field-grid">${boxes}</div><p class="dash-field-error" data-err="sections"></p></div>
+        ${row && !isSelf ? `<div class="dash-field"><label for="dash-s-new-password">${tr("Reset password (optional)", "إعادة تعيين كلمة المرور (اختياري)")}</label><div style="display:flex;gap:10px"><input id="dash-s-new-password" name="newPassword" type="text" autocomplete="new-password" style="flex:1" placeholder="${tr("New password, at least 8 characters", "كلمة مرور جديدة، 8 أحرف على الأقل")}"><button type="button" class="dash-btn dash-btn-sm" data-action="dash-reset-staff-pass" data-id="${escapeHTML(row.userId)}">${tr("Reset password", "إعادة تعيين كلمة المرور")}</button></div><p class="dash-field-error" data-err="newPassword"></p></div>` : ""}
+        ${row && isSelf ? `<p class="dash-note">${tr("You cannot reset or delete your own account from here.", "لا يمكنك إعادة تعيين كلمة مرور حسابك أو حذفه من هنا.")}</p>` : ""}
+        <div class="dash-modal-actions">${row && !isSelf ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-staff" data-id="${escapeHTML(row.userId)}" style="margin-inline-end:auto">${tr("Delete employee", "حذف الموظف")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${row ? tr("Save employee", "حفظ الموظف") : tr("Add employee", "إضافة موظف")}</button></div>
+      </form>`, true);
+      const form = document.getElementById("dash-staff-form");
+      form?.querySelector("#dash-s-role")?.addEventListener("change", () => applyStaffRoleDefaults(form));
+    }
+    async function saveStaffForm(form) {
+      if (!isAdmin()) { showToast(tr("Staff accounts are managed by the club owner.", "حسابات الموظفين يديرها صاحب النادي."), "error"); return; }
+      const userId = form.dataset.id || "";
+      const values = new FormData(form);
+      const name = String(values.get("name") || "").trim();
+      const role = String(values.get("role") || "reception") === "admin" ? "admin" : "reception";
+      const sections = staffCheckedSections(form);
+      let ok = true;
+      ok = dashSetError(form, "name", !name ? tr("Name is required.", "الاسم مطلوب.") : "") && ok;
+      ok = dashSetError(form, "sections", sections.length === 0 ? tr("Choose at least one visible section.", "اختر قسماً واحداً على الأقل.") : "") && ok;
+      if (!userId) {
+        const email = String(values.get("email") || "").trim().toLowerCase();
+        const password = String(values.get("password") || "");
+        ok = dashSetError(form, "email", !email ? tr("Email is required.", "البريد الإلكتروني مطلوب.") : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? tr("Enter a valid email address.", "أدخل بريداً إلكترونياً صحيحاً.") : (data.staffRoles || []).some(r => (r.email || "").toLowerCase() === email) ? tr("A staff account already uses this email.", "يوجد حساب موظف بهذا البريد بالفعل.") : "") && ok;
+        ok = dashSetError(form, "password", password.length < 8 ? tr("Use a password with at least 8 characters.", "استخدم كلمة مرور من ٨ أحرف على الأقل.") : "") && ok;
+        if (!ok) return;
+        try {
+          const res = await callManageStaff("create", { email, password, name, role, sections });
+          await refreshStaffRoles();
+          if (res && res.user_id && !data.staffRoles.some(r => String(r.userId) === String(res.user_id))) {
+            data.staffRoles.push({ userId: res.user_id, email, name, role, sections: [...sections] });
+          }
+        } catch (e) {
+          showToast((e && e.message) || tr("Could not create the employee.", "تعذر إنشاء الموظف."), "error");
+          return;
+        }
+        closeDashModal(); renderApp(false);
+        showToast(tr("Employee added. They can sign in now.", "تمت إضافة الموظف. يمكنه تسجيل الدخول الآن."));
+      } else {
+        const row = (data.staffRoles || []).find(r => String(r.userId) === String(userId));
+        if (!row) return;
+        if (!ok) return;
+        const res = await dbUpdateByUserId("admin_roles", userId, { name, role, sections });
+        if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
+        row.name = name; row.role = role; row.sections = [...sections];
+        if (row.userId === staffUser.userId) staffUser.sections = [...sections];
+        closeDashModal(); renderApp(false);
+        showToast(tr("Employee saved.", "تم حفظ الموظف."));
+      }
+    }
+    async function resetStaffPassword(userId, newPassword) {
+      if (!isAdmin()) { showToast(tr("Staff accounts are managed by the club owner.", "حسابات الموظفين يديرها صاحب النادي."), "error"); return; }
+      if (userId === staffUser.userId) { showToast(tr("You cannot reset your own password here. Use the member password reset instead.", "لا يمكنك إعادة تعيين كلمة مرور حسابك من هنا."), "error"); return; }
+      const password = String(newPassword || "").trim();
+      if (password.length < 8) { showToast(tr("Use a password with at least 8 characters.", "استخدم كلمة مرور من ٨ أحرف على الأقل."), "error"); return; }
+      try {
+        await callManageStaff("reset-password", { user_id: userId, new_password: password });
+      } catch (e) {
+        showToast((e && e.message) || tr("Could not reset the password.", "تعذر إعادة تعيين كلمة المرور."), "error");
+        return;
+      }
+      showToast(tr("Password reset. Share the new password with the employee.", "تمت إعادة تعيين كلمة المرور. شارك كلمة المرور الجديدة مع الموظف."));
+    }
+    function deleteStaff(userId) {
+      if (!isAdmin()) { showToast(tr("Staff accounts are managed by the club owner.", "حسابات الموظفين يديرها صاحب النادي."), "error"); return; }
+      const row = (data.staffRoles || []).find(r => String(r.userId) === String(userId));
+      if (!row) return;
+      if (userId === staffUser.userId) { showToast(tr("You cannot delete your own account.", "لا يمكنك حذف حسابك."), "error"); return; }
+      if (row.role === "admin" && (data.staffRoles || []).filter(r => r.role === "admin").length <= 1) {
+        showToast(tr("You cannot delete the last admin. Make another employee an admin first.", "لا يمكنك حذف آخر مدير. اجعل موظفاً آخر مديراً أولاً."), "error");
+        return;
+      }
+      dashConfirm("Delete employee?", "حذف الموظف؟", `This removes ${row.name} (${row.email}) and their staff access. This cannot be undone.`, `سيؤدي هذا إلى حذف ${row.name} (${row.email}) وإنهاء دخوله كموظف. لا يمكن التراجع عن ذلك.`, "Delete employee", "حذف الموظف", async () => {
+        try {
+          await callManageStaff("delete", { user_id: userId });
+        } catch (e) {
+          showToast((e && e.message) || tr("Could not delete the employee.", "تعذر حذف الموظف."), "error");
+          return;
+        }
+        data.staffRoles = (data.staffRoles || []).filter(r => String(r.userId) !== String(userId));
+        closeDashModal(); renderApp(false);
+        showToast(tr("Employee deleted.", "تم حذف الموظف."));
       });
     }
 
@@ -2733,7 +2993,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         else {
           const dashMap = { dashboard: "overview", login: "overview", attendance: "checkins", plans: "subscriptions", coaches: "trainers", discounts: "settings", messages: "settings" };
           const dashSub = dashMap[route.sub] || route.sub;
-          dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "trainers", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
+          dash.screen = ["overview", "members", "subscriptions", "payments", "checkins", "trainers", "staff", "images", "faqs", "settings"].includes(dashSub) ? dashSub : "overview";
           output = renderDash();
         }
       } else output = renderHome();
@@ -2976,6 +3236,18 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (action === "dash-add-faq") openFaqModal(null);
       else if (action === "dash-edit-faq") { closeDashModal(); openFaqModal(button.dataset.id); }
       else if (action === "dash-delete-faq") deleteFaq(button.dataset.id);
+      else if (action === "dash-add-staff") openStaffModal(null);
+      else if (action === "dash-edit-staff") { closeDashModal(); openStaffModal(button.dataset.id); }
+      else if (action === "dash-delete-staff") deleteStaff(button.dataset.id);
+      else if (action === "dash-gen-staff-pass") {
+        const pw = document.getElementById("dash-s-password");
+        if (pw) { pw.value = generateStaffPassword(); pw.focus(); pw.select(); }
+      }
+      else if (action === "dash-reset-staff-pass") {
+        const input = document.getElementById("dash-s-new-password");
+        if (input) resetStaffPassword(button.dataset.id, input.value);
+        else openStaffModal(button.dataset.id);
+      }
       else if (action === "dash-move-faq") moveFaq(button.dataset.id, Number(button.dataset.dir) || 0);
       else if (action === "dash-move-plan") movePlan(button.dataset.id, Number(button.dataset.dir) || 0);
       else if (action === "dash-add-discount") openDiscountModal(null);
@@ -3201,6 +3473,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (form.id === "dash-subscription-form") saveSubscriptionForm(form);
       else if (form.id === "dash-discount-form") saveDiscountForm(form);
       else if (form.id === "dash-faq-form") saveFaqForm(form);
+      else if (form.id === "dash-staff-form") saveStaffForm(form);
       else if (form.id === "dash-settings-form" || form.id === "dash-payments-form" || form.id === "dash-content-form") saveSettingsForm(form);
     });
     document.addEventListener("keydown", event => {
