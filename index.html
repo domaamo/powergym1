@@ -307,6 +307,11 @@ body:not(.dash-mode) { --lime: #ff3b30; --lime-ink: #ffffff; }
 body:not(.dash-mode) .btn-primary:hover,
 body:not(.dash-mode) .nav-join:hover { background: #e0352b; }
 
+/* Plan badge pill: small red pill next to a plan title. This is the ONLY visual
+   change for a badged plan — the plan row/card itself is never tinted or
+   re-styled (no background, no border change). */
+.plan-badge { display: inline-block; vertical-align: middle; margin-inline-start: 8px; padding: 3px 8px; border-radius: 999px; background: #ff3b30; color: #ffffff; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4; white-space: nowrap; }
+
 body.dash-mode .site-header, body.dash-mode .site-footer { display: none; }
 body.dash-mode #main { min-height: 0; }
 .dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: var(--ink); color: var(--paper); }
@@ -937,7 +942,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function mapDiscount(r) { return { id: r.id, code: r.code, percent: Number(r.percent || 0), expires: r.expires, active: !!r.is_active }; }
     function mapCoach(r) { return { id: r.id, name: r.name, roleEn: r.role_en, roleAr: r.role_ar, bioEn: r.bio_en, bioAr: r.bio_ar, photo: r.photo_url || "" }; }
     function mapClass(r) { return { id: r.id, day: Number(r.day_of_week), time: hhmm(r.start_time), duration: Number(r.duration_min || 0), titleEn: r.title_en, titleAr: r.title_ar, category: r.category, coach: r.coach_id, descEn: r.desc_en, descAr: r.desc_ar, capacity: Number(r.capacity || 20) }; }
-    function mapPlan(r) { return { id: r.id, months: Number(r.months || 1), titleEn: r.title_en, titleAr: r.title_ar, shortEn: r.short_en, shortAr: r.short_ar, bestEn: r.best_en, bestAr: r.best_ar, featuresEn: Array.isArray(r.features_en) ? r.features_en : [], featuresAr: Array.isArray(r.features_ar) ? r.features_ar : [], priceAll: Number(r.price_all || 0), priceWeights: Number(r.price_weights || 0) }; }
+    function mapPlan(r) { return { id: r.id, months: Number(r.months || 1), titleEn: r.title_en, titleAr: r.title_ar, shortEn: r.short_en, shortAr: r.short_ar, bestEn: r.best_en, bestAr: r.best_ar, featuresEn: Array.isArray(r.features_en) ? r.features_en : [], featuresAr: Array.isArray(r.features_ar) ? r.features_ar : [], priceAll: Number(r.price_all || 0), priceWeights: Number(r.price_weights || 0), sortOrder: Number(r.sort_order || 0), badge: r.badge || null }; }
     function mapTestimonial(r) { return { id: r.id, name: r.name, sinceEn: r.since_en, sinceAr: r.since_ar, quoteEn: r.quote_en, quoteAr: r.quote_ar }; }
     function mapFaq(r) { return { id: r.id, qEn: r.q_en, qAr: r.q_ar, aEn: r.a_en, aAr: r.a_ar, sortOrder: Number(r.sort_order || 0) }; }
     function mapMessage(r) { return { id: r.id, name: r.name, email: r.email, subject: r.subject, message: r.message, created: r.created }; }
@@ -969,7 +974,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
     function memberRow(m) { return clean({ id: m.id, name: m.name, email: m.email, phone: m.phone, joined: m.joined, auth_user_id: m.authUserId || null }); }
     function membershipRow(m) { return clean({ id: m.id, member_id: m.memberId, duration: m.duration, track: m.track, start_date: m.start, end_date: m.end, status: m.status, amount: m.amount, created: m.created, frozen: !!m.frozen }); }
     function paymentRow(p) { return clean({ id: p.id, member_id: p.memberId, membership_id: p.membershipId || null, amount: p.amount, status: p.status, method: p.method, payment_date: p.date, reference: p.reference || "", discount_code: p.discountCode || "", proof_ref: p.proofRef || null, proof_url: p.proofUrl || null, proof_status: p.proofStatus || "none", proof_note: p.proofNote || null, proof_uploaded_at: p.proofUploadedAt || null }); }
-    function planRow(p) { return clean({ id: p.id, months: p.months, title_en: p.titleEn, title_ar: p.titleAr, short_en: p.shortEn, short_ar: p.shortAr, best_en: p.bestEn, best_ar: p.bestAr, price_all: p.priceAll, price_weights: p.priceWeights, features_en: p.featuresEn || [], features_ar: p.featuresAr || [] }); }
+    function planRow(p) { return clean({ id: p.id, months: p.months, title_en: p.titleEn, title_ar: p.titleAr, short_en: p.shortEn, short_ar: p.shortAr, best_en: p.bestEn, best_ar: p.bestAr, price_all: p.priceAll, price_weights: p.priceWeights, features_en: p.featuresEn || [], features_ar: p.featuresAr || [], sort_order: p.sortOrder || 0, badge: p.badge || null }); }
     function classRow(c) { return clean({ id: c.id, day_of_week: c.day, start_time: c.time, duration_min: c.duration, title_en: c.titleEn, title_ar: c.titleAr, category: c.category, coach_id: c.coach, desc_en: c.descEn, desc_ar: c.descAr, capacity: c.capacity }); }
     function coachRow(c) { return clean({ id: c.id, name: c.name, role_en: c.roleEn, role_ar: c.roleAr, bio_en: c.bioEn, bio_ar: c.bioAr, photo_url: c.photo || "" }); }
     function discountRow(d) { return clean({ id: d.id, code: d.code, percent: d.percent, expires: d.expires, is_active: !!d.active }); }
@@ -992,7 +997,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const [members, memberships, payments, bookings, attendance, discounts, coaches, classes, plans, testimonials, faqs, messages, settingsRows, siteImagesRows] = await Promise.all([
         fetchAll("members", "member_number"), fetchAll("memberships", "created"), fetchAll("payments", "payment_date"),
         fetchAll("bookings", "booking_date"), fetchAll("attendance", "attendance_date"), fetchAll("discounts", "code"),
-        fetchAll("coaches", "name"), fetchAll("classes", "day_of_week"), fetchAll("plans", "months"),
+        fetchAll("coaches", "name"), fetchAll("classes", "day_of_week"), fetchAll("plans", "sort_order"),
         fetchAll("testimonials", "id"), fetchAll("faqs", "sort_order"), fetchAll("messages", "created"), fetchAll("settings", "id"), fetchAll("site_images", "key")
       ]);
       if (members) data.members = members.map(mapMember);
@@ -1006,7 +1011,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       if (classes && classes.length) data.classes = classes.map(mapClass);
       else if (classes) data.classes = CLASS_DATA.map(c => ({ ...c, capacity: 20 }));
       if (plans && plans.length) data.plans = plans.map(mapPlan);
-      else if (plans) data.plans = PLANS.map(p => ({ ...p, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr], priceAll: { monthly: 1600, quarterly: 4350, annual: 15000 }[p.id] || 0, priceWeights: { monthly: 1050, quarterly: 2850, annual: 9600 }[p.id] || 0 }));
+      else if (plans) data.plans = PLANS.map((p, i) => ({ ...p, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr], priceAll: { monthly: 1600, quarterly: 4350, annual: 15000 }[p.id] || 0, priceWeights: { monthly: 1050, quarterly: 2850, annual: 9600 }[p.id] || 0, sortOrder: i + 1, badge: p.id === "quarterly" ? "popular" : null }));
       data.prices = {};
       data.plans.forEach(p => { data.prices[p.id] = { all: Number(p.priceAll || 0), weights: Number(p.priceWeights || 0) }; });
       if (testimonials && testimonials.length) data.testimonials = testimonials.map(mapTestimonial);
@@ -1082,6 +1087,16 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       return data.memberships.filter(item => item.memberId === memberId && !item.frozen && item.end >= today).sort((a, b) => b.end.localeCompare(a.end))[0] || null;
     }
     function planById(id) { const list = allPlans(); return list.find(plan => plan.id === id) || list[0]; }
+    /* Plan badge: the small red pill next to a plan title. The pill is the ONLY
+       visual change for a badged plan — the row/card itself is never tinted or
+       re-styled. Returns "" when the plan has no badge. */
+    function planBadgeLabel(badge) {
+      return { popular: tr("Most Popular", "الأكثر طلباً"), value: tr("Best Value", "أفضل قيمة"), new: tr("New", "جديد") }[badge] || "";
+    }
+    function planBadge(plan) {
+      const label = planBadgeLabel(plan?.badge);
+      return label ? `<span class="plan-badge">${escapeHTML(label)}</span>` : "";
+    }
     function planAmount(duration, track) { return Number(data.prices?.[duration]?.[track] || 0); }
     function coachById(id) { return data.coaches.find(coach => coach.id === id) || null; }
     function classById(id) { return allClasses().find(item => item.id === id) || null; }
@@ -1304,7 +1319,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         <section class="section-pad home-plans">
           <div class="container">
             <div class="home-plans-head reveal"><div><p class="section-kicker">${tr("Memberships", "الاشتراكات")}</p><h2 class="section-title">${tr("A plan that fits your pace.", "اشتراك يناسب إيقاعك.")}</h2><p class="section-copy">${tr("Choose the access you need today. Change your commitment when you are ready.", "اختر نوع الدخول الذي تحتاجه اليوم، وغير مدة التزامك عندما تكون مستعداً.")}</p></div><a class="text-link" href="#plans">${tr("See all prices", "شاهد كل الأسعار")}</a></div>
-            ${allPlans().map(plan => `<div class="home-plan-row reveal"><h3>${tr(plan.titleEn, plan.titleAr)}</h3><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="home-plan-price"><bdi>${formatMoney(planAmount(plan.id, track))}</bdi><small> / ${tr(`${plan.months} ${plan.months === 1 ? "month" : "months"}`, plan.months === 1 ? "شهر" : `${plan.months} أشهر`)}</small></div><a class="text-link" href="#plan?duration=${plan.id}&track=${track}">${tr("Choose plan", "اختر الاشتراك")}</a></div>`).join("")}
+            ${allPlans().map(plan => `<div class="home-plan-row reveal"><h3>${tr(plan.titleEn, plan.titleAr)}${planBadge(plan)}</h3><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="home-plan-price"><bdi>${formatMoney(planAmount(plan.id, track))}</bdi><small> / ${tr(`${plan.months} ${plan.months === 1 ? "month" : "months"}`, plan.months === 1 ? "شهر" : `${plan.months} أشهر`)}</small></div><a class="text-link" href="#plan?duration=${plan.id}&track=${track}">${tr("Choose plan", "اختر الاشتراك")}</a></div>`).join("")}
           </div>
         </section>
         <section class="section-pad container home-coach">
@@ -1325,7 +1340,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
             <button type="button" data-action="set-plan-track" data-track="weights" aria-pressed="${selectedTrack === "weights"}">${tr("Weights only", "الأوزان فقط")}</button>
           </div>
           <p class="section-copy" id="plans-track-description">${tr(TRACKS[selectedTrack].descriptionEn, TRACKS[selectedTrack].descriptionAr)}</p>
-          <div class="plan-list">${allPlans().map(plan => `<article class="plan-row reveal"><div><h2>${tr(plan.titleEn, plan.titleAr)}</h2><p>${tr(plan.bestEn, plan.bestAr)}</p></div><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="plan-price"><bdi>${formatMoney(planAmount(plan.id, selectedTrack))}</bdi><small>${tr("one payment for", "قيمة الاشتراك لمدة")} ${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</small></div><a class="btn btn-outline btn-small" href="#plan?duration=${plan.id}&track=${selectedTrack}">${tr("View plan", "عرض الاشتراك")}</a></article>`).join("")}</div>
+          <div class="plan-list">${allPlans().map(plan => `<article class="plan-row reveal"><div><h2>${tr(plan.titleEn, plan.titleAr)}${planBadge(plan)}</h2><p>${tr(plan.bestEn, plan.bestAr)}</p></div><p>${tr(plan.shortEn, plan.shortAr)}</p><div class="plan-price"><bdi>${formatMoney(planAmount(plan.id, selectedTrack))}</bdi><small>${tr("one payment for", "قيمة الاشتراك لمدة")} ${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</small></div><a class="btn btn-outline btn-small" href="#plan?duration=${plan.id}&track=${selectedTrack}">${tr("View plan", "عرض الاشتراك")}</a></article>`).join("")}</div>
           <p class="pricing-note">${tr("Prices are shown in Egyptian pounds. Confirm current prices with the club before payment.", "الأسعار بالجنيه المصري. يرجى تأكيد الأسعار الحالية مع النادي قبل الدفع.")}</p>
         </section>`;
     }
@@ -1346,7 +1361,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           <aside class="detail-aside reveal">
             <div class="detail-photo"><img src="${PHOTO.weights}" alt="${tr("Free weights arranged on a training floor", "أوزان حرة مرتبة في مساحة التدريب")}" loading="lazy"></div>
             <p class="section-kicker">${tr("Your selection", "اختيارك")}</p>
-            <h2 id="plan-detail-title">${tr(plan.titleEn, plan.titleAr)}</h2>
+            <h2 id="plan-detail-title">${tr(plan.titleEn, plan.titleAr)}${planBadge(plan)}</h2>
             <p id="plan-detail-description">${tr(TRACKS[track].descriptionEn, TRACKS[track].descriptionAr)}</p>
             <ul class="feature-list" id="planFeatures">${features.map(feature => `<li>${escapeHTML(feature)}</li>`).join("")}</ul>
             <p class="fine-print">${tr("Membership dates begin after successful payment confirmation. Cash and wallet payments remain pending until staff confirms them.", "يبدأ الاشتراك بعد تأكيد الدفع. تبقى مدفوعات النقد والمحفظة قيد الانتظار حتى يؤكدها فريق النادي.")}</p>
@@ -1480,12 +1495,18 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
 
     /* ---- editable plan definitions, stored in Supabase ---- */
     function defaultPlans() {
-      return PLANS.map(plan => ({ id: plan.id, months: plan.months, titleEn: plan.titleEn, titleAr: plan.titleAr, shortEn: plan.shortEn, shortAr: plan.shortAr, bestEn: plan.bestEn, bestAr: plan.bestAr, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr], priceAll: { monthly: 1600, quarterly: 4350, annual: 15000 }[plan.id] || 0, priceWeights: { monthly: 1050, quarterly: 2850, annual: 9600 }[plan.id] || 0 }));
+      return PLANS.map((plan, i) => ({ id: plan.id, months: plan.months, titleEn: plan.titleEn, titleAr: plan.titleAr, shortEn: plan.shortEn, shortAr: plan.shortAr, bestEn: plan.bestEn, bestAr: plan.bestAr, featuresEn: [...TRACKS.all.featuresEn], featuresAr: [...TRACKS.all.featuresAr], priceAll: { monthly: 1600, quarterly: 4350, annual: 15000 }[plan.id] || 0, priceWeights: { monthly: 1050, quarterly: 2850, annual: 9600 }[plan.id] || 0, sortOrder: i + 1, badge: plan.id === "quarterly" ? "popular" : null }));
     }
     function defaultClasses() {
       return CLASS_DATA.map(item => ({ ...item, capacity: 20 }));
     }
-    function allPlans() { return Array.isArray(data.plans) && data.plans.length ? data.plans : defaultPlans(); }
+    /* Plans in display order: sortOrder first, then months, then id. Sorts a
+       COPY — data.plans is never reordered in place. When sort_order is 0 or
+       missing everywhere, months order keeps the current display order. */
+    function allPlans() {
+      const list = Array.isArray(data.plans) && data.plans.length ? data.plans : defaultPlans();
+      return [...list].sort((a, b) => (Number(a.sortOrder || 0) - Number(b.sortOrder || 0)) || (Number(a.months || 0) - Number(b.months || 0)) || String(a.id).localeCompare(String(b.id)));
+    }
     function allClasses() { return Array.isArray(data.classes) && data.classes.length ? data.classes : defaultClasses(); }
 
     /* ---- dashboard state (in memory only; the data itself lives in Supabase) ---- */
@@ -1705,10 +1726,12 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const head = dashHead("Plans", "الاشتراكات", "Subscriptions", "الاشتراكات", tr("Renew extends the end date and records the payment", "التجديد يمدد تاريخ الانتهاء ويسجل الدفعة"), plansTab ? `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-plan">${tr("Add plan", "إضافة اشتراك")}</button>` : `<button type="button" class="dash-btn dash-btn-primary" data-action="dash-add-subscription">${tr("New subscription", "اشتراك جديد")}</button>`);
       const tabs = `<div class="dash-tabs" role="tablist"><button type="button" role="tab" data-action="dash-sub-tab" data-tab="plans" aria-pressed="${plansTab}">${tr("Plans", "الباقات")}</button><button type="button" role="tab" data-action="dash-sub-tab" data-tab="subscriptions" aria-pressed="${!plansTab}">${tr("Subscriptions", "الاشتراكات")}</button></div>`;
       if (plansTab) {
-        const cards = allPlans().map(plan => {
+        const cards = allPlans().map((plan, i, arr) => {
           const active = new Set(data.memberships.filter(m => m.duration === plan.id && isActiveMembership(m)).map(m => m.memberId)).size;
           const feats = currentLanguage === "ar" ? plan.featuresAr : plan.featuresEn;
-          return `<article class="dash-plan-card"><h3>${escapeHTML(planTitle(plan))}</h3><div class="dash-plan-price">${moneyNum(planAmount(plan.id, "all"))}<small>EGP</small></div><p class="dash-plan-price-alt">${tr("All equipment", "كل الأجهزة")} · ${tr("Weights only", "الأوزان فقط")} ${moneyNum(planAmount(plan.id, "weights"))} EGP</p><p class="dash-plan-meta">${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")}</p><ul class="dash-plan-features">${(feats || []).map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul><div class="dash-plan-foot"><span>${active} ${tr("active", "نشط")}</span><button type="button" class="dash-btn dash-btn-sm" data-action="dash-edit-plan" data-id="${escapeHTML(plan.id)}">${tr("Edit", "تعديل")}</button></div></article>`;
+          const badgeText = planBadgeLabel(plan.badge) || tr("No badge", "بدون شارة");
+          const moveBtns = isAdmin() ? `<button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="${tr("Move up", "نقل لأعلى")}">↑</button><button type="button" class="table-button" data-action="dash-move-plan" data-id="${escapeHTML(plan.id)}" data-dir="1" ${i === arr.length - 1 ? "disabled" : ""} aria-label="${tr("Move down", "نقل لأسفل")}">↓</button>` : "";
+          return `<article class="dash-plan-card"><h3>${escapeHTML(planTitle(plan))}</h3><div class="dash-plan-price">${moneyNum(planAmount(plan.id, "all"))}<small>EGP</small></div><p class="dash-plan-price-alt">${tr("All equipment", "كل الأجهزة")} · ${tr("Weights only", "الأوزان فقط")} ${moneyNum(planAmount(plan.id, "weights"))} EGP</p><p class="dash-plan-meta">${plan.months} ${tr(plan.months === 1 ? "month" : "months", plan.months === 1 ? "شهر" : "أشهر")} · ${escapeHTML(badgeText)}</p><ul class="dash-plan-features">${(feats || []).map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul><div class="dash-plan-foot"><span>${active} ${tr("active", "نشط")}</span><span class="table-actions">${moveBtns}<button type="button" class="dash-btn dash-btn-sm" data-action="dash-edit-plan" data-id="${escapeHTML(plan.id)}">${tr("Edit", "تعديل")}</button></span></div></article>`;
         }).join("");
         return `${head}${tabs}<div class="dash-plan-grid">${cards}</div>`;
       }
@@ -1948,6 +1971,22 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const r1 = await dbUpdate("faqs", a.id, { sort_order: ob });
       if (r1.error) { showToast(dbErrorMessage(r1), "error"); return; }
       const r2 = await dbUpdate("faqs", b.id, { sort_order: oa });
+      if (r2.error) { showToast(dbErrorMessage(r2), "error"); return; }
+      a.sortOrder = ob; b.sortOrder = oa;
+      renderApp(false);
+    }
+    /* Reorder plans (mirrors moveFaq): swap sort_order of two neighbours. */
+    async function movePlan(id, dir) {
+      if (!isAdmin()) return;
+      const plans = allPlans();
+      const i = plans.findIndex(x => String(x.id) === String(id));
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= plans.length) return;
+      const a = plans[i], b = plans[j];
+      const oa = Number(a.sortOrder || 0), ob = Number(b.sortOrder || 0);
+      const r1 = await dbUpdate("plans", a.id, { sort_order: ob });
+      if (r1.error) { showToast(dbErrorMessage(r1), "error"); return; }
+      const r2 = await dbUpdate("plans", b.id, { sort_order: oa });
       if (r2.error) { showToast(dbErrorMessage(r2), "error"); return; }
       a.sortOrder = ob; b.sortOrder = oa;
       renderApp(false);
@@ -2276,6 +2315,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
           ${dashField(null, "dash-p-best-en", "Highlight (English)", "السطر المميز (إنجليزي)", `<input id="dash-p-best-en" name="bestEn" value="${escapeHTML(plan?.bestEn || "")}">`, "bestEn")}
           ${dashField(null, "dash-p-best-ar", "Highlight (Arabic)", "السطر المميز (عربي)", `<input id="dash-p-best-ar" name="bestAr" value="${escapeHTML(plan?.bestAr || "")}">`, "bestAr")}
         </div>
+        ${dashField(null, "dash-p-badge", "Badge", "الشارة", `<select id="dash-p-badge" name="badge">${[["", "No badge", "بدون شارة"], ["popular", "Most Popular", "الأكثر طلباً"], ["value", "Best Value", "أفضل قيمة"], ["new", "New", "جديد"]].map(([v, en, ar]) => `<option value="${v}" ${(plan?.badge || "") === v ? "selected" : ""}>${tr(en, ar)}</option>`).join("")}</select>`, "badge")}
         ${dashField(null, "dash-p-feat-en", "Features (English, one per line)", "المميزات (إنجليزي، كل ميزة في سطر)", `<textarea id="dash-p-feat-en" name="featuresEn">${escapeHTML((plan?.featuresEn || []).join("\n"))}</textarea>`, "featuresEn")}
         ${dashField(null, "dash-p-feat-ar", "Features (Arabic, one per line)", "المميزات (عربي، كل ميزة في سطر)", `<textarea id="dash-p-feat-ar" name="featuresAr">${escapeHTML((plan?.featuresAr || []).join("\n"))}</textarea>`, "featuresAr")}
         <div class="dash-modal-actions">${plan && isAdmin() ? `<button type="button" class="dash-btn dash-btn-danger" data-action="dash-delete-plan" data-id="${escapeHTML(plan.id)}" style="margin-inline-end:auto">${tr("Delete plan", "حذف الاشتراك")}</button>` : ""}<button type="button" class="dash-btn" data-action="dash-close-modal">${tr("Cancel", "إلغاء")}</button><button class="dash-btn dash-btn-primary" type="submit">${tr("Save plan", "حفظ الاشتراك")}</button></div>
@@ -2301,6 +2341,8 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       const featuresAr = String(values.get("featuresAr") || "").split("\n").map(s => s.trim()).filter(Boolean);
       const bestEn = String(values.get("bestEn") || "").trim();
       const bestAr = String(values.get("bestAr") || "").trim() || bestEn;
+      const badgeRaw = String(values.get("badge") || "").trim();
+      const badge = ["popular", "value", "new"].includes(badgeRaw) ? badgeRaw : null;
       const shortEn = String(values.get("shortEn") || "").trim() || bestEn;
       const shortAr = String(values.get("shortAr") || "").trim() || bestAr;
       if (!data.plans) data.plans = defaultPlans();
@@ -2308,7 +2350,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         if (!isAdmin()) { showToast(tr("Only an admin can add plans.", "إضافة الاشتراكات للمدير فقط."), "error"); return; }
         let slug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `plan-${Date.now().toString(36)}`;
         if (data.plans.some(p => p.id === slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-        const record = { id: slug, months, titleEn, titleAr, shortEn, shortAr, bestEn, bestAr, featuresEn, featuresAr, priceAll, priceWeights };
+        const record = { id: slug, months, titleEn, titleAr, shortEn, shortAr, bestEn, bestAr, featuresEn, featuresAr, priceAll, priceWeights, sortOrder: Math.max(0, ...data.plans.map(p => Number(p.sortOrder || 0))) + 1, badge };
         const res = await dbInsert("plans", planRow(record));
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
         data.plans.push(record);
@@ -2318,11 +2360,11 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       } else {
         const plan = data.plans.find(p => p.id === id);
         if (!plan) return;
-        const patch = { months, title_en: titleEn, title_ar: titleAr, best_en: bestEn, best_ar: bestAr, short_en: shortEn, short_ar: shortAr, features_en: featuresEn, features_ar: featuresAr };
+        const patch = { months, title_en: titleEn, title_ar: titleAr, best_en: bestEn, best_ar: bestAr, short_en: shortEn, short_ar: shortAr, features_en: featuresEn, features_ar: featuresAr, badge };
         if (!isReception()) { patch.price_all = priceAll; patch.price_weights = priceWeights; }
         const res = await dbUpdate("plans", id, patch);
         if (res.error) { showToast(dbErrorMessage(res), "error"); return; }
-        plan.months = months; plan.titleEn = titleEn; plan.titleAr = titleAr; plan.bestEn = bestEn; plan.bestAr = bestAr; plan.shortEn = shortEn; plan.shortAr = shortAr; plan.featuresEn = featuresEn; plan.featuresAr = featuresAr;
+        plan.months = months; plan.titleEn = titleEn; plan.titleAr = titleAr; plan.bestEn = bestEn; plan.bestAr = bestAr; plan.shortEn = shortEn; plan.shortAr = shortAr; plan.featuresEn = featuresEn; plan.featuresAr = featuresAr; plan.badge = badge;
         if (!isReception()) data.prices[id] = { all: priceAll, weights: priceWeights };
         closeDashModal(); renderApp(false);
         showToast(tr("Plan saved. The public plans page shows the new price now.", "تم حفظ الاشتراك. تظهر الأسعار الجديدة في صفحة الاشتراكات العامة الآن."));
@@ -2751,12 +2793,12 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       total.innerHTML = `<bdi>${formatMoney(amount)}</bdi>`;
       document.querySelectorAll(".checkout-track").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.track === currentCheckoutSelection.track)));
       const features = document.getElementById("planFeatures");
+      const selectedPlan = planById(currentCheckoutSelection.duration);
       const _feats = currentLanguage === "ar" ? (selectedPlan.featuresAr?.length ? selectedPlan.featuresAr : TRACKS[currentCheckoutSelection.track].featuresAr) : (selectedPlan.featuresEn?.length ? selectedPlan.featuresEn : TRACKS[currentCheckoutSelection.track].featuresEn);
       if (features) features.innerHTML = _feats.map(feature => `<li>${escapeHTML(feature)}</li>`).join("");
-      const selectedPlan = planById(currentCheckoutSelection.duration);
       const title = document.getElementById("plan-detail-title");
       const description = document.getElementById("plan-detail-description");
-      if (title) title.textContent = tr(selectedPlan.titleEn, selectedPlan.titleAr);
+      if (title) title.innerHTML = `${escapeHTML(tr(selectedPlan.titleEn, selectedPlan.titleAr))}${planBadge(selectedPlan)}`;
       if (description) description.textContent = tr(TRACKS[currentCheckoutSelection.track].descriptionEn, TRACKS[currentCheckoutSelection.track].descriptionAr);
     }
     function applyPromo(form) {
@@ -2935,6 +2977,7 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
       else if (action === "dash-edit-faq") { closeDashModal(); openFaqModal(button.dataset.id); }
       else if (action === "dash-delete-faq") deleteFaq(button.dataset.id);
       else if (action === "dash-move-faq") moveFaq(button.dataset.id, Number(button.dataset.dir) || 0);
+      else if (action === "dash-move-plan") movePlan(button.dataset.id, Number(button.dataset.dir) || 0);
       else if (action === "dash-add-discount") openDiscountModal(null);
       else if (action === "dash-edit-discount") openDiscountModal(button.dataset.id);
       else if (action === "dash-toggle-discount") toggleDiscount(button.dataset.id);
