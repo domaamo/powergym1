@@ -2878,7 +2878,14 @@ body:lang(ar) .dash-title { font-size: clamp(2.2rem, 4.5vw, 3.4rem); line-height
         document.querySelectorAll("[data-gallery-item]").forEach(item => item.classList.toggle("class-hidden", activeGalleryFilter !== "all" && item.dataset.filter !== activeGalleryFilter));
       } else if (action === "gallery-open") openGallery(button.dataset.src, button.dataset.caption);
       else if (action === "close-modal") { if (event.target.classList.contains("gallery-modal") || button.classList.contains("modal-close")) closeGallery(); }
-      else if (action === "dash-close-modal") closeDashModal();
+      else if (action === "dash-close-modal") {
+        // The overlay itself carries dash-close-modal so a click on the dimmed
+        // background closes the modal. Clicks inside the card bubble up to the
+        // overlay too, so only close when the click landed directly on the
+        // overlay or on a real close button inside the card — never for a tap
+        // on a field, label or empty space inside the card.
+        if (button.classList.contains("dash-modal") ? event.target === button : true) closeDashModal();
+      }
       else if (action === "dash-confirm-yes") { const fn = dashPendingConfirm; dashPendingConfirm = null; closeDashModal(); if (typeof fn === "function") fn(); }
       else if (action === "dash-add-member") openMemberModal(null);
       else if (action === "dash-edit-member") { closeDashModal(); openMemberModal(button.dataset.id); }
