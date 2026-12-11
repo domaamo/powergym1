@@ -301,6 +301,11 @@
 /* ---- public site only: lime becomes the dashboard red (dashboard untouched,
    because the dashboard always runs under body.dash-mode) ---- */
 body:not(.dash-mode) { --lime: #ff3b30; --lime-ink: #ffffff; }
+/* Button hovers use hardcoded light-green backgrounds (#e0ff91 / #e2ff9b) that
+   the --lime override cannot reach — keep them red on hover (a touch darker);
+   the lift animation (.btn:hover translateY) stays untouched. */
+body:not(.dash-mode) .btn-primary:hover,
+body:not(.dash-mode) .nav-join:hover { background: #e0352b; }
 
 body.dash-mode .site-header, body.dash-mode .site-footer { display: none; }
 body.dash-mode #main { min-height: 0; }
